@@ -93,10 +93,16 @@ details summary{cursor:pointer;font-weight:700}
       <div id="stato" class="stato">Sposta e ingrandisci la mappa sulla zona (al massimo circa 1 km²), poi tocca «Trova gli edifici».</div>
       <details style="margin-top:10px"><summary>Foto aeree e fonti</summary>
         <div class="campi" style="margin-top:10px">
+          <label>Fonte delle foto aeree<select id="fonte">
+            <option value="https://geomap.reteunitaria.piemonte.it/mapproxy/service|coto_ortofoto_2023">Torino città · Ortofoto 2023 (circa 20 cm)</option>
+            <option value="https://opengis.csi.it/mp/regp_agea_2021|">Piemonte · AGEA 2021 (circa 30 cm)</option>
+            <option value="https://geomap.reteunitaria.piemonte.it/mapproxy/service|rp_ortofoto_2010">Piemonte · Ortofoto 2010 (vecchia)</option>
+            <option value="altro|">Altro servizio WMS…</option>
+          </select></label>
           <label>Servizio WMS delle ortofoto<input id="wms" value="https://geomap.reteunitaria.piemonte.it/mapproxy/service"></label>
           <label>Livello (anno della foto)<select id="livello"><option value="">— carico i livelli… —</option></select></label>
         </div>
-        <p class="piccolo tenue" style="margin:8px 0 0">Ortofoto: Regione Piemonte (Geoportale), da citare come fonte; licenza da confermare per scritto prima dell'uso. Edifici e indirizzi: © contributori OpenStreetMap (ODbL). Mai immagini di Google Maps: le sue regole ne vietano l'analisi. <span id="vincoli"></span></p>
+        <p class="piccolo tenue" style="margin:8px 0 0">Ortofoto: Città di Torino e Regione Piemonte (Geoportale), da citare come fonte; licenza da confermare per scritto prima dell'uso. Edifici e indirizzi: © contributori OpenStreetMap (ODbL). Mai immagini di Google Maps: le sue regole ne vietano l'analisi. <span id="vincoli"></span></p>
       </details>
     </div>
 
@@ -152,7 +158,7 @@ details summary{cursor:pointer;font-weight:700}
 "use strict";
 const $ = (id) => document.getElementById(id);
 const FUNZ = "/.netlify/functions/tetti-ai";
-const OVERPASS = "https://overpass-api.de/api/interpreter";
+const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]; // server in Germania
 const salva = (k, v) => { try { localStorage.setItem("tetti_" + k, JSON.stringify(v)); } catch {} };
 const leggi = (k, d) => { try { const v = localStorage.getItem("tetti_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
 let codice = ""; try { codice = sessionStorage.getItem("tetti_codice") || ""; } catch {}
@@ -179,10 +185,12 @@ function entra() { try { sessionStorage.setItem("tetti_codice", codice); } catch
 function riempiLivelli(j, err) {
   const sel = $("livello");
   if (!j) { sel.innerHTML = '<option value="">— livelli non disponibili —</option>'; stato(err ? `Foto aeree: ${err.message}` : "", true); return; }
-  const ord = j.livelli.filter((l) => /orto|foto|agea/i.test(l.nome + " " + l.titolo));
+  const ord = j.livelli.filter((l) => /orto|foto|agea|rgb/i.test(l.nome + " " + l.titolo) && !/infraross|\bir\b|_ir_|nir|alluvion|wmts/i.test(l.nome + " " + l.titolo));
   const lista = (ord.length ? ord : j.livelli).sort((a, b) => (b.titolo.match(/20\d\d/) || [0])[0] - (a.titolo.match(/20\d\d/) || [0])[0]);
   sel.innerHTML = lista.map((l) => `<option value="${esc(l.nome)}">${esc(l.titolo || l.nome)}</option>`).join("") || '<option value="">— nessun livello —</option>';
-  const salvato = leggi("livello", ""); if (salvato && lista.some((l) => l.nome === salvato)) sel.value = salvato;
+  const salvato = leggi("livello", "");
+  if (livelloVoluto && lista.some((l) => l.nome === livelloVoluto)) sel.value = livelloVoluto;
+  else if (salvato && lista.some((l) => l.nome === salvato)) sel.value = salvato;
   $("vincoli").textContent = j.vincoli ? `Condizioni del servizio: ${j.vincoli}` : "";
   if (mappa) aggiornaOrto();
 }
@@ -192,7 +200,7 @@ const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 let mappa, orto, strato;
 function avviaMappa() {
   if (mappa) return;
-  mappa = L.map("mappa").setView(leggi("vista", [44.885, 7.335]), leggi("zoom", 17));
+  mappa = L.map("mappa").setView(leggi("vista", [45.0703, 7.6869]), leggi("zoom", 17));
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 20, maxNativeZoom: 19, attribution: "© OpenStreetMap" }).addTo(mappa);
   strato = L.layerGroup().addTo(mappa);
   aggiornaOrto();
@@ -203,9 +211,18 @@ function aggiornaOrto() {
   if (orto) mappa.removeLayer(orto);
   const liv = $("livello").value; if (!liv) return;
   salva("livello", liv);
-  orto = L.tileLayer.wms($("wms").value.trim(), { layers: liv, format: "image/jpeg", version: "1.3.0", maxZoom: 21, attribution: "Ortofoto © Regione Piemonte" }).addTo(mappa);
+  orto = L.tileLayer.wms($("wms").value.trim(), { layers: liv, format: "image/jpeg", version: "1.3.0", maxZoom: 21, attribution: $("fonte").value.includes("coto_") ? "Ortofoto © Città di Torino" : "Ortofoto © Regione Piemonte" }).addTo(mappa);
 }
 $("livello").addEventListener("change", aggiornaOrto);
+let livelloVoluto = "";
+function scegliFonte() {
+  const [url, liv] = $("fonte").value.split("|");
+  if (url !== "altro") { $("wms").value = url; livelloVoluto = liv; }
+  $("wms").closest("label").hidden = url !== "altro";
+  salva("fonte", $("fonte").value);
+}
+$("fonte").addEventListener("change", () => { scegliFonte(); $("livello").innerHTML = '<option value="">— carico i livelli… —</option>'; chiama({ azione: "livelli" }).then(riempiLivelli).catch((e) => riempiLivelli(null, e)); });
+{ const f = leggi("fonte", ""); if (f && [...$("fonte").options].some((o) => o.value === f)) $("fonte").value = f; scegliFonte(); }
 $("wms").addEventListener("change", () => chiama({ azione: "livelli" }).then(riempiLivelli).catch((e) => riempiLivelli(null, e)));
 async function vai() {
   const q = $("cerca").value.trim(); if (!q) return;
@@ -237,9 +254,11 @@ $("trova").onclick = async () => {
   const bb = `${s},${w},${n},${e}`;
   const q = `[out:json][timeout:40];(way["building"](${bb}););out tags geom;node["addr:housenumber"](${bb});out;nwr["generator:source"="solar"](${bb});out center;`;
   try {
-    const r = await fetch(OVERPASS, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" } });
-    if (!r.ok) throw new Error(`OpenStreetMap non risponde (${r.status}), riprova tra poco.`);
-    const j = await r.json();
+    let j = null, ultimo = "";
+    for (const srv of OVERPASS) {
+      try { const r = await fetch(srv, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" } }); if (r.ok) { j = await r.json(); break; } ultimo = r.status; } catch (e) { ultimo = "rete"; }
+    }
+    if (!j) throw new Error(`OpenStreetMap non risponde (${ultimo}), riprova tra poco.`);
     const indirizzi = j.elements.filter((x) => x.type === "node" && x.tags && x.tags["addr:housenumber"]);
     const solari = j.elements.filter((x) => x.tags && x.tags["generator:source"] === "solar").map((x) => x.center ? [x.center.lat, x.center.lon] : x.lat != null ? [x.lat, x.lon] : null).filter(Boolean);
     tetti = j.elements.filter((x) => x.type === "way" && x.geometry && x.geometry.length > 3).map((x) => {
