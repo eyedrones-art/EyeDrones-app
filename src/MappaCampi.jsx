@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import L from "./leafletSicuro";
+import L, { testoSicuro } from "./leafletSicuro";
 import "leaflet/dist/leaflet.css";
 
 // mappa degli appezzamenti: i confini colorati sul satellite, il campo scelto in evidenza.
@@ -45,7 +45,7 @@ export default function MappaCampi({ campi, selezionato, onScegli, altezza = 320
       const layer = L.geoJSON(c.confini, {
         style: { color: scelto ? "#ff8c42" : c.colore || "#4ade80", weight: scelto ? 4 : 2, fillOpacity: scelto ? 0.25 : 0.12 },
       });
-      layer.bindTooltip(`${c.nome}${c.ettari ? ` · ${Number(c.ettari).toLocaleString("it-IT", { maximumFractionDigits: 2 })} ha` : ""}`, { sticky: true });
+      layer.bindTooltip(`${testoSicuro(c.nome)}${c.ettari ? ` · ${Number(c.ettari).toLocaleString("it-IT", { maximumFractionDigits: 2 })} ha` : ""}`, { sticky: true });
       layer.on("click", () => scegli.current && scegli.current(c.id || c.nome));
       layer.addTo(g);
       tutti.push(layer);

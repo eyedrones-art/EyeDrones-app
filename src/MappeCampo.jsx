@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import L from "./leafletSicuro";
+import L, { testoSicuro } from "./leafletSicuro";
 import "leaflet/dist/leaflet.css";
 import { jsPDF } from "jspdf";
 import { condividiPdf } from "./lavoroComune.jsx";
@@ -53,7 +53,7 @@ function MappaIndice({ campo, mappa, opacita, punti, zone, onTocca, altezza = 38
     (punti || []).forEach((p) => {
       const k = cat(p.categoria);
       L.circleMarker([p.lat, p.lon], { radius: 9, color: "#10141f", weight: 2, fillColor: p.risolto ? "#6b7480" : k.c, fillOpacity: 1 })
-        .bindTooltip(`${k.e} ${k.t}${p.nota ? ` · ${p.nota}` : ""}`, { direction: "top" }).addTo(g);
+        .bindTooltip(`${k.e} ${testoSicuro(k.t)}${p.nota ? ` · ${testoSicuro(p.nota)}` : ""}`, { direction: "top" }).addTo(g);
     });
     // centro la vista solo quando cambia il campo o la mappa (non a ogni punto o alla trasparenza)
     const chiave = `${campo ? campo.id : ""}|${mappa ? mappa.id || mappa.nome_file : ""}`;
