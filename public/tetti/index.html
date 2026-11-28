@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tetti solari in zona</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Trova i tetti con i pannelli fotovoltaici nelle foto aeree pubbliche e prepara le lettere per proporre la manutenzione.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- tutto ospitato qui: nessuna libreria o carattere caricato da servizi esterni (niente CDN, niente Google Fonts) -->
+<link rel="stylesheet" href="/tetti/lib/leaflet.css">
+<style>
+:root{--bg:#ffffff;--pan:#f2f5f7;--ink:#111820;--tenue:#566270;--linea:#dde3e8;--blu:#1f4fa3;--giallo:#ffc21a;--verde:#178a4c;--rosso:#c2362f;--su-giallo:#111820;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101418;--pan:#1a2027;--ink:#e9eef2;--tenue:#9fabb6;--linea:#2c353f;--blu:#6f9bff;--verde:#4fd08a;--rosso:#ff7b73;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101418;--pan:#1a2027;--ink:#e9eef2;--tenue:#9fabb6;--linea:#2c353f;--blu:#6f9bff;--verde:#4fd08a;--rosso:#ff7b73;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.dentro{max-width:1280px;margin:0 auto}
+h1{font:800 clamp(26px,4vw,40px)/1.08 "Avenir Next","Segoe UI",system-ui,sans-serif;margin:0 0 6px;letter-spacing:-.02em}
+h2{font:800 19px/1.2 "Avenir Next","Segoe UI",system-ui,sans-serif;margin:0 0 10px}
+.tenue{color:var(--tenue)}.piccolo{font-size:13px}
+.passi{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.passi span{background:var(--pan);border-radius:99px;padding:5px 11px;font-size:13px;font-weight:600}
+.passi span.attivo{background:var(--ink);color:var(--bg)}
+.griglia{display:grid;gap:16px;margin-top:16px}
+@media(min-width:980px){.griglia{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+.scheda{border:1px solid var(--linea);border-radius:14px;padding:14px;background:var(--bg)}
+#mappa{height:min(62vh,560px);border-radius:12px;border:1px solid var(--linea);z-index:0}
+.riga{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 14px system-ui,sans-serif;border-radius:10px;padding:10px 14px;cursor:pointer;border:1px solid var(--linea);background:var(--bg);color:var(--ink);min-height:42px}
+button.primo{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:15px system-ui,sans-serif;border:1px solid var(--linea);border-radius:10px;padding:9px 11px;background:var(--bg);color:var(--ink);width:100%}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--tenue)}
+.campi{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.stato{font-size:13.5px;color:var(--tenue);margin-top:8px;min-height:20px}
+.stato.errore{color:var(--rosso)}
+.barra{height:8px;border-radius:99px;background:var(--pan);overflow:hidden;margin-top:8px}.barra i{display:block;height:100%;width:0;background:var(--giallo);transition:width .3s}
+.numeri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.numeri div{background:var(--pan);border-radius:10px;padding:8px 10px}.numeri b{display:block;font:800 22px "Avenir Next","Segoe UI",system-ui,sans-serif}
+.filtri{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.filtri button{min-height:34px;padding:6px 11px;font-size:13px}.filtri button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.elenco{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow:auto;padding-right:2px}
+.tetto{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;border:1px solid var(--linea);border-radius:12px;padding:8px;align-items:start}
+.tetto.sel{outline:2px solid var(--giallo)}
+.tetto img{width:72px;height:72px;object-fit:cover;border-radius:8px;background:var(--pan)}
+.tetto .ind{font-weight:700;font-size:14px}
+.tetto input.ind{font-weight:600;padding:5px 8px;font-size:13.5px}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:99px;padding:1px 8px;margin-right:4px}
+.pill.si{background:#ffc21a33;color:#8a6200}.pill.osm{background:#1f4fa322;color:var(--blu)}.pill.no{background:var(--pan);color:var(--tenue)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pill.si{color:var(--giallo)}}
+.tetto .azioni{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;font-size:13px}
+.tetto .azioni label{flex-direction:row;align-items:center;gap:5px;color:var(--ink)}
+.tetto .azioni input{width:auto}
+.avviso{background:var(--pan);border-radius:12px;padding:10px 12px;font-size:13.5px}
+.accesso{max-width:460px;margin:8vh auto}
+details summary{cursor:pointer;font-weight:700}
+.chk{display:flex;flex-wrap:wrap;gap:8px 16px}.chk label{flex-direction:row;gap:6px;color:var(--ink);font-size:14px}.chk input{width:auto}
+</style>
+</head>
+<body>
+<div class="band"><div class="dentro">
+
+<section id="accesso" class="accesso scheda">
+  <h1>Tetti solari in zona</h1>
+  <p class="tenue">Pagina riservata. Scrivi il codice d'accesso che ti è stato dato.</p>
+  <form id="formAccesso" class="riga" style="margin-top:10px">
+    <input id="codice" type="password" autocomplete="current-password" placeholder="Codice d'accesso" style="flex:1 1 220px" aria-label="Codice d'accesso">
+    <button class="primo" type="submit">Entra</button>
+  </form>
+  <div id="statoAccesso" class="stato"></div>
+</section>
+
+<main id="app" hidden>
+  <h1>Tetti solari in zona</h1>
+  <p class="tenue" style="max-width:70ch;margin:0">L'AI guarda le foto aeree pubbliche della zona, trova i tetti con i pannelli, ricava l'indirizzo e prepara le lettere per proporre la manutenzione. Una persona controlla l'elenco prima di spedire.</p>
+  <div class="passi" id="passi"><span data-p="1" class="attivo">1 · La zona</span><span data-p="2">2 · Edifici</span><span data-p="3">3 · L'AI cerca</span><span data-p="4">4 · Controllo</span><span data-p="5">5 · Lettere</span></div>
+
+  <div class="griglia">
+    <div class="scheda">
+      <div class="riga" style="margin-bottom:10px">
+        <input id="cerca" placeholder="Cerca comune o via (es. Pinerolo)" style="flex:1 1 220px" aria-label="Cerca un posto">
+        <button id="vai" type="button">🔎 Vai</button>
+      </div>
+      <div id="mappa" aria-label="Mappa con le foto aeree"></div>
+      <div class="riga" style="margin-top:10px">
+        <button id="trova" class="primo" type="button">🏠 Trova gli edifici in questa zona</button>
+        <button id="analizza" type="button" disabled>🤖 Cerca i pannelli con l'AI</button>
+        <button id="ferma" type="button" hidden>Ferma</button>
+      </div>
+      <div class="barra" hidden id="barra"><i></i></div>
+      <div id="stato" class="stato">Sposta e ingrandisci la mappa sulla zona (al massimo circa 1 km²), poi tocca «Trova gli edifici».</div>
+      <details style="margin-top:10px"><summary>Foto aeree e fonti</summary>
+        <div class="campi" style="margin-top:10px">
+          <label>Servizio WMS delle ortofoto<input id="wms" value="https://geomap.reteunitaria.piemonte.it/mapproxy/service"></label>
+          <label>Livello (anno della foto)<select id="livello"><option value="">— carico i livelli… —</option></select></label>
+        </div>
+        <p class="piccolo tenue" style="margin:8px 0 0">Ortofoto: Regione Piemonte (Geoportale), da citare come fonte; licenza da confermare per scritto prima dell'uso. Edifici e indirizzi: © contributori OpenStreetMap (ODbL). Mai immagini di Google Maps: le sue regole ne vietano l'analisi. <span id="vincoli"></span></p>
+      </details>
+    </div>
+
+    <div class="scheda">
+      <h2>Tetti con i pannelli</h2>
+      <div class="numeri"><div><b id="nTrovati">0</b><span class="piccolo tenue">tetti con pannelli</span></div><div><b id="nKwp">0</b><span class="piccolo tenue">kWp stimati</span></div><div><b id="nLettere">0</b><span class="piccolo tenue">lettere pronte</span></div></div>
+      <div class="filtri" role="group" aria-label="Filtro"><button type="button" data-f="pannelli" aria-pressed="true">Con pannelli</button><button type="button" data-f="tutti" aria-pressed="false">Tutti</button><button type="button" data-f="case" aria-pressed="false">Case</button><button type="button" data-f="aziende" aria-pressed="false">Aziende</button></div>
+      <div id="elenco" class="elenco"><p class="tenue piccolo">Qui compare l'elenco dopo la ricerca.</p></div>
+      <div class="riga" style="margin-top:10px">
+        <button id="tuttiOk" type="button">✓ Conferma tutti quelli sicuri</button>
+        <button id="csv" type="button">⬇️ Elenco CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="scheda" style="margin-top:16px">
+    <h2>La lettera</h2>
+    <div class="campi">
+      <label>Azienda<input id="azNome" placeholder="es. Rossi Impianti srl"></label>
+      <label>Indirizzo dell'azienda<input id="azIndirizzo" placeholder="via, CAP, comune"></label>
+      <label>Telefono<input id="azTel"></label>
+      <label>Email<input id="azEmail"></label>
+      <label>Sito (per il QR)<input id="azSito" placeholder="https://..."></label>
+      <label>P. IVA<input id="azPiva"></label>
+      <label>Chi firma<input id="azFirma" placeholder="es. Mario Rossi"></label>
+      <label>Indirizzi conservati per (mesi)<input id="azMesi" inputmode="numeric" value="6"></label>
+    </div>
+    <p class="piccolo tenue" style="margin:12px 0 6px">Cosa proponi (nella lettera compare solo quello che spunti):</p>
+    <div class="chk" id="servizi">
+      <label><input type="checkbox" value="Controllo completo dell'impianto e dell'inverter" checked> Controllo impianto e inverter</label>
+      <label><input type="checkbox" value="Pulizia dei moduli, per recuperare la produzione persa" checked> Pulizia dei moduli</label>
+      <label><input type="checkbox" value="Ispezione con drone e termocamera, per trovare moduli guasti senza salire sul tetto" checked> Drone e termocamera</label>
+      <label><input type="checkbox" value="Verifica di quadri elettrici e sicurezza"> Quadri e sicurezza</label>
+      <label><input type="checkbox" value="Valutazione di una batteria di accumulo"> Batteria di accumulo</label>
+      <label><input type="checkbox" value="Primo sopralluogo senza costi" checked> Primo sopralluogo senza costi</label>
+    </div>
+    <div class="avviso" style="margin-top:12px">🔒 <b>Privacy</b>: alle case si scrive «Al proprietario», senza nomi; alle aziende alla ragione sociale. Ogni lettera contiene l'informativa (art. 14 GDPR) e il modo per non ricevere più niente. Chi lo chiede finisce nell'elenco «non scrivere» e non viene più incluso. Prima di spedire, verifica con un consulente privacy.</div>
+    <div class="riga" style="margin-top:12px">
+      <button id="pdf" class="primo" type="button" disabled>📄 Crea le lettere in PDF</button>
+      <button id="nonScrivere" type="button">🚫 Elenco «non scrivere» (<span id="nNo">0</span>)</button>
+    </div>
+    <div id="statoLettere" class="stato"></div>
+  </section>
+
+  <p class="piccolo tenue" style="margin-top:16px">Le foto aeree restano sul servizio della Regione; l'AI che riconosce i pannelli è europea (Mistral, Francia). Edifici e indirizzi da OpenStreetMap. I dati della zona restano in questa pagina, sul tuo dispositivo, finché non li esporti.</p>
+</main>
+</div></div>
+
+<script src="/tetti/lib/leaflet.js"></script>
+<script src="/tetti/lib/jspdf.umd.min.js"></script>
+<script src="/tetti/lib/qrcode.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const FUNZ = "/.netlify/functions/tetti-ai";
+const OVERPASS = "https://overpass-api.de/api/interpreter";
+const salva = (k, v) => { try { localStorage.setItem("tetti_" + k, JSON.stringify(v)); } catch {} };
+const leggi = (k, d) => { try { const v = localStorage.getItem("tetti_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+let codice = ""; try { codice = sessionStorage.getItem("tetti_codice") || ""; } catch {}
+let tetti = [], filtro = "pannelli", fermato = false, selezionato = null;
+let nonScrivere = new Set(leggi("non_scrivere", []));
+
+async function chiama(dati) {
+  const r = await fetch(FUNZ, { method: "POST", headers: { "Content-Type": "application/json", "x-tetti-codice": codice }, body: JSON.stringify({ wms: $("wms").value.trim(), ...dati }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.errore || `Errore ${r.status}`), { stato: r.status });
+  return j;
+}
+function passo(n) { document.querySelectorAll("#passi span").forEach((s) => s.classList.toggle("attivo", Number(s.dataset.p) <= n)); }
+function stato(t, errore) { $("stato").textContent = t; $("stato").classList.toggle("errore", !!errore); }
+
+// --- accesso --------------------------------------------------------------------------------------------
+$("formAccesso").addEventListener("submit", async (e) => {
+  e.preventDefault(); codice = $("codice").value.trim(); if (!codice) return;
+  $("statoAccesso").textContent = "Controllo…";
+  try { await chiama({ azione: "livelli" }).then(riempiLivelli).catch((err) => { if (err.stato === 401 || err.stato === 503) throw err; riempiLivelli(null, err); }); entra(); }
+  catch (err) { $("statoAccesso").textContent = err.message; $("statoAccesso").classList.add("errore"); }
+});
+function entra() { try { sessionStorage.setItem("tetti_codice", codice); } catch {} $("accesso").hidden = true; $("app").hidden = false; avviaMappa(); }
+function riempiLivelli(j, err) {
+  const sel = $("livello");
+  if (!j) { sel.innerHTML = '<option value="">— livelli non disponibili —</option>'; stato(err ? `Foto aeree: ${err.message}` : "", true); return; }
+  const ord = j.livelli.filter((l) => /orto|foto|agea/i.test(l.nome + " " + l.titolo));
+  const lista = (ord.length ? ord : j.livelli).sort((a, b) => (b.titolo.match(/20\d\d/) || [0])[0] - (a.titolo.match(/20\d\d/) || [0])[0]);
+  sel.innerHTML = lista.map((l) => `<option value="${esc(l.nome)}">${esc(l.titolo || l.nome)}</option>`).join("") || '<option value="">— nessun livello —</option>';
+  const salvato = leggi("livello", ""); if (salvato && lista.some((l) => l.nome === salvato)) sel.value = salvato;
+  $("vincoli").textContent = j.vincoli ? `Condizioni del servizio: ${j.vincoli}` : "";
+  if (mappa) aggiornaOrto();
+}
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// --- mappa ----------------------------------------------------------------------------------------------
+let mappa, orto, strato;
+function avviaMappa() {
+  if (mappa) return;
+  mappa = L.map("mappa").setView(leggi("vista", [44.885, 7.335]), leggi("zoom", 17));
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 20, maxNativeZoom: 19, attribution: "© OpenStreetMap" }).addTo(mappa);
+  strato = L.layerGroup().addTo(mappa);
+  aggiornaOrto();
+  mappa.on("moveend", () => { const c = mappa.getCenter(); salva("vista", [c.lat, c.lng]); salva("zoom", mappa.getZoom()); });
+}
+function aggiornaOrto() {
+  if (!mappa) return;
+  if (orto) mappa.removeLayer(orto);
+  const liv = $("livello").value; if (!liv) return;
+  salva("livello", liv);
+  orto = L.tileLayer.wms($("wms").value.trim(), { layers: liv, format: "image/jpeg", version: "1.3.0", maxZoom: 21, attribution: "Ortofoto © Regione Piemonte" }).addTo(mappa);
+}
+$("livello").addEventListener("change", aggiornaOrto);
+$("wms").addEventListener("change", () => chiama({ azione: "livelli" }).then(riempiLivelli).catch((e) => riempiLivelli(null, e)));
+async function vai() {
+  const q = $("cerca").value.trim(); if (!q) return;
+  stato("Cerco…");
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=it&accept-language=it&q=${encodeURIComponent(q)}`);
+    const [p] = await r.json();
+    if (!p) return stato("Non trovo il posto: prova con il comune.", true);
+    mappa.setView([Number(p.lat), Number(p.lon)], 17); stato("Sposta la mappa sulla zona e tocca «Trova gli edifici».");
+  } catch { stato("Ricerca non riuscita: sposta la mappa a mano.", true); }
+}
+$("vai").onclick = vai; $("cerca").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); vai(); } });
+
+// --- edifici da OpenStreetMap --------------------------------------------------------------------------
+const AZIENDE = /industrial|commercial|warehouse|retail|office|farm_auxiliary|barn|hangar|manufacture|supermarket|service|kiosk/;
+function area(coords) { // m², proiezione locale
+  const lat0 = coords[0][0] * Math.PI / 180, R = 6371008;
+  let a = 0; for (let i = 0, j = coords.length - 1; i < coords.length; j = i++) { const [y1, x1] = coords[j], [y2, x2] = coords[i]; a += (x1 * Math.cos(lat0)) * (y2) - (x2 * Math.cos(lat0)) * (y1); }
+  return Math.abs(a / 2) * (Math.PI / 180) ** 2 * R * R;
+}
+function distM(a, b) { const dx = (a[1] - b[1]) * 111320 * Math.cos(a[0] * Math.PI / 180), dy = (a[0] - b[0]) * 110540; return Math.hypot(dx, dy); }
+const indirizzoDa = (t) => t && t["addr:street"] ? `${t["addr:street"]}${t["addr:housenumber"] ? " " + t["addr:housenumber"] : ""}${t["addr:postcode"] || t["addr:city"] ? `, ${[t["addr:postcode"], t["addr:city"]].filter(Boolean).join(" ")}` : ""}` : "";
+
+$("trova").onclick = async () => {
+  const b = mappa.getBounds(); const s = b.getSouth(), w = b.getWest(), n = b.getNorth(), e = b.getEast();
+  const km2 = distM([s, w], [s, e]) * distM([s, w], [n, w]) / 1e6;
+  if (km2 > 1.5) return stato(`La zona è troppo grande (${km2.toFixed(1)} km²): ingrandisci la mappa fino a circa 1 km².`, true);
+  stato("Cerco gli edifici e gli indirizzi su OpenStreetMap…"); $("trova").disabled = true;
+  const bb = `${s},${w},${n},${e}`;
+  const q = `[out:json][timeout:40];(way["building"](${bb}););out tags geom;node["addr:housenumber"](${bb});out;nwr["generator:source"="solar"](${bb});out center;`;
+  try {
+    const r = await fetch(OVERPASS, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" } });
+    if (!r.ok) throw new Error(`OpenStreetMap non risponde (${r.status}), riprova tra poco.`);
+    const j = await r.json();
+    const indirizzi = j.elements.filter((x) => x.type === "node" && x.tags && x.tags["addr:housenumber"]);
+    const solari = j.elements.filter((x) => x.tags && x.tags["generator:source"] === "solar").map((x) => x.center ? [x.center.lat, x.center.lon] : x.lat != null ? [x.lat, x.lon] : null).filter(Boolean);
+    tetti = j.elements.filter((x) => x.type === "way" && x.geometry && x.geometry.length > 3).map((x) => {
+      const c = x.geometry.map((p) => [p.lat, p.lon]);
+      const lat = c.map((p) => p[0]), lon = c.map((p) => p[1]);
+      const bbox = [Math.min(...lon), Math.min(...lat), Math.max(...lon), Math.max(...lat)];
+      const centro = [(bbox[1] + bbox[3]) / 2, (bbox[0] + bbox[2]) / 2];
+      const m2 = area(c);
+      let ind = indirizzoDa(x.tags);
+      if (!ind) { let best = null, d = 30; indirizzi.forEach((a) => { const dd = distM(centro, [a.lat, a.lon]); if (dd < d) { d = dd; best = a; } }); if (best) ind = indirizzoDa(best.tags); }
+      const tipoB = x.tags.building || "yes";
+      const azienda = AZIENDE.test(tipoB) || !!x.tags.shop || !!x.tags.craft || !!x.tags.office || (tipoB === "yes" && m2 > 900);
+      const osm = solari.some((p) => p[0] >= bbox[1] && p[0] <= bbox[3] && p[1] >= bbox[0] && p[1] <= bbox[2]);
+      return { id: "w" + x.id, coords: c, bbox, centro, m2: Math.round(m2), indirizzo: ind, nome: x.tags.name || "", azienda, osm,
+        esito: osm ? { pannelli: true, confidenza: 1, copertura: 0.3, nota: "pannelli già segnati su OpenStreetMap" } : null, ok: false };
+    }).filter((t) => t.m2 >= 40 && t.m2 <= 30000);
+    passo(2);
+    stato(`${tetti.length} edifici trovati (${tetti.filter((t) => t.indirizzo).length} con indirizzo, ${tetti.filter((t) => t.osm).length} con pannelli già segnati su OpenStreetMap). Ora tocca «Cerca i pannelli con l'AI».`);
+    $("analizza").disabled = !tetti.length;
+    filtro = "tutti"; aggiornaFiltri(); disegna();
+  } catch (err) { stato(err.message, true); }
+  $("trova").disabled = false;
+};
+
+// --- analisi con l'AI ----------------------------------------------------------------------------------
+$("analizza").onclick = async () => {
+  const liv = $("livello").value;
+  if (!liv) return stato("Scegli prima il livello delle foto aeree (in «Foto aeree e fonti»).", true);
+  const daFare = tetti.filter((t) => !t.esito);
+  if (!daFare.length) return stato("Tutti gli edifici sono già stati analizzati.");
+  fermato = false; $("analizza").disabled = true; $("trova").disabled = true; $("ferma").hidden = false; $("barra").hidden = false; passo(3);
+  let fatti = 0;
+  for (let i = 0; i < daFare.length && !fermato; i += 8) {
+    const gruppo = daFare.slice(i, i + 8);
+    stato(`L'AI guarda i tetti… ${fatti} di ${daFare.length}`);
+    try {
+      const { esiti } = await chiama({ azione: "analizza", livello: liv, tetti: gruppo.map((t) => ({ id: t.id, bbox: t.bbox })) });
+      gruppo.forEach((t) => { if (esiti[t.id]) t.esito = esiti[t.id]; });
+    } catch (err) { stato(err.message, true); if (err.stato === 401 || err.stato === 503) break; await new Promise((r) => setTimeout(r, 3000)); }
+    fatti += gruppo.length; $("barra").firstElementChild.style.width = Math.round(fatti / daFare.length * 100) + "%";
+    disegna();
+  }
+  $("ferma").hidden = true; $("analizza").disabled = false; $("trova").disabled = false;
+  if (!$("stato").classList.contains("errore")) stato(fermato ? "Analisi fermata: puoi riprenderla quando vuoi." : `Fatto: ${tetti.filter(conPannelli).length} tetti con pannelli. Controlla l'elenco a destra e conferma quelli giusti.`);
+  passo(4); filtro = "pannelli"; aggiornaFiltri(); disegna();
+};
+$("ferma").onclick = () => { fermato = true; };
+
+// --- elenco e mappa ------------------------------------------------------------------------------------
+const conPannelli = (t) => t.esito && t.esito.pannelli && t.esito.confidenza >= 0.5;
+const kwp = (t) => conPannelli(t) ? Math.max(1, Math.round(t.m2 * (t.esito.copertura || 0.25) * 0.19 * 10) / 10) : 0;
+const fotoUrl = (t) => { const [o, s, e, n] = t.bbox, mx = (e - o) * 0.25 + 0.00004, my = (n - s) * 0.25 + 0.00003; return `${$("wms").value.trim()}?service=WMS&version=1.3.0&request=GetMap&layers=${encodeURIComponent($("livello").value)}&styles=&crs=EPSG:4326&bbox=${[s - my, o - mx, n + my, e + mx].map((x) => x.toFixed(7)).join(",")}&width=160&height=160&format=image/jpeg`; };
+function visibili() {
+  return tetti.filter((t) => !nonScrivere.has(chiaveInd(t))).filter((t) => filtro === "tutti" ? true : filtro === "case" ? !t.azienda && conPannelli(t) : filtro === "aziende" ? t.azienda && conPannelli(t) : conPannelli(t))
+    .sort((a, b) => (conPannelli(b) - conPannelli(a)) || ((b.esito?.confidenza || 0) - (a.esito?.confidenza || 0)));
+}
+const chiaveInd = (t) => (t.indirizzo || t.id).toLowerCase().replace(/\s+/g, " ").trim();
+function disegna() {
+  strato.clearLayers();
+  tetti.forEach((t) => {
+    const si = conPannelli(t), sel = selezionato === t.id;
+    L.polygon(t.coords, { color: si ? "#ffc21a" : "#ffffff", weight: sel ? 4 : si ? 3 : 1, fillOpacity: si ? 0.25 : 0.06, fillColor: si ? "#ffc21a" : "#ffffff" })
+      .on("click", () => { selezionato = t.id; disegna(); const el = document.querySelector(`[data-id="${t.id}"]`); if (el) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }).addTo(strato);
+  });
+  const lista = visibili();
+  $("elenco").innerHTML = lista.length ? lista.slice(0, 400).map((t) => {
+    const e = t.esito, si = conPannelli(t);
+    const pill = !e ? '<span class="pill no">da analizzare</span>' : t.osm ? '<span class="pill osm">da OpenStreetMap</span>' : si ? `<span class="pill si">pannelli ${Math.round(e.confidenza * 100)}%</span>` : '<span class="pill no">niente pannelli</span>';
+    return `<div class="tetto${selezionato === t.id ? " sel" : ""}" data-id="${t.id}">
+      <img alt="" loading="lazy" src="${esc(fotoUrl(t))}">
+      <div><div>${pill}<span class="piccolo tenue">${t.azienda ? "🏭 azienda" : "🏠 casa"} · ${t.m2} m²${si ? ` · ~${kwp(t)} kWp` : ""}</span></div>
+        <input class="ind" data-ind="${t.id}" value="${esc(t.indirizzo)}" placeholder="indirizzo da completare" aria-label="Indirizzo">
+        ${t.azienda ? `<input class="ind" data-nome="${t.id}" value="${esc(t.nome)}" placeholder="ragione sociale (facoltativa)" aria-label="Ragione sociale" style="margin-top:4px">` : ""}
+        ${e && e.nota ? `<div class="piccolo tenue">${esc(e.nota)}</div>` : ""}
+        <div class="azioni">${si ? `<label><input type="checkbox" data-ok="${t.id}" ${t.ok ? "checked" : ""}> confermato</label>` : ""}
+          ${!si && e ? `<label><input type="checkbox" data-forza="${t.id}"> ci sono i pannelli</label>` : ""}
+          <label><input type="checkbox" data-no="${t.id}"> non scrivere</label></div></div></div>`;
+  }).join("") : '<p class="tenue piccolo">Nessun tetto con questo filtro.</p>';
+  const conf = tetti.filter((t) => conPannelli(t) && t.ok && t.indirizzo && !nonScrivere.has(chiaveInd(t)));
+  $("nTrovati").textContent = tetti.filter(conPannelli).length;
+  $("nKwp").textContent = Math.round(tetti.filter(conPannelli).reduce((s, t) => s + kwp(t), 0));
+  $("nLettere").textContent = conf.length; $("pdf").disabled = !conf.length; $("nNo").textContent = nonScrivere.size;
+  if (conf.length) passo(5);
+}
+$("elenco").addEventListener("change", (e) => {
+  const x = e.target, t = tetti.find((y) => y.id === (x.dataset.ok || x.dataset.no || x.dataset.forza || x.dataset.ind || x.dataset.nome));
+  if (!t) return;
+  if (x.dataset.ok) t.ok = x.checked;
+  if (x.dataset.forza && x.checked) { t.esito = { ...(t.esito || {}), pannelli: true, confidenza: 1, copertura: 0.25, nota: "segnato a mano" }; t.ok = true; }
+  if (x.dataset.ind) t.indirizzo = x.value.trim();
+  if (x.dataset.nome) t.nome = x.value.trim();
+  if (x.dataset.no && x.checked) { nonScrivere.add(chiaveInd(t)); salva("non_scrivere", [...nonScrivere]); }
+  disegna();
+});
+$("elenco").addEventListener("click", (e) => { const el = e.target.closest(".tetto"); if (!el || e.target.closest("input,label")) return; const t = tetti.find((y) => y.id === el.dataset.id); if (t) { selezionato = t.id; mappa.setView(t.centro, Math.max(mappa.getZoom(), 18)); disegna(); } });
+function aggiornaFiltri() { document.querySelectorAll(".filtri button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.f === filtro))); }
+document.querySelectorAll(".filtri button").forEach((b) => b.onclick = () => { filtro = b.dataset.f; aggiornaFiltri(); disegna(); });
+$("tuttiOk").onclick = () => { tetti.forEach((t) => { if (conPannelli(t) && t.esito.confidenza >= 0.8 && t.indirizzo) t.ok = true; }); disegna(); };
+$("csv").onclick = () => {
+  const righe = [["indirizzo", "tipo", "ragione_sociale", "m2", "kwp_stimati", "pannelli", "confidenza", "confermato", "lat", "lon"]].concat(tetti.filter(conPannelli).map((t) => [t.indirizzo, t.azienda ? "azienda" : "casa", t.nome, t.m2, kwp(t), "si", t.esito.confidenza, t.ok ? "si" : "no", t.centro[0].toFixed(6), t.centro[1].toFixed(6)]));
+  scarica(new Blob(["﻿" + righe.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\n")], { type: "text/csv" }), "tetti-con-pannelli.csv");
+};
+function scarica(blob, nome) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+$("nonScrivere").onclick = () => {
+  if (!nonScrivere.size) { $("statoLettere").textContent = "L'elenco «non scrivere» è vuoto. Quando qualcuno chiede di non ricevere più lettere, spunta «non scrivere» sul suo indirizzo."; return; }
+  scarica(new Blob(["﻿indirizzo\n" + [...nonScrivere].join("\n")], { type: "text/csv" }), "non-scrivere.csv");
+  $("statoLettere").textContent = `Scaricato l'elenco «non scrivere» (${nonScrivere.size}). Resta salvato anche su questo dispositivo.`;
+};
+
+// --- impostazioni della lettera (ricordate sul dispositivo) ---------------------------------------------
+const CAMPI = ["azNome", "azIndirizzo", "azTel", "azEmail", "azSito", "azPiva", "azFirma", "azMesi"];
+const imp = leggi("azienda", {}); CAMPI.forEach((k) => { if (imp[k] != null) $(k).value = imp[k]; $(k).addEventListener("input", () => { imp[k] = $(k).value; salva("azienda", imp); }); });
+
+// --- lettere in PDF -------------------------------------------------------------------------------------
+function codiceTetto(t) { let h = 2166136261; for (const c of chiaveInd(t)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).toUpperCase(); }
+function qrDataUrl(testo) { const q = qrcode(0, "M"); q.addData(testo); q.make(); return q.createDataURL(6, 2); }
+$("pdf").onclick = () => {
+  const az = Object.fromEntries(CAMPI.map((k) => [k, $(k).value.trim()]));
+  if (!az.azNome || !az.azIndirizzo || !(az.azTel || az.azEmail)) { $("statoLettere").textContent = "Scrivi almeno nome e indirizzo dell'azienda, e telefono o email: servono anche per l'informativa privacy."; $("statoLettere").classList.add("errore"); return; }
+  $("statoLettere").classList.remove("errore");
+  const servizi = [...document.querySelectorAll("#servizi input:checked")].map((x) => x.value);
+  const lista = tetti.filter((t) => conPannelli(t) && t.ok && t.indirizzo && !nonScrivere.has(chiaveInd(t)));
+  const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const W = 210, M = 20; const oggi = new Date().toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+  const contatto = [az.azTel && `tel. ${az.azTel}`, az.azEmail].filter(Boolean).join(" · ");
+  lista.forEach((t, i) => {
+    if (i) doc.addPage();
+    const cod = codiceTetto(t);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.text(az.azNome, M, 20);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(90); doc.text([az.azIndirizzo, contatto, az.azPiva ? `P. IVA ${az.azPiva}` : ""].filter(Boolean), M, 25.5);
+    doc.setTextColor(0); doc.setFontSize(11);
+    const dest = t.azienda ? [t.nome || "Spett.le Azienda", t.indirizzo] : ["Al proprietario dell'immobile", t.indirizzo];
+    doc.text(dest, 120, 48); doc.setFontSize(10); doc.text(oggi, M, 66);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.text("Il suo impianto fotovoltaico rende ancora come il primo giorno?", M, 76);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10.5);
+    let y = 84;
+    const par = (txt) => { const r = doc.splitTextToSize(txt, W - 2 * M); doc.text(r, M, y); y += r.length * 5 + 2.5; };
+    par(`${t.azienda ? "Gentili responsabili" : "Gentile proprietario"}, osservando le foto aeree pubbliche della zona abbiamo notato che sull'edificio di ${t.indirizzo} è presente un impianto a pannelli solari.`);
+    par("Con gli anni polvere, sporco e piccoli guasti possono far perdere una parte della produzione senza che ce ne si accorga. Per questo le proponiamo:");
+    servizi.forEach((s) => { const r = doc.splitTextToSize(`•  ${s}`, W - 2 * M - 5); doc.text(r, M + 3, y); y += r.length * 5 + 1; });
+    y += 2.5;
+    par(`Per saperne di più o fissare un appuntamento ci contatti${contatto ? ` (${contatto})` : ""}, oppure inquadri il codice QR qui sotto.`);
+    par(`Cordiali saluti,\n${az.azFirma ? az.azFirma + " – " : ""}${az.azNome}`);
+    const url = az.azSito ? `${az.azSito.replace(/\/$/, "")}${az.azSito.includes("?") ? "&" : "?"}tetto=${cod}` : `mailto:${az.azEmail}`;
+    try { doc.addImage(qrDataUrl(url), "PNG", W - M - 32, y - 2, 32, 32); } catch {}
+    doc.setFontSize(8.5); doc.setTextColor(90); doc.text(`Codice lettera: ${cod}`, W - M - 32, y + 33);
+    // informativa breve (art. 14 GDPR)
+    const yI = 236; doc.setDrawColor(200); doc.line(M, yI - 4, W - M, yI - 4);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(60); doc.text("Informativa privacy (art. 14 Regolamento UE 2016/679)", M, yI);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(7.4);
+    const mesi = Number(az.azMesi) || 6;
+    const info = `Titolare del trattamento: ${az.azNome}, ${az.azIndirizzo}${az.azPiva ? `, P. IVA ${az.azPiva}` : ""}. Dati trattati: solo l'indirizzo dell'immobile e la presenza di pannelli solari, ricavati da foto aeree pubbliche e da dati cartografici aperti (OpenStreetMap). Non trattiamo nomi né altri dati personali. Finalità e base giuridica: proporre servizi di manutenzione di impianti fotovoltaici, sulla base del legittimo interesse (art. 6.1.f). Conservazione: l'indirizzo viene cancellato dopo ${mesi} mesi se non riceviamo risposta. I dati non sono ceduti a terzi né trasferiti fuori dall'Unione Europea. Diritti: può chiedere accesso, cancellazione o opporsi in ogni momento scrivendo a ${az.azEmail || az.azTel || "i contatti indicati"}; il suo indirizzo verrà inserito nell'elenco di chi non vuole essere contattato e non riceverà più comunicazioni. Può anche presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).`;
+    doc.text(doc.splitTextToSize(info, W - 2 * M), M, yI + 4);
+    doc.setTextColor(0);
+  });
+  doc.save(`lettere-tetti-${new Date().toISOString().slice(0, 10)}.pdf`);
+  $("statoLettere").textContent = `Pronte ${lista.length} lettere in PDF. Ogni lettera ha il suo codice e il suo QR, così vedi chi risponde.`;
+};
+
+if (codice) chiama({ azione: "livelli" }).then((j) => { riempiLivelli(j); entra(); }).catch((e) => { if (e.stato === 401) { try { sessionStorage.removeItem("tetti_codice"); } catch {} } else { entra(); riempiLivelli(null, e); } });
+</script>
+</body>
+</html>
