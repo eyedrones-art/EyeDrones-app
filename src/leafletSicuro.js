@@ -9,4 +9,8 @@ if (!L.DomUtil.__protetto) {
   L.DomUtil.__protetto = true;
 }
 
+// Leaflet mette i testi di tooltip e popup dentro la pagina come HTML: i testi scritti dagli utenti (nomi dei campi,
+// note, nomi delle zone arrivati da file o da altri) vanno ripuliti, così un nome con dentro del codice resta solo testo.
+export const testoSicuro = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
 export default L;

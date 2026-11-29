@@ -132,3 +132,9 @@
   for = "/miei-lavori*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+
+# «Tetti solari in zona»: pagina riservata (con codice), mai nei motori di ricerca
+[[headers]]
+  for = "/tetti/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

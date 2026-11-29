@@ -159,15 +159,35 @@ async function contatto(d) {
   return { ok: true };
 }
 
+// freno contro chi usa la pagina a raffica (l'assistente AI costa a ogni messaggio): per indirizzo IP e in totale,
+// contati per ogni istanza della funzione. Non è un muro perfetto ma ferma i robot e gli abusi più semplici.
+const FINESTRA = 10 * 60 * 1000;
+const LIMITI = { chat: 25, contatto: 5, totaleChat: 400 };
+const contatori = new Map();
+function troppi(chiave, limite) {
+  const ora = Date.now();
+  const lista = (contatori.get(chiave) || []).filter((t) => ora - t < FINESTRA);
+  if (lista.length >= limite) { contatori.set(chiave, lista); return true; }
+  lista.push(ora); contatori.set(chiave, lista);
+  if (contatori.size > 5000) for (const [k, v] of contatori) if (!v.some((t) => ora - t < FINESTRA)) contatori.delete(k);
+  return false;
+}
+const ipDi = (event) => String(event.headers["x-nf-client-connection-ip"] || event.headers["client-ip"] || event.headers["x-forwarded-for"] || "").split(",")[0].trim() || "sconosciuto";
+
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") return json(405, { errore: "Solo POST" });
+  const ip = ipDi(event);
   let d;
   try { d = JSON.parse(event.body || "{}"); } catch { return json(400, { errore: "Richiesta non valida" }); }
   if (String(event.body || "").length > 20000) return json(413, { errore: "Richiesta troppo grande" });
   if (d.azione === "config") return json(200, { partner: partner() || null });
   if (d.azione === "stima") { const x = await stima(d); return json(x.errore ? 400 : 200, x); }
-  if (d.azione === "chat") { const x = await chat(d.messaggi); return json(x.errore ? 400 : 200, x); }
-  if (d.azione === "contatto") { const x = await contatto(d.dati || {}); return json(x.errore ? 400 : 200, x); }
+  if (d.azione === "chat") {
+    if (troppi(`chat:${ip}`, LIMITI.chat) || troppi("chat:tutti", LIMITI.totaleChat)) return json(429, { errore: "Troppi messaggi in poco tempo: riprova tra qualche minuto" });
+    const x = await chat(d.messaggi); return json(x.errore ? 400 : 200, x); }
+  if (d.azione === "contatto") {
+    if (troppi(`contatto:${ip}`, LIMITI.contatto)) return json(429, { errore: "Troppe richieste: riprova tra qualche minuto" });
+    const x = await contatto(d.dati || {}); return json(x.errore ? 400 : 200, x); }
   return json(400, { errore: "Azione sconosciuta" });
 };
 exports._prova = { stima, ISTRUZIONI, stessoSegreto };

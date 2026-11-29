@@ -59,7 +59,7 @@
     </style>
     <script>
       // con JavaScript acceso si vede il logo di avvio. Se l'app non parte entro 9 secondi (browser vecchio,
-      // browser interno di Instagram/Facebook, rete che si blocca) spiego cosa fare e lo annoto in errori_app.
+      // browser interno di Instagram/Facebook, rete che si blocca) spiego cosa fare; se dopo 25 è ancora ferma lo annoto in errori_app.
       document.documentElement.classList.add("js");
       var primoErrore = "";
       window.addEventListener("error", function (e) { if (!primoErrore) primoErrore = String((e && (e.message || (e.error && e.error.message))) || "") + (e && e.filename ? " @ " + e.filename + ":" + e.lineno : ""); });
@@ -77,13 +77,18 @@
           "<div style='margin-top:10px;font-size:13px;color:#b9ad9f'>Se continua, scrivici: info@eyedrones.it</div>";
         var root = document.getElementById("root");
         if (root) root.insertBefore(box, root.firstChild);
-        try {
-          fetch("https://kywmesdqemxqjasixpzq.supabase.co/rest/v1/errori_app", {
-            method: "POST",
-            headers: { apikey: "sb_publishable_TuA4NliBCPZ8ggPAfIvF1w_JNd1qQcZ", Authorization: "Bearer sb_publishable_TuA4NliBCPZ8ggPAfIvF1w_JNd1qQcZ", "Content-Type": "application/json", Prefer: "return=minimal" },
-            body: JSON.stringify({ pagina: "avvio", messaggio: "L'app non è partita in 9 secondi" + (dentroApp ? " (browser interno di un'app)" : ""), dettagli: String(primoErrore).slice(0, 1500), indirizzo: location.pathname, dispositivo: String(navigator.userAgent).slice(0, 300) })
-          }).catch(function () {});
-        } catch (x) {}
+        // l'errore lo annoto solo se l'app è ancora ferma dopo 25 secondi: con una rete lenta spesso parte poco dopo
+        // (React sostituisce il contenuto di #root, logo e riquadro spariscono da soli) e non è un vero errore
+        setTimeout(function () {
+          if (!document.querySelector(".avvio")) return;
+          try {
+            fetch("https://kywmesdqemxqjasixpzq.supabase.co/rest/v1/errori_app", {
+              method: "POST",
+              headers: { apikey: "sb_publishable_TuA4NliBCPZ8ggPAfIvF1w_JNd1qQcZ", Authorization: "Bearer sb_publishable_TuA4NliBCPZ8ggPAfIvF1w_JNd1qQcZ", "Content-Type": "application/json", Prefer: "return=minimal" },
+              body: JSON.stringify({ pagina: "avvio", messaggio: "L'app non è partita in 25 secondi" + (dentroApp ? " (browser interno di un'app)" : "") + (navigator.onLine === false ? " (senza rete)" : ""), dettagli: (String(primoErrore) || "nessun errore JavaScript: probabilmente rete lenta o file bloccati").slice(0, 1500), indirizzo: location.pathname, dispositivo: String(navigator.userAgent).slice(0, 300) })
+            }).catch(function () {});
+          } catch (x) {}
+        }, 16000);
       }, 9000);
     </script>
   </head>

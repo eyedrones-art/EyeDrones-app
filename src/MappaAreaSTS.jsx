@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import L from "./leafletSicuro";
+import L, { testoSicuro } from "./leafletSicuro";
 import "leaflet/dist/leaflet.css";
 
 // mappa per disegnare a mano l'area di volo dello STS-01: ogni tocco aggiunge un vertice,
@@ -75,7 +75,7 @@ export default function MappaAreaSTS({ centro, punti, aree, zone, onCambia, alte
     (zone || []).forEach((z) => {
       const colore = COLORE_ZONA[z.restrizione] || "#f5b942";
       const stile = { color: colore, weight: 2, dashArray: "6 5", fillColor: colore, fillOpacity: 0.08 };
-      const nome = z.nome || "Zona";
+      const nome = testoSicuro(z.nome || "Zona");
       (z.poligoni || []).forEach((pol) => L.polygon(pol.map((anello) => anello.map(([lon, lat]) => [lat, lon])), stile).bindTooltip(nome, { sticky: true }).addTo(g));
       (z.cerchi || []).forEach(({ c, r }) => L.circle([c[1], c[0]], { ...stile, radius: r }).bindTooltip(nome, { sticky: true }).addTo(g));
     });
