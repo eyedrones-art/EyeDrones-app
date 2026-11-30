@@ -870,7 +870,7 @@ function quantoPrendere(a,serve){const u=String(a.unita||"").toLowerCase().trim(
   // pezzi (es. «1 cipolla») ma venduto a peso: ne basta 1 unità
   if(aPeso(u)||pesoU)return{qta:1,testo:`servono ${+serve.n.toFixed(1)} · prendi 1 ${esc(a.unita)}`,avanzo:""};
   const per=nU?parseInt(nU[1],10):1,q=Math.max(1,Math.ceil(serve.n/per-0.01));const av=q*per-serve.n;
-  return{qta:q,testo:`servono ${+serve.n.toFixed(1)} · prendi ${q} ${esc(a.unita)}`,avanzo:av>=1?(+av.toFixed(1))+(per>1?"":" "+esc(a.unita)):""}}
+  return{qta:q,testo:`servono ${+serve.n.toFixed(1)} · prendi ${q} ${esc(a.unita)}`,avanzo:av>=1?(+av.toFixed(1))+(per>1?"":" "+esc(a.unita)):"",avanzoN:av>=1?av:0}}
 const fmtG=g=>g>=1000?(+(g/1000).toFixed(2)).toString().replace(".",",")+" kg":Math.round(g/10)*10+" g";
 // un'altra ricetta che usa lo stesso prodotto, per non sprecare quello che avanza
 function altraRicetta(prodotto,esclusa){const r0=prodotto.toLowerCase().split(/\s+/)[0].slice(0,5);
@@ -904,7 +904,7 @@ function apriRicette(nome){const R=RICETTE_PRODOTTO[nome];if(!R)return;const m=n
   const em=(BANCO_MESE[m].find(x=>x[1]===nome)||BANCO_MESE.flat().find(x=>x[1]===nome)||["🍳"])[0];
   const salvate=RIC_SALVATE();
   const scheda=(r,k)=>{const id=nome+"|"+k,ok=salvate.includes(id),pk=pacchettoRicetta(r,null,id),tot=pk.presi.reduce((s,x)=>s+x.a.prezzo*x.qta,0),dove=dovePrendere(pk);
-    const avanzi=pk.presi.filter(x=>x.avanzo).map(x=>{const alt=altraRicetta(x.a.nome,r.n);return `<li>♻️ Ti avanzano circa ${x.avanzo} di ${esc(x.a.nome.toLowerCase())}${alt?`: <button class="link" data-ricette="${esc(alt.nome)}" data-avg="${Math.round(x.avanzoG||0)}" data-avprod="${esc(x.a.nome)}" data-avric="${esc(alt.r.n)}">${esc(alt.r.n)} con quello che avanza</button>`:""}</li>`}).join("");
+    const avanzi=pk.presi.filter(x=>x.avanzo).map(x=>{const alt=altraRicetta(x.a.nome,r.n);return `<li>♻️ Ti avanzano circa ${x.avanzo}${/^[\d.,]+$/.test(String(x.avanzo))?" ":" di "}${esc(x.a.nome.toLowerCase())}${alt?`: <button class="link" data-ricette="${esc(alt.nome)}" data-avg="${Math.round(x.avanzoG||0)}" data-avn="${+(x.avanzoN||0).toFixed(1)}" data-avtxt="${esc(x.avanzo)}" data-avprod="${esc(x.a.nome)}" data-avric="${esc(alt.r.n)}">${esc(alt.r.n)} con quello che avanza</button>`:""}</li>`}).join("");
     return `<article class="ricetta"><div class="ric-testa"><h3>${esc(r.n)}</h3><span>⏱ ${esc(r.t)}</span></div>
     <p class="ric-ing"><b>Per ${ricPersone} ${ricPersone===1?"persona":"persone"}:</b> ${esc(scalaIng(r.i,ricPersone/4))}</p><ol>${r.p.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
     ${pk.presi.length||pk.giaHo.length?`<div class="pacchetto"><b>🧺 Pacchetto ricetta · ${ricPersone} ${ricPersone===1?"persona":"persone"}</b><small>Hai già qualcosa in casa? Tocca «ce l'ho» e lo tolgo dalla spesa.</small><ul class="pk-righe">${pk.presi.map(x=>`<li><span><b>${esc(x.a.nome)}</b> <small>${esc(bot(x.a.bottega)?.nome||"")}</small>${x.testo?`<br><small>${x.testo}</small>`:""}</span><span class="pk-dx"><span class="pk-prezzo">${euro(Math.round(x.a.prezzo*x.qta*100)/100)}</span><button class="pk-ho" data-giaho="${esc(id+"|"+x.ing)}" data-ghric="${esc(nome)}">ce l'ho</button></span></li>`).join("")}${pk.giaHo.map(ing=>`<li class="pk-gia"><span><s>${esc(ing)}</s> <small>ce l'hai già</small></span><button class="pk-ho" data-giaho="${esc(id+"|"+ing)}" data-ghric="${esc(nome)}">mi serve</button></li>`).join("")}</ul>${pk.casa.length?`<small>Da casa tua: ${esc(pk.casa.join(", "))}</small>`:""}
@@ -913,7 +913,7 @@ function apriRicette(nome){const R=RICETTE_PRODOTTO[nome];if(!R)return;const m=n
     <div class="ric-azioni"><button class="grande" data-cucina="${esc(id)}">👩‍🍳 Cucina ora</button><button class="cuore" data-salvaric="${esc(id)}" aria-pressed="${ok}">${ok?"❤️ Salvata nelle tue ricette":"🤍 Salva la ricetta"}</button></div></article>`};
   apriSheet(`<div class="corpo"><div class="ric-capo"><span>${em}</span><div><h2>${esc(nome)}</h2><p class="storia" style="margin:2px 0 0">Due ricette semplici: compri solo quello che ti serve, niente sprechi</p></div></div>
     ${CONSIGLI_PRODOTTO[nome]?`<div class="consiglio"><b>💡 Consiglio</b>${esc(CONSIGLI_PRODOTTO[nome])}</div>`:""}
-    ${ricAvanzo?`<div class="avanzo-box">♻️ <b>Niente sprechi:</b> con i tuoi ${fmtG(ricAvanzo.g)} di ${esc(ricAvanzo.prod.toLowerCase())} fai «${esc(ricAvanzo.ric)}» per ${ricPersone} ${ricPersone===1?"persona":"persone"}. Le dosi qui sotto sono già calcolate.</div>`:""}
+    ${ricAvanzo?`<div class="avanzo-box">♻️ <b>Niente sprechi:</b> con ${ricAvanzo.g?fmtG(ricAvanzo.g)+" di":/^[\d.,]+$/.test(ricAvanzo.testo||"")?ricAvanzo.testo:esc(ricAvanzo.testo||"quello che avanza")+" di"} ${esc(ricAvanzo.prod.toLowerCase())} fai «${esc(ricAvanzo.ric)}» per ${ricPersone} ${ricPersone===1?"persona":"persone"}${ricAvanzo.poco?" (te ne avanza un po' meno di una porzione intera: aggiungi qualcos'altro)":""}. Le dosi qui sotto sono già calcolate.</div>`:""}
     <div class="persone" role="group" aria-label="Per quante persone"><span>Per quante persone?</span>${[...new Set([2,4,6,ricPersone])].sort((x,y)=>x-y).map(n=>`<button data-persone="${n}" data-perric="${esc(nome)}" aria-pressed="${ricPersone===n}">${n}</button>`).join("")}</div>
     <button class="piu" data-cassa="${esc(nome)}" style="margin:6px 0 4px">Vedi ${esc(nome.toLowerCase())} al banco ›</button>
     ${(ricAvanzo?R.map((r,k)=>[r,k]).sort((x,y)=>(y[0].n===ricAvanzo.ric)-(x[0].n===ricAvanzo.ric)):R.map((r,k)=>[r,k])).map(([r,k])=>scheda(r,k)).join("")}</div>`,"ricette",nome);
@@ -1733,10 +1733,13 @@ $("formCerca").addEventListener("submit",e=>{e.preventDefault();const i=$("cerca
   if(testo.trim()&&!$("griglia").querySelector(".banco-art"))toast(zona==="italia"?"Oggi nessuno ha «"+testo.trim()+"» al banco":"Vicino a te oggi non c'è «"+testo.trim()+"»: prova «Dall'Italia»")});
 document.addEventListener("click",e=>{
   const r=e.target.closest("[data-ricette]");
-  if(r&&r.dataset.avg){const g=+r.dataset.avg,R=RICETTE_PRODOTTO[r.dataset.ricette]||[],k=Math.max(0,R.findIndex(x=>x.n===r.dataset.avric)),rr=R[k];
-    // quanti grammi di quel prodotto usa la ricetta per 4 persone → le persone giuste per usare tutto l'avanzo
+  if(r&&r.dataset.avprod){const g=+r.dataset.avg||0,n=+r.dataset.avn||0,R=RICETTE_PRODOTTO[r.dataset.ricette]||[],k=Math.max(0,R.findIndex(x=>x.n===r.dataset.avric)),rr=R[k];
+    // quanto di quel prodotto usa la ricetta per 4 persone → per quante persone basta l'avanzo.
+    // Arrotondo per difetto: la ricetta non deve chiedere più di quello che ti è avanzato (almeno 1 persona)
     const rad=r.dataset.avprod.toLowerCase().split(/\s+/)[0].slice(0,5);const ing=rr?rr.i.split(",").find(x=>x.toLowerCase().includes(rad)):null;const q=ing?quantoServe(ing,1):null;
-    ricPersone=q&&q.g?Math.max(1,Math.min(8,Math.round(4*g/q.g))):2;ricAvanzo={g,prod:r.dataset.avprod,ric:rr?rr.n:""};apriRicette(r.dataset.ricette);return}
+    const quante=q&&q.g&&g?4*g/q.g:q&&q.n&&n?4*n/q.n:null;
+    ricPersone=quante?Math.max(1,Math.min(8,Math.floor(quante+1e-9))):2;
+    ricAvanzo={g,n,testo:r.dataset.avtxt||"",prod:r.dataset.avprod,ric:rr?rr.n:"",poco:!!quante&&quante<1};apriRicette(r.dataset.ricette);return}
   if(r){const c=r.classList.contains("cassa")?r:null;if(c){c.classList.remove("salto");void c.offsetWidth;c.classList.add("salto")}setTimeout(()=>apriRicette(r.dataset.ricette),c?260:0);return}
   const sv=e.target.closest("[data-salvaric]");
   if(sv){const id=sv.dataset.salvaric;let l=RIC_SALVATE();const on=!l.includes(id);l=on?[id,...l.filter(x=>x!==id)].slice(0,40):l.filter(x=>x!==id);salva("ricette",l);
