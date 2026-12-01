@@ -445,6 +445,8 @@ form.nuovo .scelta input{width:18px;height:18px;flex:none;padding:0}
 .sb[aria-pressed=true]{border:2px solid var(--foglia);background:var(--foglia-chiara)}
 .sb-nota{color:var(--tenue);font-size:12px}
 .sb-qui{margin:10px 0 0;font-size:13.5px}
+.ric-bottega{margin-top:16px;background:color-mix(in srgb,#f6a609 12%,var(--bianco));border:1px solid color-mix(in srgb,#f6a609 35%,var(--bianco));border-radius:16px;padding:12px 12px 6px}
+.ric-bottega h3{margin:0;font-size:17px}
 .dove-bot{display:flex;gap:10px;align-items:center;justify-content:space-between;background:rgba(255,255,255,.65);border-radius:10px;padding:8px 10px}
 .dove-bot>div{min-width:0}.dove-bot .piu{flex:0 0 auto;margin:0}
 .pk-avanzi{margin:0;padding-left:18px;font-size:13px;color:var(--tenue)}
@@ -885,6 +887,7 @@ function altraRicetta(prodotto,esclusa){const r0=prodotto.toLowerCase().split(/\
   for(const [nome,R] of Object.entries(RICETTE_PRODOTTO))for(const r of R){if(r.n===esclusa)continue;if(r.i.toLowerCase().includes(r0)||nome.toLowerCase().startsWith(r0))return{nome,r}}return null}
 // gli ingredienti di una ricetta che si trovano al banco dei produttori (zona scelta): il «pacchetto ricetta»
 const NON_AL_BANCO=/^(sale|pepe|acqua|lievito|bustin|brodo|ghiaccio)/i;
+const QUALIFICA=/^(ner[oaie]|ross[oaie]|verd[ei]|bianc[oaih]e?|giall[oaie]|viola)$/i;
 // cosa ho già in casa per una ricetta (solo su questo telefono): chiave «ricetta|ingrediente»
 const GIA_HO=()=>leggi("giaho",{});
 // da chi fa la spesa il cliente per ogni ricetta: lo sceglie lui ("" = non ancora, "tutte" = da più botteghe)
@@ -900,7 +903,9 @@ function pacchettoRicetta(r,soloBottega,idRic){const disp=ART.filter(a=>{const b
     const parole=ing.toLowerCase().replace(/[\d½]+(?:[.,]\d+)?\s*(g|kg|l|ml|cucchia\w*|spicchi?|mazz\w*|bicchier\w*|vasett\w*|rotol\w*|bustin\w*)?\b/g," ").replace(/\b(di|d'|da|e|o|un|una|uno|il|la|le|lo|gli|i|per|con|mezza|mezzo|qualche|un po')\b/g," ").split(/[\s()']+/).filter(w=>w.length>=4);
     const radici=parole.map(w=>w.slice(0,Math.max(4,w.length-2)));
     const comune=!radici.length||NON_AL_BANCO.test(parole[0]||"");
-    return {ing,comune,cand:comune?[]:disp.filter(a=>radici.some(r0=>a.nome.toLowerCase().includes(r0)))}});
+    // «cavolo nero», «peperone rosso»: il colore distingue, quindi deve esserci anche lui (niente cavolfiore al posto del cavolo nero)
+    const colori=parole.filter(w=>QUALIFICA.test(w)),nomeOk=a=>{const n=a.nome.toLowerCase();return radici.some(r0=>n.includes(r0))&&colori.every(c=>n.includes(c.slice(0,4)))};
+    return {ing,comune,cand:comune?[]:disp.filter(nomeOk)}});
   // scelgo i prodotti dalle botteghe che hanno più ingredienti della ricetta: meno giri, meno spedizioni
   const copre={};voci.forEach(v=>new Set(v.cand.map(a=>a.bottega)).forEach(b=>{copre[b]=(copre[b]||0)+1}));
   voci.forEach(v=>{
@@ -1140,11 +1145,17 @@ function entraDalProduttore(id){const b=bot(id);if(!b)return;
   setTimeout(()=>d.classList.add("apre"),380);setTimeout(fine,1150)}
 function apriProduttore(id){const sh=$("sheet"),stessa=!sh.hidden&&sh.dataset.tipo==="prod"&&sh.dataset.id===id,sc=stessa&&sh.querySelector(".sheet")?sh.querySelector(".sheet").scrollTop:0;
   apriProduttoreDentro(id);if(sc){const n=sh.querySelector(".sheet");if(n)n.scrollTop=sc}}
+// le ricette che si possono fare con quello che questa bottega ha oggi al banco (dal QR o toccando il produttore)
+function ricetteDellaBottega(id){const suoi=ART.filter(a=>a.bottega===id&&a.disponibile!==false);if(!suoi.length)return [];const out=[];
+  for(const [nome,R] of Object.entries(RICETTE_PRODOTTO)){const ws=nome.toLowerCase().split(/\s+/).filter(w=>w.length>=3);const principale=suoi.some(a=>{const n=a.nome.toLowerCase();return ws.every((w,i)=>n.includes(i?w.slice(0,4):w.slice(0,Math.max(4,w.length-1))))});
+    R.forEach((r,k)=>{const n=pacchettoRicetta(r,id,null).presi.length;if(n&&(principale||n>=2))out.push({nome,k,r,n,punti:(principale?10:0)+n})})}
+  return out.sort((x,y)=>y.punti-x.punti||x.r.n.localeCompare(y.r.n,"it")).slice(0,6)}
 function apriProduttoreDentro(id){const b=bot(id);if(!b)return;const suoi=ART.filter(a=>a.bottega===id);
   apriSheet(`${foto(colore(b.id)+" banner","🌾",b.foto)}<div class="corpo"><h2>${esc(b.nome)}</h2><button class="cuore" data-pref="${esc(b.id)}" aria-pressed="${PREF().includes(b.id)}">${PREF().includes(b.id)?"❤️ Tra i tuoi produttori":"🤍 Salva tra i tuoi produttori"}</button><div class="meta" style="color:var(--tenue);margin-top:4px">${esc(b.tipo||"Produttore")} · ${esc(b.paese)} (${esc(PROVINCE[b.provincia]||b.provincia)})${b.bio?" · 🌱 bio":""}</div>${b.banco_aggiornato&&new Date(b.banco_aggiornato).toDateString()===new Date().toDateString()?`<div class="meta" style="color:var(--foglia);font-weight:700;margin-top:4px">🟢 Banco aggiornato oggi alle ${new Date(b.banco_aggiornato).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}</div>`:""}
   ${b.storia?`<p class="storia">${esc(b.storia)}</p>`:""}<div class="consegne">${Object.entries(MODI).filter(([k,m])=>b[m[3]]).map(([k,m])=>`<div class="cons"><span>${m[0]}</span><div><b>${m[2]}</b>${esc(b[m[3]])}${k==="ritiro"?"":`<small class="costo">${costoConsegna(b,k)}</small>`}</div></div>`).join("")}<div class="cons"><span>${(b.pagamento||"consegna")==="consegna"?"💶":"💳"}</span><div><b>Come si paga</b>${b.pagamento==="online"?"Online: quando il produttore accetta l'ordine ti arriva il link per pagare":b.pagamento==="entrambi"?"Scegli tu: al produttore alla consegna o al ritiro, oppure online con il link che ti arriva quando accetta l'ordine":"Al produttore, alla consegna o al ritiro"}</div></div></div>
   ${valutazioniBottega(b.id)}
   ${(()=>{const h=listaSpesaHtml(id);return h?`<div class="qui-trovi"><h3>📒 Le tue ricette: qui trovi</h3>${h}</div>`:""})()}
+  ${(()=>{const rr=ricetteDellaBottega(id);return rr.length?`<div class="ric-bottega"><h3>🍳 Cosa cucini con il banco di oggi</h3><p class="storia" style="margin:2px 0 8px">Ricette con i prodotti di ${esc(b.nome)}: tocca e la spesa è pronta da qui.</p><div class="ric-scorri">${rr.map(x=>`<button class="ric-card" data-ricette="${esc(x.nome)}" data-ricbotpre="${esc(id)}" data-rk="${x.k}"><span class="ric-em">${(BANCO_MESE.flat().find(y=>y[1]===x.nome)||["🍳"])[0]}</span><b>${esc(x.r.n)}</b><small>⏱ ${esc(x.r.t)} · ${x.n} ${x.n===1?"ingrediente":"ingredienti"} da qui</small><i>Vedi ricetta e spesa ›</i></button>`).join("")}</div></div>`:""})()}
   <h3 style="margin-top:18px;font-size:18px">Al banco (${suoi.length})</h3>${suoi.length?`<p class="gioca-aiuto">👆 Tocca una cassetta per metterla nel cestino</p><div class="scena" style="--tinta:${TINTA[colore(b.id)]||"#0b8f68"}"><div class="scena-tenda"></div><div class="scena-insegna">Il banco di ${esc(b.nome)}</div><div class="scaffali">${suoi.map(a=>`<div class="merce-w">${fotoOk(a.foto)?`<span class="lente-w"><img class="lente" data-zoom="1" src="${esc(a.foto)}" alt="Ingrandisci la foto di ${esc(a.nome)}" loading="lazy"></span>`:""}<button class="merce" data-gioca="${esc(a.id)}" aria-label="Metti nel cestino: ${esc(a.nome)}, ${euro(a.prezzo)} al ${esc(a.unita)}"><div class="cassa-m${fotoOk(a.foto)?" con-foto":""}"><div class="dentro">${fotoOk(a.foto)?`<img src="${esc(a.foto)}" alt="" loading="lazy">`:`<span>${EMOJI[a.categoria]||"🧺"}</span><span>${EMOJI[a.categoria]||"🧺"}</span><span>${EMOJI[a.categoria]||"🧺"}</span>`}</div><div class="fronte-c"></div></div><div class="cartel"><b>${esc(a.nome)}</b><span>${euro(a.prezzo)}/${esc(a.unita)}</span></div>${carrello[a.id]?`<i class="qta">${carrello[a.id]}</i>`:""}</button></div>`).join("")}</div><div class="bancone"></div></div>`:""}${suoi.length?suoi.map(a=>`<div class="riga"><span class="riga-nome">${fotoOk(a.foto)?`<img class="mini" src="${esc(a.foto)}" alt="${esc(a.nome)}" data-zoom="1" loading="lazy">`:`<span class="mini-e">${EMOJI[a.categoria]||"🧺"}</span>`}<span>${esc(a.nome)}${a.nota?`<br><small style="color:var(--tenue)">${esc(a.nota)}</small>`:""}</span></span><span style="display:flex;gap:10px;align-items:center"><b style="font-variant-numeric:tabular-nums">${euro(a.prezzo)}/${esc(a.unita)}</b>${qtaHtml(a.id)}</span></div>`).join(""):`<p class="storia">Nessun prodotto al banco in questo momento.</p>`}</div>`,"prod",id);
   try{history.replaceState(null,"","#bottega-"+id)}catch(e){}}
 function apriDaIndirizzo(){const m=location.hash.match(/^#bottega-([0-9a-f-]{36})$/);if(m&&bot(m[1])){bottegaEntrata=m[1];const b=bot(m[1]);if(b.provincia!==prov&&!b.spedizione){prov=b.provincia;$("provincia").value=prov;salva("provincia",prov)}scegliZona(b.provincia===prov?"vicino":"italia",true);if(!PREF().includes(m[1])){salvaPref(m[1],true);setTimeout(()=>toast("❤️ "+b.nome+" è tra i tuoi produttori: lo ritrovi in alto"),600)}apriProduttore(m[1])}}
@@ -1769,6 +1780,7 @@ document.addEventListener("click",e=>{
     const quante=q&&q.g&&g?4*g/q.g:q&&q.n&&n?4*n/q.n:null;
     ricPersone=quante?Math.max(1,Math.min(8,Math.floor(quante+1e-9))):2;
     ricAvanzo={g,n,testo:r.dataset.avtxt||"",prod:r.dataset.avprod,ric:rr?rr.n:"",poco:!!quante&&quante<1};apriRicette(r.dataset.ricette);return}
+  if(r&&r.dataset.ricbotpre){ricBottega[r.dataset.ricette+"|"+r.dataset.rk]=r.dataset.ricbotpre;ricAvanzo=null}
   if(r){const c=r.classList.contains("cassa")?r:null;if(c){c.classList.remove("salto");void c.offsetWidth;c.classList.add("salto")}setTimeout(()=>apriRicette(r.dataset.ricette),c?260:0);return}
   const sv=e.target.closest("[data-salvaric]");
   if(sv){const id=sv.dataset.salvaric;let l=RIC_SALVATE();const on=!l.includes(id);l=on?[id,...l.filter(x=>x!==id)].slice(0,40):l.filter(x=>x!==id);salva("ricette",l);
