@@ -78,6 +78,7 @@ h1,h2,h3{font-family:var(--titoli);margin:0;line-height:1.1;text-wrap:balance}
 .dove{display:inline-flex;gap:6px;align-items:center;margin-top:14px;background:rgba(255,255,255,.08);border:1px dashed rgba(244,241,228,.35);border-radius:99px;padding:6px 12px;font-size:13.5px}
 .cerca{margin-top:14px;display:flex;gap:8px}
 .cerca input{flex:1;min-width:0;border:0;border-radius:14px;padding:13px 14px;font:inherit;background:var(--gesso);color:var(--scuro)}
+.cerca button{flex:0 0 auto;border:0;border-radius:14px;padding:0 16px;font:inherit;font-weight:800;background:var(--scuro);color:var(--gesso);cursor:pointer;min-height:46px;white-space:nowrap}
 
 /* sezioni */
 .sez{padding-block:22px 4px}
@@ -433,6 +434,12 @@ form.nuovo .scelta input{width:18px;height:18px;flex:none;padding:0}
 .pk-righe{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .pk-righe li{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.65);border-radius:10px;padding:7px 10px}
 .pk-prezzo{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pk-dx{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}
+.pk-ho{border:1px solid var(--bordo);background:var(--bianco);color:var(--inchiostro);border-radius:99px;padding:3px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;min-height:30px;white-space:nowrap}
+.pk-righe li.pk-gia{opacity:.75;align-items:center}
+.dove-spesa{display:grid;gap:6px;margin-top:2px}
+.dove-bot{display:flex;gap:10px;align-items:center;justify-content:space-between;background:rgba(255,255,255,.65);border-radius:10px;padding:8px 10px}
+.dove-bot>div{min-width:0}.dove-bot .piu{flex:0 0 auto;margin:0}
 .pk-avanzi{margin:0;padding-left:18px;font-size:13px;color:var(--tenue)}
 .pk-avanzi .link{font-size:13px;padding:0;border:0;background:none;color:var(--foglia);font-weight:700;text-decoration:underline;cursor:pointer}
 
@@ -673,7 +680,7 @@ details.problema summary{cursor:pointer;font-weight:700;font-size:14px;color:var
       <button id="zVicino" aria-pressed="true">📍 Vicino a te<small>fresco, dalla tua provincia</small></button>
       <button id="zItalia" aria-pressed="false"><i class="bandiera" aria-hidden="true"></i> Dall'Italia<small>specialità spedite</small></button>
     </div>
-    <div class="cerca"><input id="cerca" type="search" placeholder="Cerca: zucca, toma, miele…" aria-label="Cerca un prodotto"></div>
+    <form class="cerca" id="formCerca" role="search"><input id="cerca" type="search" enterkeyhint="search" placeholder="Cerca: zucca, toma, miele…" aria-label="Cerca un prodotto"><button type="submit" id="vaiCerca">🔎 Cerca</button></form>
   </div><aside class="hero-banco" id="heroBanco" aria-hidden="true"></aside></div></section>
   <div class="wrap">
     <section class="sez ricette-stagione" id="sezCucini"><h2>🍳 Cosa cucini stasera?</h2>
@@ -686,7 +693,7 @@ details.problema summary{cursor:pointer;font-weight:700;font-size:14px;color:var
     <section class="sez"><h2><span id="titProd">Produttori vicino a te</span></h2><p class="aiuto-tocca">👆 Tocca un produttore per entrare nella sua bottega</p>
       <div class="produttori" id="produttori"></div>
       <div class="invito"><div style="flex:1;min-width:0"><b>Sei un produttore?</b><p>Metti i tuoi prodotti con la foto una volta sola, poi ogni mattina tocchi quelli che hai al banco. Gli ordini dei clienti arrivano a te.</p></div><button data-iscrivi="1">Iscriviti</button></div></section>
-    <section class="sez"><h2>Al banco oggi <small id="conta"></small></h2>
+    <section class="sez" id="sezBanco"><h2>Al banco oggi <small id="conta"></small></h2>
       <div class="cat" id="categorie" role="group" aria-label="Categorie"></div>
       <div class="filtri"><div class="cat" id="filtri" role="group" aria-label="Filtri" style="padding-top:2px"></div>
         <label class="ordina">Ordina <select id="ordina" aria-label="Ordina i prodotti"><option value="nuovi">più nuovi</option><option value="prezzo">prezzo più basso</option><option value="nome">nome</option></select></label></div>
@@ -756,6 +763,7 @@ const sb=pronto?window.supabase.createClient(CONF.url,CONF.chiave,{auth:{persist
 // ── stato ──
 let STELLE={},RECENSIONI={},BOT=[],ART=[],zona="vicino",cat="Tutto",testo="",prov=leggi("provincia","TO"),carrello=leggi("carrello",{}),scelte={},cliente=leggi("cliente",{});
 let utente=null,mia=null,mieiProd=[],mieiOrd=[],vendoScheda="auto",recupero=false,timerOrdini=null;
+let modifico=null; // il prodotto che il produttore sta correggendo
 const bot=id=>BOT.find(b=>b.id===id);
 const zonaOk=b=>zona==="italia"?!!b.spedizione&&b.provincia!==prov:b.provincia===prov;
 
@@ -863,36 +871,50 @@ function quantoPrendere(a,serve){const u=String(a.unita||"").toLowerCase().trim(
   // pezzi (es. «1 cipolla») ma venduto a peso: ne basta 1 unità
   if(aPeso(u)||pesoU)return{qta:1,testo:`servono ${+serve.n.toFixed(1)} · prendi 1 ${esc(a.unita)}`,avanzo:""};
   const per=nU?parseInt(nU[1],10):1,q=Math.max(1,Math.ceil(serve.n/per-0.01));const av=q*per-serve.n;
-  return{qta:q,testo:`servono ${+serve.n.toFixed(1)} · prendi ${q} ${esc(a.unita)}`,avanzo:av>=1?(+av.toFixed(1))+(per>1?"":" "+esc(a.unita)):""}}
+  return{qta:q,testo:`servono ${+serve.n.toFixed(1)} · prendi ${q} ${esc(a.unita)}`,avanzo:av>=1?(+av.toFixed(1))+(per>1?"":" "+esc(a.unita)):"",avanzoN:av>=1?av:0}}
 const fmtG=g=>g>=1000?(+(g/1000).toFixed(2)).toString().replace(".",",")+" kg":Math.round(g/10)*10+" g";
 // un'altra ricetta che usa lo stesso prodotto, per non sprecare quello che avanza
 function altraRicetta(prodotto,esclusa){const r0=prodotto.toLowerCase().split(/\s+/)[0].slice(0,5);
   for(const [nome,R] of Object.entries(RICETTE_PRODOTTO))for(const r of R){if(r.n===esclusa)continue;if(r.i.toLowerCase().includes(r0)||nome.toLowerCase().startsWith(r0))return{nome,r}}return null}
 // gli ingredienti di una ricetta che si trovano al banco dei produttori (zona scelta): il «pacchetto ricetta»
 const NON_AL_BANCO=/^(sale|pepe|acqua|lievito|bustin|brodo|ghiaccio)/i;
-function pacchettoRicetta(r,soloBottega){const disp=ART.filter(a=>{const b=bot(a.bottega);if(!b||a.disponibile===false)return false;if(soloBottega)return a.bottega===soloBottega;return zona==="italia"?(b.spedizione&&b.provincia!==prov):b.provincia===prov});
-  const presi=[],casa=[],f=ricPersone/4;
-  r.i.split(",").map(x=>x.trim()).filter(Boolean).forEach(ing=>{
+// cosa ho già in casa per una ricetta (solo su questo telefono): chiave «ricetta|ingrediente»
+const GIA_HO=()=>leggi("giaho",{});
+function pacchettoRicetta(r,soloBottega,idRic){const disp=ART.filter(a=>{const b=bot(a.bottega);if(!b||a.disponibile===false)return false;if(soloBottega)return a.bottega===soloBottega;return zona==="italia"?(b.spedizione&&b.provincia!==prov):b.provincia===prov});
+  const presi=[],casa=[],giaHo=[],f=ricPersone/4,gh=idRic?GIA_HO():{};
+  // per ogni ingrediente i prodotti del banco che vanno bene
+  const voci=r.i.split(",").map(x=>x.trim()).filter(Boolean).map(ing=>{
     const parole=ing.toLowerCase().replace(/[\d½]+(?:[.,]\d+)?\s*(g|kg|l|ml|cucchia\w*|spicchi?|mazz\w*|bicchier\w*|vasett\w*|rotol\w*|bustin\w*)?\b/g," ").replace(/\b(di|d'|da|e|o|un|una|uno|il|la|le|lo|gli|i|per|con|mezza|mezzo|qualche|un po')\b/g," ").split(/[\s()']+/).filter(w=>w.length>=4);
     const radici=parole.map(w=>w.slice(0,Math.max(4,w.length-2)));
-    if(!radici.length||NON_AL_BANCO.test(parole[0]||"")){casa.push(ing);return}
-    const a=disp.find(a=>!presi.some(x=>x.a.id===a.id)&&radici.some(r0=>a.nome.toLowerCase().includes(r0)));
-    if(a)presi.push({a,ing,...quantoPrendere(a,quantoServe(ing,f))});else casa.push(ing)});
-  return {presi,casa}}
+    const comune=!radici.length||NON_AL_BANCO.test(parole[0]||"");
+    return {ing,comune,cand:comune?[]:disp.filter(a=>radici.some(r0=>a.nome.toLowerCase().includes(r0)))}});
+  // scelgo i prodotti dalle botteghe che hanno più ingredienti della ricetta: meno giri, meno spedizioni
+  const copre={};voci.forEach(v=>new Set(v.cand.map(a=>a.bottega)).forEach(b=>{copre[b]=(copre[b]||0)+1}));
+  voci.forEach(v=>{
+    if(v.comune){casa.push(v.ing);return}
+    if(idRic&&gh[idRic+"|"+v.ing]){giaHo.push(v.ing);return}
+    const libere=v.cand.filter(a=>!presi.some(x=>x.a.id===a.id)).sort((x,y)=>(copre[y.bottega]-copre[x.bottega])||(x.prezzo-y.prezzo));
+    const a=libere[0];
+    if(a)presi.push({a,ing:v.ing,...quantoPrendere(a,quantoServe(v.ing,f))});else casa.push(v.ing)});
+  return {presi,casa,giaHo}}
+// le botteghe dove fare la spesa per una ricetta, con cosa prendere in ognuna
+function dovePrendere(pk){const g={};pk.presi.forEach(x=>{(g[x.a.bottega]=g[x.a.bottega]||[]).push(x)});
+  return Object.entries(g).map(([id,l])=>({b:bot(id),l,tot:l.reduce((s,x)=>s+x.a.prezzo*x.qta,0)})).filter(x=>x.b).sort((x,y)=>y.l.length-x.l.length)}
 function apriRicette(nome){const R=RICETTE_PRODOTTO[nome];if(!R)return;const m=new Date().getMonth();
   const sh=$("sheet"),sc=!sh.hidden&&sh.dataset.tipo==="ricette"&&sh.dataset.id===nome&&sh.querySelector(".sheet")?sh.querySelector(".sheet").scrollTop:0;
   const em=(BANCO_MESE[m].find(x=>x[1]===nome)||BANCO_MESE.flat().find(x=>x[1]===nome)||["🍳"])[0];
   const salvate=RIC_SALVATE();
-  const scheda=(r,k)=>{const id=nome+"|"+k,ok=salvate.includes(id),pk=pacchettoRicetta(r),tot=pk.presi.reduce((s,x)=>s+x.a.prezzo*x.qta,0);
-    const avanzi=pk.presi.filter(x=>x.avanzo).map(x=>{const alt=altraRicetta(x.a.nome,r.n);return `<li>♻️ Ti avanzano circa ${x.avanzo} di ${esc(x.a.nome.toLowerCase())}${alt?`: <button class="link" data-ricette="${esc(alt.nome)}" data-avg="${Math.round(x.avanzoG||0)}" data-avprod="${esc(x.a.nome)}" data-avric="${esc(alt.r.n)}">${esc(alt.r.n)} con quello che avanza</button>`:""}</li>`}).join("");
+  const scheda=(r,k)=>{const id=nome+"|"+k,ok=salvate.includes(id),pk=pacchettoRicetta(r,null,id),tot=pk.presi.reduce((s,x)=>s+x.a.prezzo*x.qta,0),dove=dovePrendere(pk);
+    const avanzi=pk.presi.filter(x=>x.avanzo).map(x=>{const alt=altraRicetta(x.a.nome,r.n);return `<li>♻️ Ti avanzano circa ${x.avanzo}${/^[\d.,]+$/.test(String(x.avanzo))?" ":" di "}${esc(x.a.nome.toLowerCase())}${alt?`: <button class="link" data-ricette="${esc(alt.nome)}" data-avg="${Math.round(x.avanzoG||0)}" data-avn="${+(x.avanzoN||0).toFixed(1)}" data-avtxt="${esc(x.avanzo)}" data-avprod="${esc(x.a.nome)}" data-avric="${esc(alt.r.n)}">${esc(alt.r.n)} con quello che avanza</button>`:""}</li>`}).join("");
     return `<article class="ricetta"><div class="ric-testa"><h3>${esc(r.n)}</h3><span>⏱ ${esc(r.t)}</span></div>
     <p class="ric-ing"><b>Per ${ricPersone} ${ricPersone===1?"persona":"persone"}:</b> ${esc(scalaIng(r.i,ricPersone/4))}</p><ol>${r.p.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
-    ${pk.presi.length?`<div class="pacchetto"><b>🧺 Pacchetto ricetta · ${ricPersone} ${ricPersone===1?"persona":"persone"}</b><ul class="pk-righe">${pk.presi.map(x=>`<li><span><b>${esc(x.a.nome)}</b> <small>${esc(bot(x.a.bottega)?.nome||"")}</small>${x.testo?`<br><small>${x.testo}</small>`:""}</span><span class="pk-prezzo">${euro(Math.round(x.a.prezzo*x.qta*100)/100)}</span></li>`).join("")}</ul>${pk.casa.length?`<small>Da casa tua: ${esc(pk.casa.join(", "))}</small>`:""}${avanzi?`<ul class="pk-avanzi">${avanzi}</ul>`:""}<button class="grande" data-pacchetto="${esc(pk.presi.map(x=>x.a.id+":"+x.qta).join(","))}">Metti nel cestino · ${euro(Math.round(tot*100)/100)}</button></div>`:""}
+    ${pk.presi.length||pk.giaHo.length?`<div class="pacchetto"><b>🧺 Pacchetto ricetta · ${ricPersone} ${ricPersone===1?"persona":"persone"}</b><small>Hai già qualcosa in casa? Tocca «ce l'ho» e lo tolgo dalla spesa.</small><ul class="pk-righe">${pk.presi.map(x=>`<li><span><b>${esc(x.a.nome)}</b> <small>${esc(bot(x.a.bottega)?.nome||"")}</small>${x.testo?`<br><small>${x.testo}</small>`:""}</span><span class="pk-dx"><span class="pk-prezzo">${euro(Math.round(x.a.prezzo*x.qta*100)/100)}</span><button class="pk-ho" data-giaho="${esc(id+"|"+x.ing)}" data-ghric="${esc(nome)}">ce l'ho</button></span></li>`).join("")}${pk.giaHo.map(ing=>`<li class="pk-gia"><span><s>${esc(ing)}</s> <small>ce l'hai già</small></span><button class="pk-ho" data-giaho="${esc(id+"|"+ing)}" data-ghric="${esc(nome)}">mi serve</button></li>`).join("")}</ul>${pk.casa.length?`<small>Da casa tua: ${esc(pk.casa.join(", "))}</small>`:""}
+    ${dove.length?`<div class="dove-spesa"><b>🏪 Dove fare la spesa${dove.length>1?` · ${dove.length} botteghe`:""}</b>${dove.map(d=>`<div class="dove-bot"><div><b>${esc(d.b.nome)}</b> <small>${zona==="italia"?"📦 spedisce da "+esc(d.b.provincia):"📍 "+esc(d.b.paese||"")}</small><br><small>${esc(d.l.map(x=>x.a.nome).join(", "))} · ${euro(Math.round(d.tot*100)/100)}</small></div><button class="piu" data-p="${esc(d.b.id)}">Vai alla bottega ›</button></div>`).join("")}</div>`:""}${avanzi?`<ul class="pk-avanzi">${avanzi}</ul>`:""}${pk.presi.length?`<button class="grande" data-pacchetto="${esc(pk.presi.map(x=>x.a.id+":"+x.qta).join(","))}">Metti tutto nel cestino · ${euro(Math.round(tot*100)/100)}</button>`:`<small>Hai già tutto: buona cucina! 👩‍🍳</small>`}</div>`:""}
     ${VOTI()[id]?`<p class="mio-voto"><span>${stelleTxt(VOTI()[id].stelle)}</span>${VOTI()[id].nota?` «${esc(VOTI()[id].nota)}»`:""} <small>il tuo voto</small></p>`:""}
     <div class="ric-azioni"><button class="grande" data-cucina="${esc(id)}">👩‍🍳 Cucina ora</button><button class="cuore" data-salvaric="${esc(id)}" aria-pressed="${ok}">${ok?"❤️ Salvata nelle tue ricette":"🤍 Salva la ricetta"}</button></div></article>`};
   apriSheet(`<div class="corpo"><div class="ric-capo"><span>${em}</span><div><h2>${esc(nome)}</h2><p class="storia" style="margin:2px 0 0">Due ricette semplici: compri solo quello che ti serve, niente sprechi</p></div></div>
     ${CONSIGLI_PRODOTTO[nome]?`<div class="consiglio"><b>💡 Consiglio</b>${esc(CONSIGLI_PRODOTTO[nome])}</div>`:""}
-    ${ricAvanzo?`<div class="avanzo-box">♻️ <b>Niente sprechi:</b> con i tuoi ${fmtG(ricAvanzo.g)} di ${esc(ricAvanzo.prod.toLowerCase())} fai «${esc(ricAvanzo.ric)}» per ${ricPersone} ${ricPersone===1?"persona":"persone"}. Le dosi qui sotto sono già calcolate.</div>`:""}
+    ${ricAvanzo?`<div class="avanzo-box">♻️ <b>Niente sprechi:</b> con ${ricAvanzo.g?fmtG(ricAvanzo.g)+" di":/^[\d.,]+$/.test(ricAvanzo.testo||"")?ricAvanzo.testo:esc(ricAvanzo.testo||"quello che avanza")+" di"} ${esc(ricAvanzo.prod.toLowerCase())} fai «${esc(ricAvanzo.ric)}» per ${ricPersone} ${ricPersone===1?"persona":"persone"}${ricAvanzo.poco?" (te ne avanza un po' meno di una porzione intera: aggiungi qualcos'altro)":""}. Le dosi qui sotto sono già calcolate.</div>`:""}
     <div class="persone" role="group" aria-label="Per quante persone"><span>Per quante persone?</span>${[...new Set([2,4,6,ricPersone])].sort((x,y)=>x-y).map(n=>`<button data-persone="${n}" data-perric="${esc(nome)}" aria-pressed="${ricPersone===n}">${n}</button>`).join("")}</div>
     <button class="piu" data-cassa="${esc(nome)}" style="margin:6px 0 4px">Vedi ${esc(nome.toLowerCase())} al banco ›</button>
     ${(ricAvanzo?R.map((r,k)=>[r,k]).sort((x,y)=>(y[0].n===ricAvanzo.ric)-(x[0].n===ricAvanzo.ric)):R.map((r,k)=>[r,k])).map(([r,k])=>scheda(r,k)).join("")}</div>`,"ricette",nome);
@@ -901,7 +923,7 @@ function apriRicette(nome){const R=RICETTE_PRODOTTO[nome];if(!R)return;const m=n
 const SPUNTE=()=>leggi("spunte",{});
 function listaSpesaHtml(soloBottega){const sp=SPUNTE();
   const ric=RIC_SALVATE().map(id=>{const [n,k]=id.split("|");const r=(RICETTE_PRODOTTO[n]||[])[+k];return r?{id,n,r}:null}).filter(Boolean);
-  const blocchi=ric.map(({id,r})=>{const pk=pacchettoRicetta(r,soloBottega);if(soloBottega&&!pk.presi.length)return"";
+  const blocchi=ric.map(({id,r})=>{const pk=pacchettoRicetta(r,soloBottega,id);if(soloBottega&&!pk.presi.length)return"";
     const riga=(chiave,html)=>`<li><label class="spunta-riga${sp[chiave]?" preso":""}"><input type="checkbox" data-spunta="${esc(chiave)}"${sp[chiave]?" checked":""}><span>${html}</span></label></li>`;
     const presi=pk.presi.map(x=>riga(id+"|"+x.ing,`<b>${esc(x.a.nome)}</b>${soloBottega?"":` <small>· ${esc(bot(x.a.bottega)?.nome||"")}</small>`}${x.testo?` <small>· ${x.testo}</small>`:""}<em>${euro(Math.round(x.a.prezzo*x.qta*100)/100)}</em>`)).join("");
     const casa=soloBottega?"":pk.casa.map(ing=>riga(id+"|"+ing,`${esc(scalaIng(ing,ricPersone/4))} <small>· da casa o dal negozio</small>`)).join("");
@@ -1368,7 +1390,8 @@ function mostraVendo(){
       <div class="azioni"><button data-chat="${o.id}">💬 Chat${nonLetti(o.id)?`<span class="badge">${nonLetti(o.id)}</span>`:""}</button>${o.stato==="nuovo"?`<button class="si" data-stato="accettato" data-o="${o.id}">✓ Accetto</button><button data-stato="annullato" data-o="${o.id}">Non posso</button>`:o.stato==="accettato"?`${o.modo==="spedizione"?`<button class="si" data-spedito="${o.id}">📦 Spedito</button>`:`<button class="si" data-stato="pronto" data-o="${o.id}">È pronto</button>`}<button data-stato="annullato" data-o="${o.id}">Annulla</button>`:o.stato==="pronto"?`<button class="si" data-stato="consegnato" data-o="${o.id}">${o.modo==="spedizione"?"Arrivato":"Consegnato"}</button>${o.modo==="spedizione"?"":`<button data-stato="non_ritirato" data-o="${o.id}">❌ Non si è presentato</button>`}`:o.stato==="non_ritirato"?`<button data-stato="consegnato" data-o="${o.id}">Mi sono sbagliato: l'ha ritirato</button>`:""}</div></div>`).join("")
       :`<div class="cliente"><span>Nessun ordine per ora. Metti i tuoi prodotti e condividi il link della tua bottega con i tuoi clienti: lo trovi nella scheda «Bottega».</span></div>`;
   }else if(vendoScheda==="prodotti"){
-    c.innerHTML=`<form class="nuovo" id="formProdotto"><h3 style="font-size:18px">Metti un prodotto</h3>
+    const inMod=modifico?mieiProd.find(x=>x.id===modifico):null;if(!inMod)modifico=null;
+    c.innerHTML=`<form class="nuovo${inMod?" in-modifica":""}" id="formProdotto"><h3 style="font-size:18px">${inMod?"✏️ Modifica «"+esc(inMod.nome)+"»":"Metti un prodotto"}</h3>
         <label for="nNome">Prodotto<input id="nNome" required minlength="2" maxlength="50" placeholder="Es. Topinambur"></label>
         <div class="due"><label for="nCat">Categoria<select id="nCat">${CAT.map(x=>`<option>${x}</option>`).join("")}</select></label>
           <label for="nUnita">Venduto a<input id="nUnita" required maxlength="30" list="unita" placeholder="kg"><datalist id="unita"><option>kg</option><option>pezzo</option><option>mazzo</option><option>confezione</option><option>vasetto 500 g</option><option>bottiglia 0,75 l</option><option>cassetta 5 kg</option><option>pezzo (circa 1 kg)</option><option>pezzo (circa 2 kg)</option></datalist></label></div>
@@ -1376,13 +1399,17 @@ function mostraVendo(){
         <div class="due"><label for="nPrezzo">Prezzo (€)<input id="nPrezzo" required inputmode="decimal" placeholder="3,20"></label>
           <label for="nNota">Nota <span class="aiuto">(facoltativa)</span><input id="nNota" maxlength="60" placeholder="Es. raccolta ieri"></label></div>
         <label for="nFoto">Foto del prodotto <span class="aiuto">(scattala tu, dal telefono: la metti una volta sola)</span><div class="foto-scelta"><button type="button" class="foto-btn" data-foto-cam="nFoto">📷 Scatta foto</button><button type="button" class="foto-btn chiaro" data-foto-gal="nFoto">🖼️ Dalla galleria</button></div><img class="foto-ante" id="nFotoAnte" hidden alt="Anteprima della foto"><input id="nFoto" type="file" accept="image/*" hidden></label>
-        <p class="errore" id="nErr" hidden></p><button class="grande" type="submit">Metti al banco</button></form>
+        <p class="errore" id="nErr" hidden></p><button class="grande" type="submit">${inMod?"Salva le modifiche":"Metti al banco"}</button>${inMod?`<button type="button" class="link" data-annullamod="1" style="justify-self:center">Annulla</button>`:""}</form>
       <h3 style="font-size:18px;margin-top:20px">I miei prodotti <small style="font:600 12.5px var(--testo);color:var(--tenue)">accendi o spegni</small></h3>
       ${mieiProd.length>8?`<input class="cerca-prod" id="cercaMiei" type="search" placeholder="Cerca tra i tuoi ${mieiProd.length} prodotti…" aria-label="Cerca tra i tuoi prodotti">`:""}
       <div id="listaMiei">${mieiProd.length?mieiProd.map(a=>`<div class="mioart" data-nome="${esc(semplice(a.nome+" "+a.categoria))}">${foto(colore(b.id),EMOJI[a.categoria]||"🧺",a.foto)}<div class="t"><b>${esc(a.nome)}</b><div>${euro(a.prezzo)} / ${esc(a.unita)}${a.disponibile?"":" · non al banco"}</div>
-        <div class="azioni" style="margin-top:6px"><button data-prezzo="${a.id}">Prezzo</button><button data-elimina="${a.id}">Elimina</button></div></div>
+        <div class="azioni" style="margin-top:6px"><button data-modifica="${a.id}">✏️ Modifica</button><button data-prezzo="${a.id}">Prezzo</button><button data-elimina="${a.id}">Elimina</button></div></div>
         <button class="inter" aria-pressed="${a.disponibile}" data-attiva="${a.id}" aria-label="${a.disponibile?"Togli dal banco":"Metti al banco"} ${esc(a.nome)}"></button></div>`).join(""):`<div class="cliente"><span>Non hai ancora prodotti al banco: mettine uno qui sopra.</span></div>`}</div>`;
     $("formProdotto").addEventListener("submit",salvaProdotto);
+    // modifica: riempio il modulo con i dati del prodotto (la foto resta quella di prima se non ne scegli un'altra)
+    if(inMod){$("nNome").value=inMod.nome||"";$("nCat").value=inMod.categoria||CAT[0];$("nUnita").value=inMod.unita||"";$("nPrezzo").value=String(inMod.prezzo).replace(".",",");$("nNota").value=inMod.nota||"";
+      if(fotoOk(inMod.foto)){const im=$("nFotoAnte");im.src=inMod.foto;im.hidden=false}
+      setTimeout(()=>{$("formProdotto").scrollIntoView({behavior:"smooth",block:"start"});$("nNome").focus({preventScroll:true})},60)}
     const cm=$("cercaMiei");if(cm)cm.addEventListener("input",()=>{const parole=semplice(cm.value).split(/\s+/).filter(Boolean).map(radice);
       document.querySelectorAll("#listaMiei .mioart").forEach(el=>{el.hidden=!parole.every(p=>el.dataset.nome.includes(p))})});
   }else if(vendoScheda==="profilo"){
@@ -1425,6 +1452,9 @@ async function salvaProdotto(e){e.preventDefault();const err=$("nErr"),btn=e.tar
   const v={bottega:mia.id,nome:$("nNome").value.trim(),categoria:$("nCat").value,unita:$("nUnita").value.trim()||"pezzo",prezzo:Math.round(prezzo*100)/100,nota:$("nNota").value.trim()||null};
   btn.disabled=true;btn.textContent="Salvo…";
   try{const f=$("nFoto").files[0];if(f)v.foto=await caricaFoto(f,"prodotto");
+    if(modifico){const {bottega,...cambi}=v;
+      const {data,error}=await sb.from("prodotti").update(cambi).eq("id",modifico).select().single();if(error)throw error;
+      mieiProd=mieiProd.map(x=>x.id===data.id?data:x);modifico=null;toast("✓ "+data.nome+" aggiornato");mostraVendo();caricaBanco();return}
     const {data,error}=await sb.from("prodotti").insert(v).select().single();if(error)throw error;
     mieiProd.unshift(data);toast(data.nome+" è al banco");mostraVendo();caricaBanco();
   }catch(x){err.textContent=erroreDi(x);err.hidden=false;btn.disabled=false;btn.textContent="Riprova"}
@@ -1624,7 +1654,7 @@ function modo(v){$("vistaCompro").hidden=v;$("vistaVendo").hidden=!v;$("mCompro"
   if(v){vendoScheda="auto";if(!pronto){V().innerHTML=vendoCartello("Ortaly <span>sta per aprire</span>","Le iscrizioni dei produttori aprono a giorni.");}else caricaMia()}else mostraGriglia();
   window.scrollTo(0,0);try{history.replaceState(null,"",v?"#vendo":location.pathname)}catch(e){}}
 
-document.addEventListener("click",async e=>{const t=e.target.closest("[data-gioca],[data-oggi],[data-banco],[data-piu],[data-meno],[data-p],[data-c],[data-chiudi],[data-iscrivi],[data-reg],[data-esci],[data-scheda],[data-stato],[data-attiva],[data-prezzo],[data-elimina],[data-copia],[data-installa],[data-notifiche],[data-chiudibottega],[data-chat],[data-ordinecliente],[data-segui],[data-correggi],[data-rispondi],[data-risolta],[data-contesta],[data-pagato],[data-rimborsato],[data-filtro],[data-altri],[data-altrazona],[data-spedito]");if(!t)return;
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-gioca],[data-oggi],[data-banco],[data-piu],[data-meno],[data-p],[data-c],[data-chiudi],[data-iscrivi],[data-reg],[data-esci],[data-scheda],[data-stato],[data-attiva],[data-modifica],[data-annullamod],[data-prezzo],[data-elimina],[data-copia],[data-installa],[data-notifiche],[data-chiudibottega],[data-chat],[data-ordinecliente],[data-segui],[data-correggi],[data-rispondi],[data-risolta],[data-contesta],[data-pagato],[data-rimborsato],[data-filtro],[data-altri],[data-altrazona],[data-spedito]");if(!t)return;
   if(t.dataset.chiudi!==undefined&&t.classList.contains("sheet-bg")&&e.target!==t)return;
   if(t.dataset.installa){installa();return}
   if(t.dataset.chat){apriChatProduttore(t.dataset.chat);return}
@@ -1678,7 +1708,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-gioc
   else if(t.dataset.chiudi)chiudiSheet();
   else if(t.dataset.reg!==undefined)vistaAccesso(!!t.dataset.reg);
   else if(t.dataset.esci){await sb.auth.signOut();mia=null;statoNotifiche="?";clearInterval(timerOrdini);toast("Sei uscito")}
-  else if(t.dataset.scheda){vendoScheda=t.dataset.scheda;mostraVendo()}
+  else if(t.dataset.scheda){vendoScheda=t.dataset.scheda;modifico=null;mostraVendo()}
   else if(t.dataset.stato==="non_ritirato"&&t.dataset.sicuro!=="1"){t.dataset.sicuro="1";t.textContent="Sicuro? Tocca ancora";setTimeout(()=>{if(t.isConnected){t.dataset.sicuro="";t.textContent="❌ Non si è presentato"}},5000)}
   else if(t.dataset.stato){t.disabled=true;const {error}=await sb.from("ordini").update({stato:t.dataset.stato}).eq("id",t.dataset.o);
     if(error){toast(erroreDi(error));t.disabled=false;return}mieiOrd.find(o=>o.id===t.dataset.o).stato=t.dataset.stato;mostraVendo();
@@ -1693,6 +1723,8 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-gioc
     if(error){toast(erroreDi(error));return}mieiProd.forEach(x=>x.disponibile=tutti);mia.banco_aggiornato=new Date().toISOString();mostraVendo();caricaBanco();toast(tutti?"Tutto al banco":"Banco svuotato: tocca i prodotti che hai")}
   else if(t.dataset.attiva){const a=mieiProd.find(x=>x.id===t.dataset.attiva);const {error}=await sb.from("prodotti").update({disponibile:!a.disponibile}).eq("id",a.id);
     if(error){toast(erroreDi(error));return}a.disponibile=!a.disponibile;mostraVendo();caricaBanco();toast(a.disponibile?"Di nuovo al banco":"Tolto dal banco")}
+  else if(t.dataset.modifica){modifico=t.dataset.modifica;mostraVendo()}
+  else if(t.dataset.annullamod){modifico=null;mostraVendo()}
   else if(t.dataset.prezzo){const a=mieiProd.find(x=>x.id===t.dataset.prezzo);const riga=t.closest(".t");
     riga.querySelector(".azioni").innerHTML=`<input class="pz" inputmode="decimal" value="${String(a.prezzo).replace(".",",")}" aria-label="Nuovo prezzo"><button class="si" data-salvaprezzo="${a.id}">Salva</button>`;riga.querySelector(".pz").focus();
     riga.querySelector("[data-salvaprezzo]").onclick=async()=>{const p=Number(riga.querySelector(".pz").value.replace(",","."));if(!(p>0&&p<10000)){toast("Prezzo non valido");return}
@@ -1704,13 +1736,21 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-gioc
 });
 document.addEventListener("change",e=>{if(e.target.dataset.scelta){scelte[e.target.dataset.scelta]=e.target.value;apriCarrello()}if(e.target.dataset.pagscelta){pagScelte[e.target.dataset.pagscelta]=e.target.value}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")chiudiSheet()});
-$("cerca").addEventListener("input",e=>{testo=e.target.value;mostrati=24;mostraGriglia()});
+// cercando: il bottone dice quanti prodotti ha trovato; «Cerca» (o Invio) chiude la tastiera e porta ai risultati
+function etichettaCerca(){const n=parseInt($("conta").textContent,10)||0,b=$("vaiCerca");if(!b)return;b.textContent=testo.trim()?(n?`🔎 Vedi ${n}`:"🔎 Cerca"):"🔎 Cerca"}
+$("cerca").addEventListener("input",e=>{testo=e.target.value;mostrati=24;mostraGriglia();etichettaCerca()});
+$("formCerca").addEventListener("submit",e=>{e.preventDefault();const i=$("cerca");testo=i.value;mostrati=24;mostraGriglia();etichettaCerca();i.blur();
+  const sez=$("sezBanco");if(sez)window.scrollTo({top:sez.getBoundingClientRect().top+scrollY-70,behavior:"smooth"});
+  if(testo.trim()&&!$("griglia").querySelector(".banco-art"))toast(zona==="italia"?"Oggi nessuno ha «"+testo.trim()+"» al banco":"Vicino a te oggi non c'è «"+testo.trim()+"»: prova «Dall'Italia»")});
 document.addEventListener("click",e=>{
   const r=e.target.closest("[data-ricette]");
-  if(r&&r.dataset.avg){const g=+r.dataset.avg,R=RICETTE_PRODOTTO[r.dataset.ricette]||[],k=Math.max(0,R.findIndex(x=>x.n===r.dataset.avric)),rr=R[k];
-    // quanti grammi di quel prodotto usa la ricetta per 4 persone → le persone giuste per usare tutto l'avanzo
+  if(r&&r.dataset.avprod){const g=+r.dataset.avg||0,n=+r.dataset.avn||0,R=RICETTE_PRODOTTO[r.dataset.ricette]||[],k=Math.max(0,R.findIndex(x=>x.n===r.dataset.avric)),rr=R[k];
+    // quanto di quel prodotto usa la ricetta per 4 persone → per quante persone basta l'avanzo.
+    // Arrotondo per difetto: la ricetta non deve chiedere più di quello che ti è avanzato (almeno 1 persona)
     const rad=r.dataset.avprod.toLowerCase().split(/\s+/)[0].slice(0,5);const ing=rr?rr.i.split(",").find(x=>x.toLowerCase().includes(rad)):null;const q=ing?quantoServe(ing,1):null;
-    ricPersone=q&&q.g?Math.max(1,Math.min(8,Math.round(4*g/q.g))):2;ricAvanzo={g,prod:r.dataset.avprod,ric:rr?rr.n:""};apriRicette(r.dataset.ricette);return}
+    const quante=q&&q.g&&g?4*g/q.g:q&&q.n&&n?4*n/q.n:null;
+    ricPersone=quante?Math.max(1,Math.min(8,Math.floor(quante+1e-9))):2;
+    ricAvanzo={g,n,testo:r.dataset.avtxt||"",prod:r.dataset.avprod,ric:rr?rr.n:"",poco:!!quante&&quante<1};apriRicette(r.dataset.ricette);return}
   if(r){const c=r.classList.contains("cassa")?r:null;if(c){c.classList.remove("salto");void c.offsetWidth;c.classList.add("salto")}setTimeout(()=>apriRicette(r.dataset.ricette),c?260:0);return}
   const sv=e.target.closest("[data-salvaric]");
   if(sv){const id=sv.dataset.salvaric;let l=RIC_SALVATE();const on=!l.includes(id);l=on?[id,...l.filter(x=>x!==id)].slice(0,40):l.filter(x=>x!==id);salva("ricette",l);
@@ -1722,6 +1762,10 @@ document.addEventListener("click",e=>{
     // aggiorno «ti manca» restando nello stesso punto della pagina
     setTimeout(()=>{const sh=$("sheet"),el=sh.querySelector(".sheet"),sc=el?el.scrollTop:0;if(sh.dataset.tipo==="lista")apriLista();else if(sh.dataset.tipo==="prod")apriProduttore(sh.dataset.id);const n=sh.querySelector(".sheet");if(n&&sc)n.scrollTop=sc},180);return}
   if(e.target.closest("[data-azzera]")){salva("spunte",{});apriLista();toast("Lista pronta per la prossima spesa");return}
+  const gh=e.target.closest("[data-giaho]");
+  if(gh){const m=GIA_HO(),k=gh.dataset.giaho;if(m[k])delete m[k];else m[k]=1;salva("giaho",m);
+    const sh=$("sheet"),el=sh.querySelector(".sheet"),sc=el?el.scrollTop:0;apriRicette(gh.dataset.ghric);const n=sh.querySelector(".sheet");if(n)n.scrollTop=sc;
+    toast(m[k]?"✓ Tolto dalla spesa: ce l'hai già":"Rimesso nella spesa");return}
   const pp=e.target.closest("[data-persone]");
   if(pp){ricPersone=+pp.dataset.persone||4;ricAvanzo=null;salva("persone",ricPersone);apriRicette(pp.dataset.perric);return}
   const pk=e.target.closest("[data-pacchetto]");
@@ -1732,7 +1776,7 @@ document.addEventListener("click",e=>{
 // tocco su «Vedi … al banco»: cerco quel prodotto e scendo al banco
 document.addEventListener("click",e=>{const c=e.target.closest("[data-cassa]");if(!c)return;try{chiudiSheet()}catch(x){}
   const parola=c.dataset.cassa.toLowerCase().replace(/^vino nuovo$/,"vino");
-  const i=$("cerca");i.value=parola;testo=parola;mostrati=24;cat="Tutto";try{mostraCategorie()}catch(x){};mostraGriglia();
+  const i=$("cerca");i.value=parola;testo=parola;mostrati=24;cat="Tutto";try{mostraCategorie()}catch(x){};mostraGriglia();try{etichettaCerca()}catch(x){}
   const g=$("griglia");if(g)window.scrollTo({top:g.getBoundingClientRect().top+scrollY-120,behavior:"smooth"});
   if(!g||!g.querySelector(".art"))toast("Oggi nessuno ha "+c.dataset.cassa.toLowerCase()+" al banco: prova «Dall'Italia»")});
 $("ordina").addEventListener("change",e=>{ordine=e.target.value;mostrati=24;mostraGriglia()});
