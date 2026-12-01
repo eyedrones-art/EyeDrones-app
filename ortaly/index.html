@@ -1464,7 +1464,7 @@ function mostraVendo(){
       m.textContent=error?erroreDi(error):"Fatto: apri il link che ti abbiamo mandato alla nuova email per confermare.";m.hidden=false});
   }else{
     c.innerHTML=`<div class="blocco"><b>Il link della tua bottega</b><p class="nota" style="margin-top:2px">Mandalo ai tuoi clienti su WhatsApp o mettilo sul cartello al banco: lo aprono e ordinano da te.</p>
-      <div class="condividi"><code id="linkB">${esc(link)}</code><button class="piu" data-copia="1">Copia</button><a class="piu" style="text-decoration:none" href="https://wa.me/?text=${encodeURIComponent("Ordina i miei prodotti su Ortaly: "+link)}" target="_blank" rel="noopener">WhatsApp</a></div></div>
+      <div class="condividi"><code id="linkB">${esc(link)}</code>${navigator.share?`<button class="piu" data-condividi="1">📤 Condividi</button>`:""}<button class="piu" data-copia="1">Copia</button><a class="piu" style="text-decoration:none" href="https://wa.me/?text=${encodeURIComponent("Ordina i miei prodotti su Ortaly: "+link)}" target="_blank" rel="noopener">WhatsApp</a></div></div>
       <div class="blocco"><b>🏷️ La tabellina per il banco</b><p class="nota" style="margin-top:2px">Stampala e mettila sul banco: i clienti inquadrano il codice, o appoggiano il telefono sull'adesivo NFC, e aprono la tua bottega con i prodotti di oggi. Così riordinano da te anche da casa.<br><b>Stampa</b> su un foglio A4, piegalo a metà e mettilo in piedi sul banco. <b>Scarica immagine</b> serve per farla stampare in tipografia o su cartoncino.</p>
       <div class="tab-ante" id="tabAnte"></div>
       <div class="azioni"><button class="si" data-tabellina="stampa">🖨️ Stampa</button><button data-tabellina="immagine">📥 Scarica immagine</button><button data-tabellina="nfc" id="btnNfc" hidden>📲 Scrivi l'adesivo NFC</button></div>
@@ -1858,7 +1858,7 @@ function qrMatrice(testo){const q=qrcode(0,"M");q.addData(testo);q.make();const 
 function qrSvg(m){const n=m.length;let d="";for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(m[r][c])d+=`M${c} ${r}h1v1h-1z`;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path fill="#0f2a24" d="${d}"/></svg>`}
 function tabHtml(){const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   return `<div class="tabellina"><div class="tl-marca"><img src="/icona-192.png" alt="">ortaly</div><div class="tl-oggi">Oggi al banco</div><div class="tl-nome">${e(TAB.nome)}</div>
-  <div class="tl-qr">${qrSvg(TAB.m)}</div><div class="tl-sotto">Inquadra il codice e ordina da noi<br>anche da casa</div>
+  <div class="tl-qr">${qrSvg(TAB.m)}</div><div class="tl-sotto">Inquadra il codice: prodotti di oggi,<br>ricette con il nostro banco e ordini anche da casa</div>
   <div class="tl-nfc"><i>📲</i>oppure appoggia qui il telefono</div><div class="tl-url">ortaly.it</div></div>`}
 async function preparaTabellina(b,link){const box=document.getElementById("tabAnte");if(!box)return;
   try{await caricaQr()}catch(e){box.textContent="Non riesco a creare il codice: controlla la connessione e riprova.";return}
@@ -1875,7 +1875,7 @@ function scaricaTabellina(){const W=1200,H=1800,cv=document.createElement("canva
     x.fillStyle="#ffffff";let f=96;x.font=`800 ${f}px 'Bricolage Grotesque',sans-serif`;while(x.measureText(TAB.nome).width>W-160&&f>40){f-=4;x.font=`800 ${f}px 'Bricolage Grotesque',sans-serif`}x.fillText(TAB.nome,W/2,500);
     const lato=640,X=(W-lato)/2,Y=570;x.fillStyle="#fff";tondo(X,Y,lato,lato,50);x.fill();const n=TAB.m.length,cel=(lato-80)/n;x.fillStyle="#0f2a24";
     for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(TAB.m[r][c])x.fillRect(Math.floor(X+40+c*cel),Math.floor(Y+40+r*cel),Math.ceil(cel),Math.ceil(cel));
-    x.fillStyle="#c4ecdb";x.font="500 52px Figtree,sans-serif";x.fillText("Inquadra il codice e ordina da noi",W/2,1330);x.fillText("anche da casa",W/2,1400);
+    x.fillStyle="#c4ecdb";x.font="500 52px Figtree,sans-serif";x.fillText("Inquadra il codice: prodotti di oggi,",W/2,1330);x.fillText("ricette e ordini anche da casa",W/2,1400);
     x.font="500 42px Figtree,sans-serif";x.fillText("📲  oppure appoggia qui il telefono",W/2,1560);
     x.fillStyle="#fbbf24";x.font="800 80px 'Bricolage Grotesque',sans-serif";x.fillText("ortaly.it",W/2,1700);
     cv.toBlob(bl=>{const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="tabellina-ortaly.png";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)},"image/png")};
@@ -1890,6 +1890,8 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-celho]");i
 document.addEventListener("click",e=>{const p=e.target.closest("[data-pref],[data-riordina]");if(!p)return;
   if(p.dataset.riordina){riordina(p.dataset.riordina);return}
   const id=p.dataset.pref,on=!PREF().includes(id);salvaPref(id,on);toast(on?"❤️ Salvato: lo ritrovi in alto nella pagina":"Tolto dai tuoi produttori");apriProduttore(id)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-condividi]");if(!b)return;const l=document.getElementById("linkB");if(!l||!navigator.share)return;
+  navigator.share({title:"Ortaly",text:"Ordina i miei prodotti su Ortaly: guarda cosa c'è oggi al banco",url:l.textContent.trim()}).catch(()=>{})});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tabellina]");if(!b||!TAB)return;const k=b.dataset.tabellina;
   if(k==="stampa")stampaTabellina();else if(k==="immagine")scaricaTabellina();else if(k==="nfc")scriviNfc()});
 </script>
