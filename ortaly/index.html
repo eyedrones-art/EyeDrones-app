@@ -763,6 +763,7 @@ const sb=pronto?window.supabase.createClient(CONF.url,CONF.chiave,{auth:{persist
 // ── stato ──
 let STELLE={},RECENSIONI={},BOT=[],ART=[],zona="vicino",cat="Tutto",testo="",prov=leggi("provincia","TO"),carrello=leggi("carrello",{}),scelte={},cliente=leggi("cliente",{});
 let utente=null,mia=null,mieiProd=[],mieiOrd=[],vendoScheda="auto",recupero=false,timerOrdini=null;
+let modifico=null; // il prodotto che il produttore sta correggendo
 const bot=id=>BOT.find(b=>b.id===id);
 const zonaOk=b=>zona==="italia"?!!b.spedizione&&b.provincia!==prov:b.provincia===prov;
 
@@ -1389,7 +1390,8 @@ function mostraVendo(){
       <div class="azioni"><button data-chat="${o.id}">💬 Chat${nonLetti(o.id)?`<span class="badge">${nonLetti(o.id)}</span>`:""}</button>${o.stato==="nuovo"?`<button class="si" data-stato="accettato" data-o="${o.id}">✓ Accetto</button><button data-stato="annullato" data-o="${o.id}">Non posso</button>`:o.stato==="accettato"?`${o.modo==="spedizione"?`<button class="si" data-spedito="${o.id}">📦 Spedito</button>`:`<button class="si" data-stato="pronto" data-o="${o.id}">È pronto</button>`}<button data-stato="annullato" data-o="${o.id}">Annulla</button>`:o.stato==="pronto"?`<button class="si" data-stato="consegnato" data-o="${o.id}">${o.modo==="spedizione"?"Arrivato":"Consegnato"}</button>${o.modo==="spedizione"?"":`<button data-stato="non_ritirato" data-o="${o.id}">❌ Non si è presentato</button>`}`:o.stato==="non_ritirato"?`<button data-stato="consegnato" data-o="${o.id}">Mi sono sbagliato: l'ha ritirato</button>`:""}</div></div>`).join("")
       :`<div class="cliente"><span>Nessun ordine per ora. Metti i tuoi prodotti e condividi il link della tua bottega con i tuoi clienti: lo trovi nella scheda «Bottega».</span></div>`;
   }else if(vendoScheda==="prodotti"){
-    c.innerHTML=`<form class="nuovo" id="formProdotto"><h3 style="font-size:18px">Metti un prodotto</h3>
+    const inMod=modifico?mieiProd.find(x=>x.id===modifico):null;if(!inMod)modifico=null;
+    c.innerHTML=`<form class="nuovo${inMod?" in-modifica":""}" id="formProdotto"><h3 style="font-size:18px">${inMod?"✏️ Modifica «"+esc(inMod.nome)+"»":"Metti un prodotto"}</h3>
         <label for="nNome">Prodotto<input id="nNome" required minlength="2" maxlength="50" placeholder="Es. Topinambur"></label>
         <div class="due"><label for="nCat">Categoria<select id="nCat">${CAT.map(x=>`<option>${x}</option>`).join("")}</select></label>
           <label for="nUnita">Venduto a<input id="nUnita" required maxlength="30" list="unita" placeholder="kg"><datalist id="unita"><option>kg</option><option>pezzo</option><option>mazzo</option><option>confezione</option><option>vasetto 500 g</option><option>bottiglia 0,75 l</option><option>cassetta 5 kg</option><option>pezzo (circa 1 kg)</option><option>pezzo (circa 2 kg)</option></datalist></label></div>
@@ -1397,13 +1399,17 @@ function mostraVendo(){
         <div class="due"><label for="nPrezzo">Prezzo (€)<input id="nPrezzo" required inputmode="decimal" placeholder="3,20"></label>
           <label for="nNota">Nota <span class="aiuto">(facoltativa)</span><input id="nNota" maxlength="60" placeholder="Es. raccolta ieri"></label></div>
         <label for="nFoto">Foto del prodotto <span class="aiuto">(scattala tu, dal telefono: la metti una volta sola)</span><div class="foto-scelta"><button type="button" class="foto-btn" data-foto-cam="nFoto">📷 Scatta foto</button><button type="button" class="foto-btn chiaro" data-foto-gal="nFoto">🖼️ Dalla galleria</button></div><img class="foto-ante" id="nFotoAnte" hidden alt="Anteprima della foto"><input id="nFoto" type="file" accept="image/*" hidden></label>
-        <p class="errore" id="nErr" hidden></p><button class="grande" type="submit">Metti al banco</button></form>
+        <p class="errore" id="nErr" hidden></p><button class="grande" type="submit">${inMod?"Salva le modifiche":"Metti al banco"}</button>${inMod?`<button type="button" class="link" data-annullamod="1" style="justify-self:center">Annulla</button>`:""}</form>
       <h3 style="font-size:18px;margin-top:20px">I miei prodotti <small style="font:600 12.5px var(--testo);color:var(--tenue)">accendi o spegni</small></h3>
       ${mieiProd.length>8?`<input class="cerca-prod" id="cercaMiei" type="search" placeholder="Cerca tra i tuoi ${mieiProd.length} prodotti…" aria-label="Cerca tra i tuoi prodotti">`:""}
       <div id="listaMiei">${mieiProd.length?mieiProd.map(a=>`<div class="mioart" data-nome="${esc(semplice(a.nome+" "+a.categoria))}">${foto(colore(b.id),EMOJI[a.categoria]||"🧺",a.foto)}<div class="t"><b>${esc(a.nome)}</b><div>${euro(a.prezzo)} / ${esc(a.unita)}${a.disponibile?"":" · non al banco"}</div>
-        <div class="azioni" style="margin-top:6px"><button data-prezzo="${a.id}">Prezzo</button><button data-elimina="${a.id}">Elimina</button></div></div>
+        <div class="azioni" style="margin-top:6px"><button data-modifica="${a.id}">✏️ Modifica</button><button data-prezzo="${a.id}">Prezzo</button><button data-elimina="${a.id}">Elimina</button></div></div>
         <button class="inter" aria-pressed="${a.disponibile}" data-attiva="${a.id}" aria-label="${a.disponibile?"Togli dal banco":"Metti al banco"} ${esc(a.nome)}"></button></div>`).join(""):`<div class="cliente"><span>Non hai ancora prodotti al banco: mettine uno qui sopra.</span></div>`}</div>`;
     $("formProdotto").addEventListener("submit",salvaProdotto);
+    // modifica: riempio il modulo con i dati del prodotto (la foto resta quella di prima se non ne scegli un'altra)
+    if(inMod){$("nNome").value=inMod.nome||"";$("nCat").value=inMod.categoria||CAT[0];$("nUnita").value=inMod.unita||"";$("nPrezzo").value=String(inMod.prezzo).replace(".",",");$("nNota").value=inMod.nota||"";
+      if(fotoOk(inMod.foto)){const im=$("nFotoAnte");im.src=inMod.foto;im.hidden=false}
+      setTimeout(()=>{$("formProdotto").scrollIntoView({behavior:"smooth",block:"start"});$("nNome").focus({preventScroll:true})},60)}
     const cm=$("cercaMiei");if(cm)cm.addEventListener("input",()=>{const parole=semplice(cm.value).split(/\s+/).filter(Boolean).map(radice);
       document.querySelectorAll("#listaMiei .mioart").forEach(el=>{el.hidden=!parole.every(p=>el.dataset.nome.includes(p))})});
   }else if(vendoScheda==="profilo"){
@@ -1446,6 +1452,9 @@ async function salvaProdotto(e){e.preventDefault();const err=$("nErr"),btn=e.tar
   const v={bottega:mia.id,nome:$("nNome").value.trim(),categoria:$("nCat").value,unita:$("nUnita").value.trim()||"pezzo",prezzo:Math.round(prezzo*100)/100,nota:$("nNota").value.trim()||null};
   btn.disabled=true;btn.textContent="Salvo…";
   try{const f=$("nFoto").files[0];if(f)v.foto=await caricaFoto(f,"prodotto");
+    if(modifico){const {bottega,...cambi}=v;
+      const {data,error}=await sb.from("prodotti").update(cambi).eq("id",modifico).select().single();if(error)throw error;
+      mieiProd=mieiProd.map(x=>x.id===data.id?data:x);modifico=null;toast("✓ "+data.nome+" aggiornato");mostraVendo();caricaBanco();return}
     const {data,error}=await sb.from("prodotti").insert(v).select().single();if(error)throw error;
     mieiProd.unshift(data);toast(data.nome+" è al banco");mostraVendo();caricaBanco();
   }catch(x){err.textContent=erroreDi(x);err.hidden=false;btn.disabled=false;btn.textContent="Riprova"}
@@ -1645,7 +1654,7 @@ function modo(v){$("vistaCompro").hidden=v;$("vistaVendo").hidden=!v;$("mCompro"
   if(v){vendoScheda="auto";if(!pronto){V().innerHTML=vendoCartello("Ortaly <span>sta per aprire</span>","Le iscrizioni dei produttori aprono a giorni.");}else caricaMia()}else mostraGriglia();
   window.scrollTo(0,0);try{history.replaceState(null,"",v?"#vendo":location.pathname)}catch(e){}}
 
-document.addEventListener("click",async e=>{const t=e.target.closest("[data-gioca],[data-oggi],[data-banco],[data-piu],[data-meno],[data-p],[data-c],[data-chiudi],[data-iscrivi],[data-reg],[data-esci],[data-scheda],[data-stato],[data-attiva],[data-prezzo],[data-elimina],[data-copia],[data-installa],[data-notifiche],[data-chiudibottega],[data-chat],[data-ordinecliente],[data-segui],[data-correggi],[data-rispondi],[data-risolta],[data-contesta],[data-pagato],[data-rimborsato],[data-filtro],[data-altri],[data-altrazona],[data-spedito]");if(!t)return;
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-gioca],[data-oggi],[data-banco],[data-piu],[data-meno],[data-p],[data-c],[data-chiudi],[data-iscrivi],[data-reg],[data-esci],[data-scheda],[data-stato],[data-attiva],[data-modifica],[data-annullamod],[data-prezzo],[data-elimina],[data-copia],[data-installa],[data-notifiche],[data-chiudibottega],[data-chat],[data-ordinecliente],[data-segui],[data-correggi],[data-rispondi],[data-risolta],[data-contesta],[data-pagato],[data-rimborsato],[data-filtro],[data-altri],[data-altrazona],[data-spedito]");if(!t)return;
   if(t.dataset.chiudi!==undefined&&t.classList.contains("sheet-bg")&&e.target!==t)return;
   if(t.dataset.installa){installa();return}
   if(t.dataset.chat){apriChatProduttore(t.dataset.chat);return}
@@ -1699,7 +1708,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-gioc
   else if(t.dataset.chiudi)chiudiSheet();
   else if(t.dataset.reg!==undefined)vistaAccesso(!!t.dataset.reg);
   else if(t.dataset.esci){await sb.auth.signOut();mia=null;statoNotifiche="?";clearInterval(timerOrdini);toast("Sei uscito")}
-  else if(t.dataset.scheda){vendoScheda=t.dataset.scheda;mostraVendo()}
+  else if(t.dataset.scheda){vendoScheda=t.dataset.scheda;modifico=null;mostraVendo()}
   else if(t.dataset.stato==="non_ritirato"&&t.dataset.sicuro!=="1"){t.dataset.sicuro="1";t.textContent="Sicuro? Tocca ancora";setTimeout(()=>{if(t.isConnected){t.dataset.sicuro="";t.textContent="❌ Non si è presentato"}},5000)}
   else if(t.dataset.stato){t.disabled=true;const {error}=await sb.from("ordini").update({stato:t.dataset.stato}).eq("id",t.dataset.o);
     if(error){toast(erroreDi(error));t.disabled=false;return}mieiOrd.find(o=>o.id===t.dataset.o).stato=t.dataset.stato;mostraVendo();
@@ -1714,6 +1723,8 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-gioc
     if(error){toast(erroreDi(error));return}mieiProd.forEach(x=>x.disponibile=tutti);mia.banco_aggiornato=new Date().toISOString();mostraVendo();caricaBanco();toast(tutti?"Tutto al banco":"Banco svuotato: tocca i prodotti che hai")}
   else if(t.dataset.attiva){const a=mieiProd.find(x=>x.id===t.dataset.attiva);const {error}=await sb.from("prodotti").update({disponibile:!a.disponibile}).eq("id",a.id);
     if(error){toast(erroreDi(error));return}a.disponibile=!a.disponibile;mostraVendo();caricaBanco();toast(a.disponibile?"Di nuovo al banco":"Tolto dal banco")}
+  else if(t.dataset.modifica){modifico=t.dataset.modifica;mostraVendo()}
+  else if(t.dataset.annullamod){modifico=null;mostraVendo()}
   else if(t.dataset.prezzo){const a=mieiProd.find(x=>x.id===t.dataset.prezzo);const riga=t.closest(".t");
     riga.querySelector(".azioni").innerHTML=`<input class="pz" inputmode="decimal" value="${String(a.prezzo).replace(".",",")}" aria-label="Nuovo prezzo"><button class="si" data-salvaprezzo="${a.id}">Salva</button>`;riga.querySelector(".pz").focus();
     riga.querySelector("[data-salvaprezzo]").onclick=async()=>{const p=Number(riga.querySelector(".pz").value.replace(",","."));if(!(p>0&&p<10000)){toast("Prezzo non valido");return}
