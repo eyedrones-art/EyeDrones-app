@@ -552,7 +552,11 @@ form.nuovo .aiuto{font-weight:500;color:var(--tenue);font-size:12px}
 .tabellina .tl-nfc i{font-style:normal;width:26px;height:26px;border-radius:50%;border:2px dashed #8fcdb6;display:grid;place-items:center;font-size:13px}
 .tabellina .tl-url{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;color:#fbbf24;font-size:14px}
 #stampaTab{display:none}
-@media print{@page{size:A4;margin:0}body>*:not(#stampaTab){display:none!important}html,body{background:#fff!important}#stampaTab{display:grid!important;grid-template-rows:148mm 148mm;width:210mm;height:296mm;overflow:hidden;background:#fff}
+.tbl-lista{display:grid;gap:6px;max-height:48vh;overflow:auto;margin:10px 0;padding:2px}
+.tbl-lista .scelta small{display:block;color:var(--tenue,#666);font-weight:400}
+.tbl-azioni{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#tblCerca{padding:10px 12px;border:1.5px solid var(--bordo);border-radius:12px;font:inherit;font-size:15px;background:var(--carta);color:inherit}
+@media print{@page{size:A4;margin:0}body>*:not(#stampaTab){display:none!important}html,body{background:#fff!important}#stampaTab{display:block!important;width:210mm;background:#fff}#stampaTab .foglio{display:grid;grid-template-rows:148mm 148mm;width:210mm;height:296mm;overflow:hidden;background:#fff;break-after:page}#stampaTab .foglio:last-child{break-after:auto}
 #stampaTab .meta-t{display:flex;align-items:center;justify-content:center;border-bottom:.3mm dashed #999}#stampaTab .meta-t:first-child{transform:rotate(180deg)}#stampaTab .meta-t:last-child{border:0}
 #stampaTab .tabellina{height:138mm;aspect-ratio:auto;padding:7mm 12mm 6mm;width:190mm;overflow:hidden;border-radius:6mm;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;gap:2mm}
 #stampaTab .tl-marca{font-size:18pt}#stampaTab .tl-marca img{width:9mm;height:9mm}#stampaTab .tl-oggi{font-size:28pt}#stampaTab .tl-nome{font-size:24pt}
@@ -1158,7 +1162,7 @@ function apriProduttoreDentro(id){const b=bot(id);if(!b)return;const suoi=ART.fi
   ${(()=>{const rr=ricetteDellaBottega(id);return rr.length?`<div class="ric-bottega"><h3>🍳 Cosa cucini con il banco di oggi</h3><p class="storia" style="margin:2px 0 8px">Ricette con i prodotti di ${esc(b.nome)}: tocca e la spesa è pronta da qui.</p><div class="ric-scorri">${rr.map(x=>`<button class="ric-card" data-ricette="${esc(x.nome)}" data-ricbotpre="${esc(id)}" data-rk="${x.k}"><span class="ric-em">${(BANCO_MESE.flat().find(y=>y[1]===x.nome)||["🍳"])[0]}</span><b>${esc(x.r.n)}</b><small>⏱ ${esc(x.r.t)} · ${x.n} ${x.n===1?"ingrediente":"ingredienti"} da qui</small><i>Vedi ricetta e spesa ›</i></button>`).join("")}</div></div>`:""})()}
   <h3 style="margin-top:18px;font-size:18px">Al banco (${suoi.length})</h3>${suoi.length?`<p class="gioca-aiuto">👆 Tocca una cassetta per metterla nel cestino</p><div class="scena" style="--tinta:${TINTA[colore(b.id)]||"#0b8f68"}"><div class="scena-tenda"></div><div class="scena-insegna">Il banco di ${esc(b.nome)}</div><div class="scaffali">${suoi.map(a=>`<div class="merce-w">${fotoOk(a.foto)?`<span class="lente-w"><img class="lente" data-zoom="1" src="${esc(a.foto)}" alt="Ingrandisci la foto di ${esc(a.nome)}" loading="lazy"></span>`:""}<button class="merce" data-gioca="${esc(a.id)}" aria-label="Metti nel cestino: ${esc(a.nome)}, ${euro(a.prezzo)} al ${esc(a.unita)}"><div class="cassa-m${fotoOk(a.foto)?" con-foto":""}"><div class="dentro">${fotoOk(a.foto)?`<img src="${esc(a.foto)}" alt="" loading="lazy">`:`<span>${EMOJI[a.categoria]||"🧺"}</span><span>${EMOJI[a.categoria]||"🧺"}</span><span>${EMOJI[a.categoria]||"🧺"}</span>`}</div><div class="fronte-c"></div></div><div class="cartel"><b>${esc(a.nome)}</b><span>${euro(a.prezzo)}/${esc(a.unita)}</span></div>${carrello[a.id]?`<i class="qta">${carrello[a.id]}</i>`:""}</button></div>`).join("")}</div><div class="bancone"></div></div>`:""}${suoi.length?suoi.map(a=>`<div class="riga"><span class="riga-nome">${fotoOk(a.foto)?`<img class="mini" src="${esc(a.foto)}" alt="${esc(a.nome)}" data-zoom="1" loading="lazy">`:`<span class="mini-e">${EMOJI[a.categoria]||"🧺"}</span>`}<span>${esc(a.nome)}${a.nota?`<br><small style="color:var(--tenue)">${esc(a.nota)}</small>`:""}</span></span><span style="display:flex;gap:10px;align-items:center"><b style="font-variant-numeric:tabular-nums">${euro(a.prezzo)}/${esc(a.unita)}</b>${qtaHtml(a.id)}</span></div>`).join(""):`<p class="storia">Nessun prodotto al banco in questo momento.</p>`}</div>`,"prod",id);
   try{history.replaceState(null,"","#bottega-"+id)}catch(e){}}
-function apriDaIndirizzo(){const m=location.hash.match(/^#bottega-([0-9a-f-]{36})$/);if(m&&bot(m[1])){bottegaEntrata=m[1];const b=bot(m[1]);if(b.provincia!==prov&&!b.spedizione){prov=b.provincia;$("provincia").value=prov;salva("provincia",prov)}scegliZona(b.provincia===prov?"vicino":"italia",true);if(!PREF().includes(m[1])){salvaPref(m[1],true);setTimeout(()=>toast("❤️ "+b.nome+" è tra i tuoi produttori: lo ritrovi in alto"),600)}apriProduttore(m[1])}}
+function apriDaIndirizzo(){if(location.hash==="#tabelline"){apriTabelline();return}const m=location.hash.match(/^#bottega-([0-9a-f-]{36})$/);if(m&&bot(m[1])){bottegaEntrata=m[1];const b=bot(m[1]);if(b.provincia!==prov&&!b.spedizione){prov=b.provincia;$("provincia").value=prov;salva("provincia",prov)}scegliZona(b.provincia===prov?"vicino":"italia",true);if(!PREF().includes(m[1])){salvaPref(m[1],true);setTimeout(()=>toast("❤️ "+b.nome+" è tra i tuoi produttori: lo ritrovi in alto"),600)}apriProduttore(m[1])}}
 
 function gruppiCarrello(){const g={};for(const id of Object.keys(carrello)){const a=ART.find(x=>x.id===id);if(a)(g[a.bottega]=g[a.bottega]||[]).push(a)}return g}
 function apriCarrello(){
@@ -1833,7 +1837,7 @@ if(location.hash==="#vendo")modo(true);
   const r=await fetch("/.netlify/functions/ortaly-novita",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:$("nEmailNovita").value.trim(),provincia:prov})}).catch(()=>null);
   const j=r?await r.json().catch(()=>({})):{};b.disabled=false;
   msg.textContent=r&&r.ok?(j.messaggio||"Ti abbiamo mandato un'email: tocca il link per confermare."):(j.messaggio||"Non riesco a iscriverti adesso: riprova tra poco.");msg.hidden=false;if(r&&r.ok)f.reset()})}
-window.addEventListener("hashchange",()=>{const m=location.hash.match(/^#ordine-([0-9a-f]{64})$/);if(m&&sb){if($("vistaCompro").hidden)modo(false);apriOrdineCliente(m[1])}});
+window.addEventListener("hashchange",()=>{if(location.hash==="#tabelline"&&BOT.length){if($("vistaCompro").hidden)modo(false);apriTabelline();return}const m=location.hash.match(/^#ordine-([0-9a-f]{64})$/);if(m&&sb){if($("vistaCompro").hidden)modo(false);apriOrdineCliente(m[1])}});
 </script>
 <script>
 // foto dei prodotti e della bottega: «Scatta foto» apre subito la fotocamera, «Dalla galleria» le foto del telefono
@@ -1856,9 +1860,9 @@ let TAB=null;
 function caricaQr(){return window.qrcode?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement("script");s.src="/qr.js";s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 function qrMatrice(testo){const q=qrcode(0,"M");q.addData(testo);q.make();const n=q.getModuleCount(),m=[];for(let r=0;r<n;r++){m.push([]);for(let c=0;c<n;c++)m[r].push(q.isDark(r,c))}return m}
 function qrSvg(m){const n=m.length;let d="";for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(m[r][c])d+=`M${c} ${r}h1v1h-1z`;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path fill="#0f2a24" d="${d}"/></svg>`}
-function tabHtml(){const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  return `<div class="tabellina"><div class="tl-marca"><img src="/icona-192.png" alt="">ortaly</div><div class="tl-oggi">Oggi al banco</div><div class="tl-nome">${e(TAB.nome)}</div>
-  <div class="tl-qr">${qrSvg(TAB.m)}</div><div class="tl-sotto">Inquadra il codice: prodotti di oggi,<br>ricette con il nostro banco e ordini anche da casa</div>
+function tabHtml(T){T=T||TAB;const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  return `<div class="tabellina"><div class="tl-marca"><img src="/icona-192.png" alt="">ortaly</div><div class="tl-oggi">Oggi al banco</div><div class="tl-nome">${e(T.nome)}</div>
+  <div class="tl-qr">${qrSvg(T.m)}</div><div class="tl-sotto">Inquadra il codice: prodotti di oggi,<br>ricette con il nostro banco e ordini anche da casa</div>
   <div class="tl-nfc"><i>📲</i>oppure appoggia qui il telefono</div><div class="tl-url">ortaly.it</div></div>`}
 async function preparaTabellina(b,link){const box=document.getElementById("tabAnte");if(!box)return;
   try{await caricaQr()}catch(e){box.textContent="Non riesco a creare il codice: controlla la connessione e riprova.";return}
@@ -1882,7 +1886,24 @@ function scaricaTabellina(){const W=1200,H=1800,cv=document.createElement("canva
   const img=new Image();img.onload=()=>{x.drawImage(img,W/2-175,135,90,90);fine()};img.onerror=fine;img.src="/icona-192.png";
 }
 function stampaTabellina(){let d=document.getElementById("stampaTab");if(!d){d=document.createElement("div");d.id="stampaTab";document.body.appendChild(d)}
-  d.innerHTML=`<div class="meta-t">${tabHtml()}</div><div class="meta-t">${tabHtml()}</div>`;setTimeout(()=>window.print(),300)}
+  d.innerHTML=foglioTab(TAB);setTimeout(()=>window.print(),300)}
+const foglioTab=T=>`<div class="foglio"><div class="meta-t">${tabHtml(T)}</div><div class="meta-t">${tabHtml(T)}</div></div>`;
+// ── #tabelline: pagina nascosta per stampare le tabelline di più botteghe insieme (dati già pubblici: nome e link della bottega) ──
+function apriTabelline(){const e=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const lista=[...BOT].sort((a,b)=>a.nome.localeCompare(b.nome,"it"));
+  apriSheet(`<div class="corpo"><h2>🏷️ Tabelline per i banchi</h2><p class="storia">Scegli le botteghe: per ognuna esce un foglio A4 con il suo QR personale. Si piega a metà e si mette in piedi sul banco.</p>
+    <input id="tblCerca" type="search" placeholder="Cerca per nome o paese" autocomplete="off" style="width:100%;margin-top:10px">
+    <div class="tbl-lista" id="tblLista">${lista.length?lista.map(b=>`<label class="scelta" data-tblriga="${e((b.nome+" "+(b.paese||"")).toLowerCase())}"><input type="checkbox" value="${e(b.id)}"><span><b>${e(b.nome)}</b><small>${e(b.paese||"")}${b.provincia?" ("+e(b.provincia)+")":""}</small></span></label>`).join(""):`<p class="nota">Nessuna bottega per ora.</p>`}</div>
+    <div class="tbl-azioni"><button class="piu" id="tblTutte" type="button">Seleziona tutte</button><button class="grande" id="tblStampa" type="button" disabled>🖨️ Stampa</button></div>
+    <p class="nota" id="tblNota" style="margin-top:8px">Dal telefono: Stampa → «Salva come PDF» e lo mandi in tipografia.</p></div>`,"tabelline");
+  const conta=()=>{const n=document.querySelectorAll("#tblLista input:checked").length,b=$("tblStampa");b.disabled=!n;b.textContent=n?`🖨️ Stampa ${n} ${n===1?"tabellina":"tabelline"}`:"🖨️ Stampa"};
+  $("tblLista").addEventListener("change",conta);
+  $("tblCerca").addEventListener("input",ev=>{const q=ev.target.value.trim().toLowerCase();document.querySelectorAll("#tblLista [data-tblriga]").forEach(r=>r.hidden=!!q&&!r.dataset.tblriga.includes(q))});
+  $("tblTutte").onclick=()=>{const v=[...document.querySelectorAll("#tblLista [data-tblriga]:not([hidden]) input")],tutte=v.every(i=>i.checked);v.forEach(i=>i.checked=!tutte);conta()};
+  $("tblStampa").onclick=async()=>{const ids=[...document.querySelectorAll("#tblLista input:checked")].map(i=>i.value);
+    try{await caricaQr()}catch(err){$("tblNota").textContent="Non riesco a creare i codici: controlla la connessione e riprova.";return}
+    let d=document.getElementById("stampaTab");if(!d){d=document.createElement("div");d.id="stampaTab";document.body.appendChild(d)}
+    d.innerHTML=ids.map(id=>{const b=bot(id);return b?foglioTab({nome:b.nome,m:qrMatrice(location.origin+"/#bottega-"+b.id)}):""}).join("");setTimeout(()=>window.print(),300)}}
 async function scriviNfc(){const nota=document.getElementById("tabNota");
   try{const w=new NDEFReader();nota.textContent="Avvicina l'adesivo NFC al retro del telefono…";await w.write({records:[{recordType:"url",data:TAB.link}]});nota.textContent="✅ Fatto! Attacca l'adesivo sulla tabellina, sul cerchio «appoggia qui il telefono»."}
   catch(e){nota.textContent=e&&e.name==="NotAllowedError"?"Serve il permesso NFC: attiva l'NFC nelle impostazioni del telefono e riprova.":"Non sono riuscito a scrivere l'adesivo. Riprova tenendolo fermo dietro al telefono."}}
