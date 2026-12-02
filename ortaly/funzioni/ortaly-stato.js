@@ -3,6 +3,7 @@
 // Se l'ha annullato il cliente, avviso invece il produttore.
 // Ogni stato si avvisa una volta sola: confronto con «stato_avvisato» e lo aggiorno prima di scrivere.
 const { notificaCliente, notificaBottega } = require("./ortaly-push-chiave.js");
+const { comePagare } = require("./ortaly-paga.js");
 
 const ORTALY_SUPABASE_URL = "https://qqxzqiwxhyyzylmkvdew.supabase.co";
 const SITO = "https://ortaly.it";
@@ -51,7 +52,7 @@ exports.handler = async (event) => {
   if (!ora || ora.stato === ora.stato_avvisato || !TESTI[ora.stato]) return risposta(200, "Niente da avvisare");
 
   // aggiorno solo se nessun altro l'ha già fatto nel frattempo
-  const presa = await fetch(`${ORTALY_SUPABASE_URL}/rest/v1/ordini?id=eq.${id}&stato=eq.${ora.stato}&stato_avvisato=eq.${encodeURIComponent(ora.stato_avvisato)}&select=codice,stato,modo,corriere,tracking,cliente_nome,cliente_email,segreto,annullato_da,motivo_annullo,bottega,pagamento,pagato,totale,botteghe(nome,utente,link_pagamento)`, {
+  const presa = await fetch(`${ORTALY_SUPABASE_URL}/rest/v1/ordini?id=eq.${id}&stato=eq.${ora.stato}&stato_avvisato=eq.${encodeURIComponent(ora.stato_avvisato)}&select=*,botteghe(*)`, {
     method: "PATCH", headers: intestazioni(chiave, { Prefer: "return=representation" }), body: JSON.stringify({ stato_avvisato: ora.stato }),
   }).catch(() => null);
   const [o] = presa && presa.ok ? await presa.json() : [];
@@ -82,13 +83,12 @@ exports.handler = async (event) => {
     else poi = "Il produttore ti scrive nella chat il numero per seguire il pacco.";
   }
   if (o.modo === "spedizione" && o.stato === "consegnato") cosa = "ha segnato il tuo ordine come arrivato";
-  // ordine da pagare online: quando il produttore accetta, il cliente riceve il link per pagare
+  // accettato: come si paga con il metodo scelto (link e istruzioni; per i prodotti a peso dopo la pesata)
   let linkPaga = null;
-  const lp = o.botteghe && o.botteghe.link_pagamento;
-  if (o.stato === "accettato" && o.pagamento === "online" && !o.pagato && lp && /^https:\/\/([a-z0-9-]+\.)*(stripe\.com|paypal\.me|paypal\.com|sumup\.com|sumup\.link|satispay\.com|revolut\.me)(\/[^\s<>"]*)?$/i.test(lp)) {
-    linkPaga = lp;
-    try { const u = new URL(lp); if (/(^|\.)paypal\.me$/i.test(u.hostname) && u.pathname.split("/").filter(Boolean).length === 1) linkPaga = lp.replace(/\/$/, "") + "/" + Number(o.totale).toFixed(2) + "EUR"; } catch {}
-    poi = `Ora puoi pagare ${Number(o.totale).toLocaleString("it-IT", { minimumFractionDigits: 2 })} € con il link del produttore (nella causale scrivi ${o.codice}).`;
+  if (o.stato === "accettato" && !o.pagato) {
+    const p = comePagare(o, o.botteghe);
+    linkPaga = p.link;
+    poi = `${poi} ${p.testo}`;
   }
   const link = `${SITO}/#ordine-${o.segreto}`;
   const telefoni = await notificaCliente({ supabaseUrl: ORTALY_SUPABASE_URL, chiave, intestazioni, ordine: id,
