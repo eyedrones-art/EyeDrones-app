@@ -38,11 +38,21 @@ async function manda(chiaveResend, a, oggetto, html, testo, replyTo) {
   return false;
 }
 
+// grammi leggibili: 750 g, 1,25 kg
+const gTesto = (g) => (g >= 1000 ? `${String(+(g / 1000).toFixed(2)).replace(".", ",")} kg` : `${Math.round(g)} g`);
+// una riga dell'ordine: a confezione, a peso (€/kg, grammi) o a pezzo con peso indicativo
+function rigaEmail(r) {
+  if (r.vendita === "peso") return `${gTesto(r.g)} di ${r.nome} (${euro(r.prezzo)}/kg) — circa ${euro(r.importo)}`;
+  if (r.vendita === "pezzo") return `${r.qta} × ${r.nome} (${euro(r.prezzo)}/kg, circa ${gTesto(r.g)}) — circa ${euro(r.importo)}`;
+  return `${r.qta} × ${r.nome} (${r.unita}) — ${euro(r.prezzo * r.qta)}`;
+}
 function riepilogo(o) {
-  const righe = (o.righe || []).map((r) => `${r.qta} × ${r.nome} (${r.unita}) — ${euro(r.prezzo * r.qta)}`);
+  const righe = (o.righe || []).map(rigaEmail);
   const spese = Number(o.spese) || 0;
   if (o.modo !== "ritiro") righe.push(spese ? `Consegna: ${euro(spese)}` : "Consegna: inclusa");
-  return { righe, html: `<ul style="padding-left:18px;margin:8px 0">${righe.map((r) => `<li>${esc(r)}</li>`).join("")}</ul><p style="margin:4px 0"><b>Totale: ${esc(euro(o.totale))}</b></p>` };
+  const tot = o.indicativo ? `Totale indicativo: ${euro(o.totale)}` : `Totale: ${euro(o.totale)}`;
+  const nota = o.indicativo ? `<p style="margin:4px 0;color:#555">⚖️ Alcuni prodotti sono a peso: il produttore li pesa e il totale esatto arriva prima del pagamento.</p>` : "";
+  return { righe, tot, html: `<ul style="padding-left:18px;margin:8px 0">${righe.map((r) => `<li>${esc(r)}</li>`).join("")}</ul><p style="margin:4px 0"><b>${esc(tot)}</b></p>${nota}` };
 }
 
 exports.handler = async (event) => {
@@ -68,7 +78,7 @@ exports.handler = async (event) => {
   const u = await fetch(`${ORTALY_SUPABASE_URL}/auth/v1/admin/users/${b.utente}`, { headers: intestazioni(chiave) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const emailProduttore = u && u.email;
 
-  const { righe, html: lista } = riepilogo(o);
+  const { righe, tot, html: lista } = riepilogo(o);
   const consegna = `${MODI[o.modo] || o.modo}${o.indirizzo ? ` — ${o.indirizzo}` : ""}`;
   let inviate = 0;
 
@@ -80,7 +90,7 @@ exports.handler = async (event) => {
     .then((r) => (r.ok ? r.json() : [])).catch(() => []) : [];
   const linkVia = iscr[0] && /^[0-9a-f]{64}$/.test(iscr[0].token) ? `${SITO}/#disiscrivi-${iscr[0].token}` : null;
   if (emailValida(emailProduttore)) {
-    const testo = [`Nuovo ordine ${o.codice} da ${o.cliente_nome}`, "", ...righe, `Totale: ${euro(o.totale)}`, "", `Come: ${consegna}`,
+    const testo = [`Nuovo ordine ${o.codice} da ${o.cliente_nome}`, "", ...righe, tot, "", `Come: ${consegna}`,
       o.nota ? `Nota: ${o.nota}` : "", pagaTesto + (o.pagamento === "online" ? " (il cliente paga dopo che accetti: controlla di averlo ricevuto e segnalo come pagato nell'app)" : ""), "", `Accettalo e scrivi al cliente dall'app: ${SITO}/#vendo`].filter((x) => x !== "").join("\n");
     const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#1e2a1d;max-width:560px">
       <h2 style="margin:0 0 6px">Nuovo ordine da ${esc(o.cliente_nome)}</h2><p style="margin:0;color:#5d6a57">Ordine ${esc(o.codice)} · ${esc(b.nome)}</p>${lista}
@@ -93,7 +103,7 @@ exports.handler = async (event) => {
   }
 
   if (emailValida(o.cliente_email)) {
-    const testo = [`Il tuo ordine ${o.codice} è arrivato a ${b.nome}.`, "", ...righe, `Totale: ${euro(o.totale)}`, "", `Come: ${consegna}`,
+    const testo = [`Il tuo ordine ${o.codice} è arrivato a ${b.nome}.`, "", ...righe, tot, "", `Come: ${consegna}`,
       "", ...(o.pagamento === "online" ? ["Paghi online: quando il produttore accetta l'ordine ti mandiamo il link per pagare.", ""] : []), `Segui l'ordine e scrivi al produttore: ${linkCliente}`, "", o.pagamento === "online" ? "Paghi direttamente al produttore con il suo link di pagamento." : "Paghi al produttore alla consegna o al ritiro.",
       ...(linkVia ? ["", "Ti sei iscritto a ricette, promozioni e novità di stagione. Per toglierti: " + linkVia] : [])].join("\n");
     const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#1e2a1d;max-width:560px">
