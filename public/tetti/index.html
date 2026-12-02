@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tetti solari in zona</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Trova i tetti con i pannelli fotovoltaici nelle foto aeree pubbliche e prepara le lettere per proporre la manutenzione.">
+<meta name="description" content="Trova i tetti con i pannelli fotovoltaici nelle foto aeree pubbliche e prepara le lettere per proporre manutenzione o un nuovo impianto.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <!-- tutto ospitato qui: nessuna libreria o carattere caricato da servizi esterni (niente CDN, niente Google Fonts) -->
 <link rel="stylesheet" href="/tetti/lib/leaflet.css">
@@ -83,6 +83,25 @@ details summary{cursor:pointer;font-weight:700}
 .chk{display:flex;flex-wrap:wrap;gap:8px}.chk label{flex-direction:row;align-items:center;gap:7px;color:var(--ink);font-size:14px;font-weight:600;border:1px solid var(--linea);border-radius:99px;padding:7px 12px;background:var(--bg);cursor:pointer}
 .chk label:has(input:checked){border-color:var(--sole);background:color-mix(in srgb,var(--sole) 14%,var(--carta))}
 .chk input{width:auto;accent-color:var(--sole2)}
+.scopo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 12px}
+.grandine{background:color-mix(in srgb,var(--blu) 7%,var(--carta));border:1px solid color-mix(in srgb,var(--blu) 22%,var(--linea));border-radius:14px;padding:12px;margin:0 0 12px}
+.riga-chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px}.riga-chk input{width:auto;accent-color:var(--sole2)}
+.giorni{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.giorni button{min-height:36px;padding:6px 11px;font-size:13px;border-radius:99px}
+.giorni button.g{border-color:color-mix(in srgb,var(--blu) 55%,var(--linea))}
+.giorni button[aria-pressed=true]{background:var(--ink);color:var(--carta);border-color:var(--ink)}
+.scopo button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:14px}
+.scopo button small{font-weight:500;font-size:12px;color:var(--tenue)}
+.scopo button[aria-pressed=true]{border-color:var(--sole);background:color-mix(in srgb,var(--sole) 16%,var(--carta));box-shadow:inset 0 0 0 1px var(--sole)}
+.pill.nuovo{background:color-mix(in srgb,var(--verde) 18%,transparent);color:var(--verde)}
+button.mini{min-height:32px;padding:5px 10px;font-size:12.5px;border-radius:99px}
+.editor{position:fixed;inset:0;z-index:1000;background:rgba(8,14,24,.72);display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));overflow:auto}
+.ed-box{background:var(--carta);border-radius:20px;padding:14px;width:min(560px,100%);box-shadow:var(--ombra)}
+.ed-testa{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+#edCanvas{width:100%;height:auto;aspect-ratio:1;border-radius:12px;touch-action:none;cursor:grab;background:var(--pan);display:block}
+.ed-comandi{display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.ed-frecce{display:grid;grid-template-columns:repeat(3,44px);gap:4px}.ed-frecce button{padding:0;min-height:40px;font-size:18px}
+.ed-altri{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1 1 220px}.ed-altri button{min-height:38px;padding:6px 8px;font-size:13px}
 .piede{margin-top:18px;display:flex;gap:10px;align-items:flex-start}
 
 /* accesso */
@@ -113,7 +132,7 @@ details summary{cursor:pointer;font-weight:700}
   <header class="eroe"><div class="dentro">
   <div class="marchio"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="24" cy="8" r="5" fill="#f7b500"/><g stroke="#f7b500" stroke-width="1.6" stroke-linecap="round"><path d="M24 0.8v1.6M30.6 8h1.6M28.7 3.3l1.1-1.1"/></g><path d="M3 27l5-13h17l-5 13z" fill="#2e6fd6" stroke="#cfe0ff" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.6 20.5h14M6.3 24h14M13.5 14l-3.6 13M19.3 14l-3.6 13" stroke="#cfe0ff" stroke-width="1" opacity=".8"/></svg>Tetti solari</div>
   <h1>Tetti solari in zona</h1><span class="di-chi" hidden></span>
-  <p>L'AI guarda le foto aeree pubbliche della zona, trova i tetti con i pannelli, ricava l'indirizzo e prepara le lettere per proporre la manutenzione. Una persona controlla l'elenco prima di spedire.</p>
+  <p>L'AI guarda le foto aeree pubbliche della zona, trova i tetti con i pannelli (per la manutenzione) o quelli adatti a un impianto nuovo, ricava l'indirizzo e prepara le lettere. Una persona controlla l'elenco prima di spedire.</p>
   <div class="passi" id="passi"><span data-p="1" class="attivo">La zona</span><span data-p="2">Edifici</span><span data-p="3">L'AI cerca</span><span data-p="4">Controllo</span><span data-p="5">Lettere</span></div>
   </div></header>
 
@@ -148,9 +167,32 @@ details summary{cursor:pointer;font-weight:700}
     </div>
 
     <div class="scheda">
-      <h2><span class="n">2</span>Tetti con i pannelli</h2>
-      <div class="numeri"><div><b id="nTrovati">0</b><span class="piccolo tenue">tetti con pannelli</span></div><div><b id="nKwp">0</b><span class="piccolo tenue">kWp stimati</span></div><div><b id="nLettere">0</b><span class="piccolo tenue">lettere pronte</span></div></div>
-      <div class="filtri" role="group" aria-label="Filtro"><button type="button" data-f="pannelli" aria-pressed="true">Con pannelli</button><button type="button" data-f="tutti" aria-pressed="false">Tutti</button><button type="button" data-f="case" aria-pressed="false">Case</button><button type="button" data-f="aziende" aria-pressed="false">Aziende</button></div>
+      <h2><span class="n">2</span><span id="titoloElenco">Tetti con i pannelli</span></h2>
+      <div class="scopo" role="radiogroup" aria-label="Cosa cerchi">
+        <button type="button" data-scopo="manutenzione" aria-pressed="true"><b>🔧 Manutenzione</b><small>tetti che hanno già i pannelli</small></button>
+        <button type="button" data-scopo="nuovo" aria-pressed="false"><b>☀️ Nuovo impianto</b><small>tetti adatti, senza pannelli</small></button>
+        <button type="button" data-scopo="grandine" aria-pressed="false"><b>🌩️ Dopo la grandinata</b><small>pannelli da controllare</small></button>
+      </div>
+      <div class="grandine" id="boxVicino" hidden>
+        <label class="riga-chk"><input type="checkbox" id="vicinoOn"> <b>🏘️ Abbiamo appena installato un impianto qui vicino</b></label>
+        <div id="vicinoCampi" hidden>
+          <div class="campi" style="margin-top:8px">
+            <label>Via dell'impianto (senza numero civico)<input id="vicinoVia" placeholder="es. Via Roma"></label>
+            <label>Raggio<select id="vicinoRaggio"><option value="200">200 m</option><option value="300" selected>300 m</option><option value="500">500 m</option></select></label>
+          </div>
+          <div class="riga" style="margin-top:8px"><button type="button" id="vicinoSegna">📍 Tocca la mappa dove l'avete installato</button></div>
+          <div id="vicinoStato" class="piccolo tenue" style="margin-top:6px">Nessun punto segnato.</div>
+          <p class="piccolo tenue" style="margin:6px 0 0">Nella lettera compare solo la via, mai nome o numero civico. Chiedi prima al cliente se è d'accordo.</p>
+        </div>
+      </div>
+      <div class="grandine" id="boxGrandine" hidden>
+        <div class="riga"><button type="button" id="cercaTemporali">🔎 Temporali degli ultimi 3 mesi in questa zona</button></div>
+        <div id="giorniTemporali" class="giorni"></div>
+        <label style="margin-top:8px">Data della grandinata (scegli sopra o scrivila tu)<input id="dataGrandine" type="date"></label>
+        <p class="piccolo tenue" style="margin:6px 0 0">Dati meteo: Open-Meteo (modelli meteorologici). La grandine indicata è <b>possibile</b>, non misurata sul posto: prima di spedire conferma con notizie o testimoni.</p>
+      </div>
+      <div class="numeri"><div><b id="nTrovati">0</b><span class="piccolo tenue" id="lTrovati">tetti con pannelli</span></div><div><b id="nKwp">0</b><span class="piccolo tenue" id="lKwp">kWp stimati</span></div><div><b id="nLettere">0</b><span class="piccolo tenue">lettere pronte</span></div></div>
+      <div class="filtri" role="group" aria-label="Filtro"><button type="button" data-f="pannelli" aria-pressed="true" id="fPrimo">Con pannelli</button><button type="button" data-f="tutti" aria-pressed="false">Tutti</button><button type="button" data-f="case" aria-pressed="false">Case</button><button type="button" data-f="aziende" aria-pressed="false">Aziende</button></div>
       <div id="elenco" class="elenco"><p class="tenue piccolo">Qui compare l'elenco dopo la ricerca.</p></div>
       <div class="riga" style="margin-top:10px">
         <button id="tuttiOk" type="button">✓ Conferma tutti quelli sicuri</button>
@@ -180,6 +222,21 @@ details summary{cursor:pointer;font-weight:700}
       <label><input type="checkbox" value="Valutazione di una batteria di accumulo"> Batteria di accumulo</label>
       <label><input type="checkbox" value="Primo sopralluogo senza costi" checked> Primo sopralluogo senza costi</label>
     </div>
+    <div class="chk" id="serviziGrandine" hidden>
+      <label><input type="checkbox" value="Controllo con drone e termocamera, senza salire sul tetto" checked> Drone e termocamera</label>
+      <label><input type="checkbox" value="Verifica dei moduli e dell'inverter, per trovare microcrepe e cali di produzione" checked> Moduli e inverter</label>
+      <label><input type="checkbox" value="Foto e relazione tecnica da presentare all'assicurazione, se c'è un danno" checked> Relazione per l'assicurazione</label>
+      <label><input type="checkbox" value="Sostituzione dei moduli danneggiati" checked> Sostituzione moduli</label>
+      <label><input type="checkbox" value="Primo controllo senza costi"> Primo controllo senza costi</label>
+    </div>
+    <div class="chk" id="serviziNuovo" hidden>
+      <label><input type="checkbox" value="Sopralluogo e progetto dell'impianto senza costi" checked> Sopralluogo e progetto senza costi</label>
+      <label><input type="checkbox" value="Impianto fotovoltaico con batteria di accumulo, per usare l'energia anche la sera" checked> Fotovoltaico con batteria</label>
+      <label><input type="checkbox" value="Climatizzatori e pompa di calore alimentati dal sole: d'estate il fresco lo paga il tetto" checked> Climatizzatori e pompa di calore</label>
+      <label><input type="checkbox" value="Pratiche, allaccio e detrazioni fiscali: le seguiamo noi" checked> Pratiche e detrazioni</label>
+      <label><input type="checkbox" value="Colonnina per ricaricare l'auto elettrica"> Ricarica auto elettrica</label>
+      <label class="anteprima-op"><input type="checkbox" id="conAnteprima" checked> 🖼️ Foto del tetto con i pannelli nella lettera</label>
+    </div>
     <div class="avviso" style="margin-top:12px">🔒 <b>Privacy</b>: alle case si scrive «Al proprietario», senza nomi; alle aziende alla ragione sociale. Ogni lettera contiene l'informativa (art. 14 GDPR) e il modo per non ricevere più niente. Chi lo chiede finisce nell'elenco «non scrivere» e non viene più incluso. Prima di spedire, verifica con un consulente privacy.</div>
     <div class="riga" style="margin-top:12px">
       <button id="pdf" class="primo" type="button" disabled>📄 Crea le lettere in PDF</button>
@@ -190,6 +247,22 @@ details summary{cursor:pointer;font-weight:700}
 
   <p class="piccolo tenue" style="margin-top:16px">Le foto aeree restano sul servizio della Regione; l'AI che riconosce i pannelli è europea (Mistral, Francia). Edifici e indirizzi da OpenStreetMap. I dati della zona restano in questa pagina, sul tuo dispositivo, finché non li esporti.</p>
 </main>
+<div class="editor" id="editor" hidden role="dialog" aria-modal="true" aria-labelledby="edTitolo">
+  <div class="ed-box">
+    <div class="ed-testa"><b id="edTitolo">Tetto</b><span class="piccolo tenue" id="edNum"></span></div>
+    <canvas id="edCanvas" width="640" height="640" aria-label="Foto aerea del tetto con i pannelli"></canvas>
+    <div class="piccolo tenue" id="edStato"></div>
+    <div class="ed-comandi">
+      <div class="ed-frecce"><span></span><button type="button" data-ed="su" aria-label="Sposta su">↑</button><span></span><button type="button" data-ed="sx" aria-label="Sposta a sinistra">←</button><button type="button" data-ed="giu" aria-label="Sposta giù">↓</button><button type="button" data-ed="dx" aria-label="Sposta a destra">→</button></div>
+      <div class="ed-altri">
+        <button type="button" data-ed="rotSx">⟲ Ruota</button><button type="button" data-ed="rotDx">⟳ Ruota</button>
+        <button type="button" data-ed="meno">− Pannelli</button><button type="button" data-ed="piu">+ Pannelli</button>
+        <button type="button" data-ed="falda">⇅ Altra falda</button><button type="button" data-ed="rifai">↺ Rifai</button>
+      </div>
+    </div>
+    <div class="riga" style="justify-content:flex-end;margin-top:10px"><button type="button" class="primo" data-ed="fatto">✓ Fatto</button></div>
+  </div>
+</div>
 </div></div>
 
 <script src="/tetti/lib/leaflet.js"></script>
@@ -204,6 +277,10 @@ const salva = (k, v) => { try { localStorage.setItem("tetti_" + k, JSON.stringif
 const leggi = (k, d) => { try { const v = localStorage.getItem("tetti_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
 let codice = ""; try { codice = sessionStorage.getItem("tetti_codice") || ""; } catch {}
 let tetti = [], filtro = "pannelli", fermato = false, selezionato = null;
+let scopo = ["nuovo", "grandine"].includes(leggi("scopo", "")) ? leggi("scopo", "") : "manutenzione"; // «manutenzione»: hanno i pannelli · «nuovo»: tetti adatti senza pannelli · «grandine»: pannelli da controllare dopo un temporale
+let vicino = leggi("vicino", { on: false, via: "", raggio: 300, punto: null }), vicinoStrato = null, segnando = false;
+let resa = null; // kWh prodotti in un anno da 1 kWp in questa zona (PVGIS, Commissione europea); null finché non arriva
+const RESA_RISERVA = 1250; // kWh/kWp in un anno: valore prudente per il Nord Italia, se PVGIS non risponde
 let nonScrivere = new Set(leggi("non_scrivere", []));
 
 async function chiama(dati) {
@@ -243,7 +320,7 @@ function avviaMappa() {
   if (mappa) return;
   mappa = L.map("mappa").setView(leggi("vista", [45.0703, 7.6869]), leggi("zoom", 17));
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 20, maxNativeZoom: 19, attribution: "© OpenStreetMap" }).addTo(mappa);
-  strato = L.layerGroup().addTo(mappa);
+  strato = L.layerGroup().addTo(mappa); setTimeout(mostraVicino, 0);
   aggiornaOrto();
   mappa.on("moveend", () => { const c = mappa.getCenter(); salva("vista", [c.lat, c.lng]); salva("zoom", mappa.getZoom()); });
 }
@@ -343,64 +420,150 @@ $("analizza").onclick = async () => {
     disegna();
   }
   $("ferma").hidden = true; $("analizza").disabled = false; $("trova").disabled = false;
-  if (!$("stato").classList.contains("errore")) stato(fermato ? "Analisi fermata: puoi riprenderla quando vuoi." : `Fatto: ${tetti.filter(conPannelli).length} tetti con pannelli. Controlla l'elenco a destra e conferma quelli giusti.`);
-  passo(4); filtro = "pannelli"; aggiornaFiltri(); disegna();
+  if (!$("stato").classList.contains("errore")) stato(fermato ? "Analisi fermata: puoi riprenderla quando vuoi." : `Fatto: ${((n) => n === 1 ? "1 tetto" : n + " tetti")(tetti.filter(conPannelli).length)} con pannelli e ${tetti.filter(adatto).length} ${tetti.filter(adatto).length === 1 ? "adatto" : "adatti"} a un impianto nuovo. Scegli a destra cosa cerchi, controlla l'elenco e conferma quelli giusti.`);
+  passo(4); filtro = "pannelli"; aggiornaFiltri(); disegna(); if (scopo === "nuovo") caricaResa();
 };
 $("ferma").onclick = () => { fermato = true; };
 
 // --- elenco e mappa ------------------------------------------------------------------------------------
 const conPannelli = (t) => t.esito && t.esito.pannelli && t.esito.confidenza >= 0.5;
-const kwp = (t) => conPannelli(t) ? Math.max(1, Math.round(t.m2 * (t.esito.copertura || 0.25) * 0.19 * 10) / 10) : 0;
+const kwpPannelli = (t) => conPannelli(t) ? Math.max(1, Math.round(t.m2 * (t.esito.copertura || 0.25) * 0.19 * 10) / 10) : 0;
+// nuovo impianto: niente pannelli (l'AI ne è abbastanza sicura), tetto non bocciato dall'AI e abbastanza grande
+const adatto = (t) => !!t.esito && !t.esito.pannelli && t.esito.confidenza >= 0.6 && t.esito.adatto !== false && t.m2 >= 50;
+// kWp installabili: circa metà della pianta è usabile (falde al sole, distanze, camini…), 0,2 kWp per m² di moduli;
+// per una casa si propone al massimo un impianto da famiglia (6 kWp), per le aziende quello che ci sta (fino a 400)
+const kwpBase = (t) => adatto(t) ? Math.round(Math.min(t.azienda ? 400 : 6, Math.max(3, t.m2 * 0.45 * 0.2)) * 2) / 2 : 0;
+const kwpNuovo = (t) => adatto(t) ? (t.reg && t.reg.n ? Math.round(t.reg.n * 0.43 * 10) / 10 : kwpBase(t)) : 0;
+const kwpIt = (n) => n.toLocaleString("it-IT", { maximumFractionDigits: 1 });
+const kwhNuovo = (t) => Math.round(kwpNuovo(t) * (resa || RESA_RISERVA) / 100) * 100;
+// risparmio indicativo: una parte usata in casa (bolletta evitata), il resto ceduto alla rete
+const euroNuovo = (t) => { const k = kwhNuovo(t), auto = t.azienda ? 0.6 : 0.35; return Math.round((k * auto * 0.27 + k * (1 - auto) * 0.09) / 50) * 50; };
+// effetto vicinato: solo i tetti adatti entro il raggio dall'impianto appena installato (escluso l'edificio stesso)
+const vicinoAttivo = () => scopo === "nuovo" && vicino.on && Array.isArray(vicino.punto);
+const vicinoOk = (t) => { if (!vicinoAttivo()) return true; const d = distM(t.centro, vicino.punto); return d <= vicino.raggio && d > 12; };
+const candidato = (t) => scopo === "nuovo" ? adatto(t) && vicinoOk(t) : conPannelli(t);
+const kwp = (t) => scopo === "nuovo" ? kwpNuovo(t) : kwpPannelli(t);
+const okK = () => scopo === "nuovo" ? "okN" : scopo === "grandine" ? "okG" : "ok";
+const dataIt = (iso) => iso ? new Date(iso + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "long" }) : "";
+const euroIt = (n) => n.toLocaleString("it-IT");
 const fotoUrl = (t) => { const [o, s, e, n] = t.bbox, mx = (e - o) * 0.25 + 0.00004, my = (n - s) * 0.25 + 0.00003; return `${$("wms").value.trim()}?service=WMS&version=1.3.0&request=GetMap&layers=${encodeURIComponent($("livello").value)}&styles=&crs=EPSG:4326&bbox=${[s - my, o - mx, n + my, e + mx].map((x) => x.toFixed(7)).join(",")}&width=160&height=160&format=image/jpeg`; };
 function visibili() {
-  return tetti.filter((t) => !nonScrivere.has(chiaveInd(t))).filter((t) => filtro === "tutti" ? true : filtro === "case" ? !t.azienda && conPannelli(t) : filtro === "aziende" ? t.azienda && conPannelli(t) : conPannelli(t))
-    .sort((a, b) => (conPannelli(b) - conPannelli(a)) || ((b.esito?.confidenza || 0) - (a.esito?.confidenza || 0)));
+  return tetti.filter((t) => !nonScrivere.has(chiaveInd(t))).filter((t) => filtro === "tutti" ? true : filtro === "case" ? !t.azienda && candidato(t) : filtro === "aziende" ? t.azienda && candidato(t) : candidato(t))
+    .sort((a, b) => (candidato(b) - candidato(a)) || (scopo === "nuovo" ? kwp(b) - kwp(a) : 0) || ((b.esito?.confidenza || 0) - (a.esito?.confidenza || 0)));
 }
 const chiaveInd = (t) => (t.indirizzo || t.id).toLowerCase().replace(/\s+/g, " ").trim();
 function disegna() {
   strato.clearLayers();
   tetti.forEach((t) => {
-    const si = conPannelli(t), sel = selezionato === t.id;
-    L.polygon(t.coords, { color: si ? "#ffc21a" : "#ffffff", weight: sel ? 4 : si ? 3 : 1, fillOpacity: si ? 0.25 : 0.06, fillColor: si ? "#ffc21a" : "#ffffff" })
-      .on("click", () => { selezionato = t.id; disegna(); const el = document.querySelector(`[data-id="${t.id}"]`); if (el) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }).addTo(strato);
+    const si = candidato(t), sel = selezionato === t.id, col = scopo === "nuovo" ? "#3ddc84" : "#ffc21a";
+    L.polygon(t.coords, { color: si ? col : "#ffffff", weight: sel ? 4 : si ? 3 : 1, fillOpacity: si ? 0.25 : 0.06, fillColor: si ? col : "#ffffff" })
+      .on("click", (ev) => { if (segnando) return; selezionato = t.id; disegna(); const el = document.querySelector(`[data-id="${t.id}"]`); if (el) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }).addTo(strato);
   });
   const lista = visibili();
   $("elenco").innerHTML = lista.length ? lista.slice(0, 400).map((t) => {
-    const e = t.esito, si = conPannelli(t);
-    const pill = !e ? '<span class="pill no">da analizzare</span>' : t.osm ? '<span class="pill osm">da OpenStreetMap</span>' : si ? `<span class="pill si">pannelli ${Math.round(e.confidenza * 100)}%</span>` : '<span class="pill no">niente pannelli</span>';
+    const e = t.esito, si = candidato(t), nuovo = scopo === "nuovo";
+    const pill = !e ? '<span class="pill no">da analizzare</span>' : nuovo ? (si ? `<span class="pill nuovo">adatto · ~${euroIt(kwhNuovo(t))} kWh/anno</span>` : conPannelli(t) ? '<span class="pill si">ha già i pannelli</span>' : '<span class="pill no">poco adatto</span>')
+      : t.osm ? '<span class="pill osm">da OpenStreetMap</span>' : si ? `<span class="pill si">pannelli ${Math.round(e.confidenza * 100)}%</span>` : '<span class="pill no">niente pannelli</span>';
     return `<div class="tetto${selezionato === t.id ? " sel" : ""}" data-id="${t.id}">
       <img alt="" loading="lazy" src="${esc(fotoUrl(t))}">
-      <div><div>${pill}<span class="piccolo tenue">${t.azienda ? "🏭 azienda" : "🏠 casa"} · ${t.m2} m²${si ? ` · ~${kwp(t)} kWp` : ""}</span></div>
+      <div><div>${pill}<span class="piccolo tenue">${t.azienda ? "🏭 azienda" : "🏠 casa"} · ${t.m2} m²${si ? ` · ~${kwpIt(kwp(t))} kWp` : ""}</span></div>
         <input class="ind" data-ind="${t.id}" value="${esc(t.indirizzo)}" placeholder="indirizzo da completare" aria-label="Indirizzo">
         ${t.azienda ? `<input class="ind" data-nome="${t.id}" value="${esc(t.nome)}" placeholder="ragione sociale (facoltativa)" aria-label="Ragione sociale" style="margin-top:4px">` : ""}
         ${e && e.nota ? `<div class="piccolo tenue">${esc(e.nota)}</div>` : ""}
-        <div class="azioni">${si ? `<label><input type="checkbox" data-ok="${t.id}" ${t.ok ? "checked" : ""}> confermato</label>` : ""}
-          ${!si && e ? `<label><input type="checkbox" data-forza="${t.id}"> ci sono i pannelli</label>` : ""}
+        <div class="azioni">${si ? `<label><input type="checkbox" data-ok="${t.id}" ${t[okK()] ? "checked" : ""}> confermato</label>` : ""}
+          ${!nuovo && !si && e ? `<label><input type="checkbox" data-forza="${t.id}"> ci sono i pannelli</label>` : ""}
+          ${nuovo && si ? `<label><input type="checkbox" data-forza="${t.id}"> in realtà ha i pannelli</label>` : ""}
+          ${nuovo && si ? `<button type="button" class="mini" data-anteprima="${t.id}">🖼️ Anteprima pannelli${t.sistemata ? " ✓" : ""}</button>` : ""}
           <label><input type="checkbox" data-no="${t.id}"> non scrivere</label></div></div></div>`;
   }).join("") : '<p class="tenue piccolo">Nessun tetto con questo filtro.</p>';
-  const conf = tetti.filter((t) => conPannelli(t) && t.ok && t.indirizzo && !nonScrivere.has(chiaveInd(t)));
-  $("nTrovati").textContent = tetti.filter(conPannelli).length;
-  $("nKwp").textContent = Math.round(tetti.filter(conPannelli).reduce((s, t) => s + kwp(t), 0));
+  const conf = daScrivere();
+  $("nTrovati").textContent = tetti.filter(candidato).length;
+  $("nKwp").textContent = euroIt(Math.round(tetti.filter(candidato).reduce((s, t) => s + kwp(t), 0)));
   $("nLettere").textContent = conf.length; $("pdf").disabled = !conf.length; $("nNo").textContent = nonScrivere.size;
   if (conf.length) passo(5);
+}
+const daScrivere = () => tetti.filter((t) => candidato(t) && t[okK()] && t.indirizzo && !nonScrivere.has(chiaveInd(t)));
+// cosa cerchi: manutenzione o nuovo impianto (cambia elenco, numeri, servizi e lettera)
+function mostraScopo() {
+  const nuovo = scopo === "nuovo", gr = scopo === "grandine";
+  document.querySelectorAll("[data-scopo]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.scopo === scopo)));
+  $("titoloElenco").textContent = nuovo ? "Tetti adatti a un impianto" : gr ? "Pannelli da controllare" : "Tetti con i pannelli";
+  $("boxGrandine").hidden = !gr; $("serviziGrandine").hidden = !gr; $("boxVicino").hidden = !nuovo;
+  $("lTrovati").textContent = nuovo ? "tetti adatti" : "tetti con pannelli";
+  $("lKwp").textContent = nuovo ? "kWp installabili" : "kWp stimati";
+  $("fPrimo").textContent = nuovo ? "Adatti" : "Con pannelli";
+  $("servizi").hidden = nuovo || gr; $("serviziNuovo").hidden = !nuovo;
+  $("pdf").textContent = nuovo ? "📄 Crea le lettere «nuovo impianto»" : gr ? "📄 Crea le lettere «dopo la grandinata»" : "📄 Crea le lettere in PDF";
+  if (strato) disegna();
+  mostraVicino();
+}
+document.querySelectorAll("[data-scopo]").forEach((b) => b.onclick = () => { scopo = b.dataset.scopo; salva("scopo", scopo); filtro = "pannelli"; aggiornaFiltri(); mostraScopo(); if (scopo === "nuovo") caricaResa(); });
+// --- effetto vicinato: riquadro, punto sulla mappa e cerchio del raggio ---
+function mostraVicino() {
+  $("vicinoOn").checked = !!vicino.on; $("vicinoCampi").hidden = !vicino.on; $("vicinoVia").value = vicino.via || ""; $("vicinoRaggio").value = String(vicino.raggio || 300);
+  $("vicinoStato").textContent = vicino.punto ? `Impianto segnato: i tetti adatti entro ${vicino.raggio} m.` : "Nessun punto segnato.";
+  if (typeof mappa !== "undefined" && mappa) {
+    if (!vicinoStrato) vicinoStrato = L.layerGroup().addTo(mappa);
+    vicinoStrato.clearLayers();
+    if (vicino.on && vicino.punto && scopo === "nuovo") { L.circle(vicino.punto, { radius: vicino.raggio, color: "#f7b500", weight: 2, fillOpacity: 0.06, dashArray: "6 6" }).addTo(vicinoStrato); L.circleMarker(vicino.punto, { radius: 8, color: "#fff", weight: 3, fillColor: "#f7b500", fillOpacity: 1 }).bindTooltip("Impianto appena installato").addTo(vicinoStrato); }
+  }
+}
+const salvaVicino = () => { salva("vicino", vicino); mostraVicino(); if (strato) disegna(); };
+$("vicinoOn").onchange = () => { vicino.on = $("vicinoOn").checked; salvaVicino(); };
+$("vicinoVia").oninput = () => { vicino.via = $("vicinoVia").value.trim().slice(0, 60); salva("vicino", vicino); };
+$("vicinoRaggio").onchange = () => { vicino.raggio = Number($("vicinoRaggio").value) || 300; salvaVicino(); };
+$("vicinoSegna").onclick = () => {
+  if (!mappa) return; segnando = true; $("vicinoStato").textContent = "Tocca sulla mappa il tetto dove avete installato l'impianto…";
+  $("mappa").scrollIntoView({ behavior: "smooth", block: "center" });
+  mappa.once("click", (e) => { segnando = false; vicino.punto = [e.latlng.lat, e.latlng.lng]; salvaVicino(); });
+};
+// temporali degli ultimi 3 mesi al centro della mappa (Open-Meteo, codici WMO: 95 temporale, 96/99 temporale con grandine)
+$("dataGrandine").value = leggi("data_grandine", "");
+$("dataGrandine").addEventListener("input", () => { salva("data_grandine", $("dataGrandine").value); segnaGiorno(); });
+function segnaGiorno() { document.querySelectorAll("#giorniTemporali [data-giorno]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.giorno === $("dataGrandine").value))); }
+$("cercaTemporali").onclick = async () => {
+  const c = mappa ? mappa.getCenter() : { lat: 45.07, lng: 7.69 }, box = $("giorniTemporali");
+  box.innerHTML = '<span class="piccolo tenue">Controllo il meteo…</span>';
+  try {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat.toFixed(3)}&longitude=${c.lng.toFixed(3)}&daily=weather_code,precipitation_sum,wind_gusts_10m_max&past_days=92&forecast_days=1&timezone=Europe%2FRome`);
+    if (!r.ok) throw new Error();
+    const d = (await r.json()).daily, oggi = new Date().toISOString().slice(0, 10);
+    const giorni = d.time.map((t, i) => ({ t, c: d.weather_code[i], mm: d.precipitation_sum[i], raf: d.wind_gusts_10m_max[i] })).filter((g) => g.t < oggi && g.c >= 95).reverse();
+    box.innerHTML = giorni.length ? giorni.map((g) => `<button type="button" class="${g.c >= 96 ? "g" : ""}" data-giorno="${g.t}" aria-pressed="false">${g.c >= 96 ? "🧊" : "⛈️"} ${dataIt(g.t)}${g.c >= 96 ? " · grandine possibile" : " · temporale"}${g.raf ? ` · raffiche ${Math.round(g.raf)} km/h` : ""}</button>`).join("")
+      : '<span class="piccolo tenue">Nessun temporale forte qui negli ultimi 3 mesi. Se sai di una grandinata, scrivi la data qui sotto.</span>';
+    segnaGiorno();
+  } catch { box.innerHTML = '<span class="piccolo tenue">Il servizio meteo non risponde: scrivi la data qui sotto.</span>'; }
+};
+$("giorniTemporali").addEventListener("click", (e) => { const b = e.target.closest("[data-giorno]"); if (!b) return; $("dataGrandine").value = b.dataset.giorno; salva("data_grandine", b.dataset.giorno); segnaGiorno(); });
+// produzione di 1 kWp nella zona (PVGIS): una sola richiesta per zona
+let resaPer = "";
+async function caricaResa() {
+  if (!tetti.length) return;
+  const c = mappa.getCenter(), chiave = c.lat.toFixed(2) + "," + c.lng.toFixed(2);
+  if (resaPer === chiave && resa) return; resaPer = chiave;
+  try { const j = await chiama({ azione: "resa", lat: c.lat, lon: c.lng }); if (j.resa > 500 && j.resa < 2200) { resa = j.resa; disegna(); } } catch { /* resta la stima prudente */ }
 }
 $("elenco").addEventListener("change", (e) => {
   const x = e.target, t = tetti.find((y) => y.id === (x.dataset.ok || x.dataset.no || x.dataset.forza || x.dataset.ind || x.dataset.nome));
   if (!t) return;
-  if (x.dataset.ok) t.ok = x.checked;
-  if (x.dataset.forza && x.checked) { t.esito = { ...(t.esito || {}), pannelli: true, confidenza: 1, copertura: 0.25, nota: "segnato a mano" }; t.ok = true; }
+  if (x.dataset.ok) t[okK()] = x.checked;
+  if (x.dataset.forza && x.checked && scopo === "nuovo") { t.esito = { ...(t.esito || {}), pannelli: true, confidenza: 1, copertura: 0.25, nota: "segnato a mano: ha già i pannelli" }; }
+  else if (x.dataset.forza && x.checked) { t.esito = { ...(t.esito || {}), pannelli: true, confidenza: 1, copertura: 0.25, nota: "segnato a mano" }; t[okK()] = true; }
   if (x.dataset.ind) t.indirizzo = x.value.trim();
   if (x.dataset.nome) t.nome = x.value.trim();
   if (x.dataset.no && x.checked) { nonScrivere.add(chiaveInd(t)); salva("non_scrivere", [...nonScrivere]); }
   disegna();
 });
-$("elenco").addEventListener("click", (e) => { const el = e.target.closest(".tetto"); if (!el || e.target.closest("input,label")) return; const t = tetti.find((y) => y.id === el.dataset.id); if (t) { selezionato = t.id; mappa.setView(t.centro, Math.max(mappa.getZoom(), 18)); disegna(); } });
+$("elenco").addEventListener("click", (e) => { const ab = e.target.closest("[data-anteprima]"); if (ab) { const t = tetti.find((y) => y.id === ab.dataset.anteprima); if (t) apriEditor(t); return; } const el = e.target.closest(".tetto"); if (!el || e.target.closest("input,label")) return; const t = tetti.find((y) => y.id === el.dataset.id); if (t) { selezionato = t.id; mappa.setView(t.centro, Math.max(mappa.getZoom(), 18)); disegna(); } });
 function aggiornaFiltri() { document.querySelectorAll(".filtri button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.f === filtro))); }
 document.querySelectorAll(".filtri button").forEach((b) => b.onclick = () => { filtro = b.dataset.f; aggiornaFiltri(); disegna(); });
-$("tuttiOk").onclick = () => { tetti.forEach((t) => { if (conPannelli(t) && t.esito.confidenza >= 0.8 && t.indirizzo) t.ok = true; }); disegna(); };
+$("tuttiOk").onclick = () => { tetti.forEach((t) => { if (candidato(t) && t.esito.confidenza >= 0.8 && t.indirizzo) t[okK()] = true; }); disegna(); };
 $("csv").onclick = () => {
-  const righe = [["indirizzo", "tipo", "ragione_sociale", "m2", "kwp_stimati", "pannelli", "confidenza", "confermato", "lat", "lon"]].concat(tetti.filter(conPannelli).map((t) => [t.indirizzo, t.azienda ? "azienda" : "casa", t.nome, t.m2, kwp(t), "si", t.esito.confidenza, t.ok ? "si" : "no", t.centro[0].toFixed(6), t.centro[1].toFixed(6)]));
-  scarica(new Blob(["﻿" + righe.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\n")], { type: "text/csv" }), "tetti-con-pannelli.csv");
+  const nuovo = scopo === "nuovo";
+  const righe = (nuovo ? [["indirizzo", "tipo", "ragione_sociale", "m2", "kwp_installabili", "kwh_anno_stimati", "risparmio_euro_anno_indicativo", "confidenza", "confermato", "lat", "lon"]] : [["indirizzo", "tipo", "ragione_sociale", "m2", "kwp_stimati", "pannelli", "confidenza", "confermato", "lat", "lon"]])
+    .concat(tetti.filter(candidato).map((t) => nuovo ? [t.indirizzo, t.azienda ? "azienda" : "casa", t.nome, t.m2, kwp(t), kwhNuovo(t), euroNuovo(t), t.esito.confidenza, t.okN ? "si" : "no", t.centro[0].toFixed(6), t.centro[1].toFixed(6)]
+      : [t.indirizzo, t.azienda ? "azienda" : "casa", t.nome, t.m2, kwp(t), "si", t.esito.confidenza, t[okK()] ? "si" : "no", t.centro[0].toFixed(6), t.centro[1].toFixed(6)]));
+  scarica(new Blob(["﻿" + righe.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\n")], { type: "text/csv" }), nuovo ? "tetti-adatti-nuovo-impianto.csv" : scopo === "grandine" ? "tetti-dopo-la-grandinata.csv" : "tetti-con-pannelli.csv");
 };
 function scarica(blob, nome) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 $("nonScrivere").onclick = () => {
@@ -421,14 +584,101 @@ fetch(FUNZ, { method: "POST", headers: { "Content-Type": "application/json" }, b
 }).catch(() => {});
 
 // --- lettere in PDF -------------------------------------------------------------------------------------
+// --- anteprima: la foto aerea del tetto con i pannelli disegnati sopra (solo indicativa) -------------------
+const W_MOD = 0.43; // kWp di un modulo (430 W), 1,72 × 1,13 m
+const N_ANT = 640;
+async function fotoDi(t) {
+  if (t.foto) return t.foto;
+  const { img } = await chiama({ azione: "foto", livello: $("livello").value, bbox: t.bbox });
+  t.foto = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = img; });
+  return t.foto;
+}
+// geometria comune: inquadratura della foto (come la funzione) e metri ↔ pixel
+function geoAnt(t) {
+  const [o, s, e, n] = t.bbox, mx = (e - o) * 0.25 + 0.00004, my = (n - s) * 0.25 + 0.00003;
+  const L0 = o - mx, L1 = e + mx, A0 = s - my, A1 = n + my, c0 = t.centro, kx = 111320 * Math.cos(c0[0] * Math.PI / 180), ky = 110540;
+  return { px: ([lat, lon]) => [(lon - L0) / (L1 - L0) * N_ANT, (A1 - lat) / (A1 - A0) * N_ANT], mPerPx: [(L1 - L0) * kx / N_ANT, (A1 - A0) * ky / N_ANT], c0, kx, ky };
+}
+// dispone i moduli e li disegna sul canvas; t.reg = { dx, dy (m verso est/nord), rot (gradi), flip, n } dall'editor
+function disegnaAnteprima(t, cv) {
+  const x = cv.getContext("2d"), N = N_ANT, g = geoAnt(t), R = t.reg || {};
+  cv.width = cv.height = N; x.drawImage(t.foto, 0, 0, N, N);
+  const { c0, kx, ky } = g;
+  const m = t.coords.map(([lat, lon]) => [(lon - c0[1]) * kx, (lat - c0[0]) * ky]);
+  let best = 0, ang = 0;
+  for (let i = 0; i < m.length - 1; i++) { const dx = m[i + 1][0] - m[i][0], dy = m[i + 1][1] - m[i][1], l = Math.hypot(dx, dy); if (l > best) { best = l; ang = Math.atan2(dy, dx); } }
+  ang += (R.rot || 0) * Math.PI / 180;
+  const cs = Math.cos(-ang), sn = Math.sin(-ang), rot = ([a, b]) => [a * cs - b * sn, a * sn + b * cs], torna = ([a, b]) => [a * Math.cos(ang) - b * Math.sin(ang), a * Math.sin(ang) + b * Math.cos(ang)];
+  const r = m.map(rot), xs = r.map((p) => p[0]), ys = r.map((p) => p[1]);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  // casa: solo la metà del tetto rivolta più a sud (o l'altra, se si cambia falda); capannone: tutto il tetto
+  if (!t.azienda) { const meta = (y0 + y1) / 2, giu = (rot([0, -1])[1] < 0) !== !!R.flip; if (giu) y1 = meta - 0.2; else y0 = meta + 0.2; }
+  const dentro = (p) => { let ok = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) ok = !ok; } return ok; };
+  const LW = 1.72, LH = 1.13, G = 0.04, BORDO = 0.6, quanti = R.n || Math.max(1, Math.round(kwpBase(t) / W_MOD));
+  const libere = [], cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  for (let yy = y0 + BORDO; yy + LH <= y1 - BORDO && libere.length < 4000; yy += LH + G)
+    for (let xx = x0 + BORDO; xx + LW <= x1 - BORDO && libere.length < 4000; xx += LW + G) {
+      const ang4 = [[xx, yy], [xx + LW, yy], [xx + LW, yy + LH], [xx, yy + LH]];
+      if (ang4.every((p) => dentro(p) && dentro([p[0] + (p[0] < cx ? -BORDO : BORDO), p[1]]) && dentro([p[0], p[1] + (p[1] < cy ? -BORDO : BORDO)]))) libere.push(ang4);
+    }
+  // se servono più moduli di quelli che stanno nel tetto (aggiunti a mano), la griglia continua oltre: li vedi e li sposti tu
+  if (libere.length < quanti) for (let yy = y0 + BORDO; libere.length < quanti && yy < y1 + 40; yy += LH + G) for (let xx = x0 + BORDO; libere.length < quanti && xx + LW <= x1 - BORDO; xx += LW + G) { const q = [[xx, yy], [xx + LW, yy], [xx + LW, yy + LH], [xx, yy + LH]]; if (!libere.some((l) => l[0][0] === xx && l[0][1] === yy)) libere.push(q); }
+  const dist = (q) => { const mx2 = Math.abs((q[0][0] + q[2][0]) / 2 - cx) / Math.max(1, x1 - x0), my2 = Math.abs((q[0][1] + q[2][1]) / 2 - cy) / Math.max(1, y1 - y0); return Math.max(mx2, my2) * 1000 + mx2 + my2; };
+  const moduli = libere.sort((a2, b2) => dist(a2) - dist(b2)).slice(0, quanti);
+  const aPx = ([a, b]) => { const [ex, no] = torna([a, b]); return g.px([c0[0] + (no + (R.dy || 0)) / ky, c0[1] + (ex + (R.dx || 0)) / kx]); };
+  x.lineWidth = 2; x.setLineDash([8, 6]); x.strokeStyle = "rgba(255,255,255,.85)"; x.beginPath(); t.coords.forEach((p, i) => { const [a, b] = g.px(p); i ? x.lineTo(a, b) : x.moveTo(a, b); }); x.closePath(); x.stroke(); x.setLineDash([]);
+  moduli.forEach((q) => { const P = q.map(aPx); x.beginPath(); P.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fillStyle = "rgba(20,40,84,.93)"; x.fill(); x.strokeStyle = "rgba(160,190,240,.9)"; x.lineWidth = 1.2; x.stroke();
+    x.strokeStyle = "rgba(160,190,240,.35)"; x.lineWidth = 0.8; for (let k = 1; k < 3; k++) { const u = k / 3, A = [P[0][0] + (P[1][0] - P[0][0]) * u, P[0][1] + (P[1][1] - P[0][1]) * u], B = [P[3][0] + (P[2][0] - P[3][0]) * u, P[3][1] + (P[2][1] - P[3][1]) * u]; x.beginPath(); x.moveTo(...A); x.lineTo(...B); x.stroke(); } });
+  if (moduli.length) {
+    const testo = `${moduli.length} moduli · ${kwpIt(Math.round(moduli.length * W_MOD * 10) / 10)} kWp`; x.font = "bold 26px system-ui,sans-serif"; const tw = x.measureText(testo).width;
+    x.fillStyle = "rgba(247,181,0,.95)"; x.fillRect(14, N - 54, tw + 28, 40); x.fillStyle = "#1b1300"; x.fillText(testo, 28, N - 25);
+  }
+  return moduli.length;
+}
+async function anteprimaTetto(t) {
+  if (t.anteprima !== undefined) return t.anteprima;
+  t.anteprima = null;
+  try { await fotoDi(t); const cv = document.createElement("canvas"), n = disegnaAnteprima(t, cv); t.anteprima = n ? { img: cv.toDataURL("image/jpeg", 0.86), moduli: n } : null; }
+  catch (err) { console.warn("anteprima", err); t.anteprima = null; }
+  return t.anteprima;
+}
+// --- editor dell'anteprima: sposta, ruota, più/meno moduli, cambia falda ---
+let inModifica = null;
+async function apriEditor(t) {
+  inModifica = t; t.reg = t.reg || { dx: 0, dy: 0, rot: 0, flip: false, n: null };
+  $("editor").hidden = false; $("edTitolo").textContent = t.indirizzo || "Tetto"; $("edStato").textContent = "Carico la foto aerea…";
+  try { await fotoDi(t); $("edStato").textContent = "Trascina i pannelli col dito o usa i comandi."; ridisegnaEditor(); }
+  catch { $("edStato").textContent = "Foto aerea non disponibile per questo tetto."; }
+}
+function ridisegnaEditor() { const t = inModifica; if (!t || !t.foto) return; const n = disegnaAnteprima(t, $("edCanvas")); $("edNum").textContent = `${n} moduli · ${kwpIt(Math.round(n * W_MOD * 10) / 10)} kWp · ~${euroIt(kwhNuovo(t))} kWh/anno`; }
+function cambiaReg(fn) { const t = inModifica; if (!t) return; fn(t.reg); t.anteprima = undefined; ridisegnaEditor(); }
+document.querySelectorAll("[data-ed]").forEach((b) => b.onclick = () => {
+  const k = b.dataset.ed, t = inModifica; if (!t) return;
+  const base = Math.max(1, Math.round(kwpBase(t) / W_MOD));
+  if (k === "su") cambiaReg((r) => r.dy += 0.5); if (k === "giu") cambiaReg((r) => r.dy -= 0.5);
+  if (k === "sx") cambiaReg((r) => r.dx -= 0.5); if (k === "dx") cambiaReg((r) => r.dx += 0.5);
+  if (k === "rotSx") cambiaReg((r) => r.rot += 5); if (k === "rotDx") cambiaReg((r) => r.rot -= 5);
+  if (k === "piu") cambiaReg((r) => r.n = (r.n || base) + 1); if (k === "meno") cambiaReg((r) => r.n = Math.max(1, (r.n || base) - 1));
+  if (k === "falda") cambiaReg((r) => r.flip = !r.flip);
+  if (k === "rifai") cambiaReg((r) => Object.assign(r, { dx: 0, dy: 0, rot: 0, flip: false, n: null }));
+  if (k === "fatto") { const n = disegnaAnteprima(t, $("edCanvas")); t.anteprima = n ? { img: $("edCanvas").toDataURL("image/jpeg", 0.86), moduli: n } : null; t.sistemata = true; $("editor").hidden = true; inModifica = null; disegna(); }
+});
+// trascinare con il dito o il mouse: i pixel diventano metri
+(() => { const cv = $("edCanvas"); let da = null;
+  cv.addEventListener("pointerdown", (e) => { if (!inModifica) return; da = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", (e) => { if (!da || !inModifica) return; const sc = N_ANT / cv.clientWidth, g = geoAnt(inModifica), ddx = (e.clientX - da[0]) * sc * g.mPerPx[0], ddy = -(e.clientY - da[1]) * sc * g.mPerPx[1]; da = [e.clientX, e.clientY]; cambiaReg((r) => { r.dx += ddx; r.dy += ddy; }); });
+  ["pointerup", "pointercancel"].forEach((ev) => cv.addEventListener(ev, () => { da = null; }));
+})();
 function codiceTetto(t) { let h = 2166136261; for (const c of chiaveInd(t)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).toUpperCase(); }
 function qrDataUrl(testo) { const q = qrcode(0, "M"); q.addData(testo); q.make(); return q.createDataURL(6, 2); }
-$("pdf").onclick = () => {
+$("pdf").onclick = async () => {
   const az = Object.fromEntries(CAMPI.map((k) => [k, $(k).value.trim()]));
   if (!az.azNome || !az.azIndirizzo || !(az.azTel || az.azEmail)) { $("statoLettere").textContent = "Scrivi almeno nome e indirizzo dell'azienda, e telefono o email: servono anche per l'informativa privacy."; $("statoLettere").classList.add("errore"); return; }
   $("statoLettere").classList.remove("errore");
-  const servizi = [...document.querySelectorAll("#servizi input:checked")].map((x) => x.value);
-  const lista = tetti.filter((t) => conPannelli(t) && t.ok && t.indirizzo && !nonScrivere.has(chiaveInd(t)));
+  const nuovo = scopo === "nuovo", gr = scopo === "grandine", quando = $("dataGrandine").value;
+  const servizi = [...document.querySelectorAll(nuovo ? "#serviziNuovo input[value]:checked" : gr ? "#serviziGrandine input[value]:checked" : "#servizi input[value]:checked")].map((x) => x.value);
+  const lista = daScrivere();
+  if (nuovo && $("conAnteprima").checked) { $("pdf").disabled = true; for (let i = 0; i < lista.length; i++) { $("statoLettere").textContent = `Preparo le anteprime dei tetti… ${i + 1} di ${lista.length}`; await anteprimaTetto(lista[i]); } $("pdf").disabled = false; }
   const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: "mm", format: "a4" });
   const W = 210, M = 20; const oggi = new Date().toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
   const contatto = [az.azTel && `tel. ${az.azTel}`, az.azEmail].filter(Boolean).join(" · ");
@@ -440,17 +690,40 @@ $("pdf").onclick = () => {
     doc.setTextColor(0); doc.setFontSize(11);
     const dest = t.azienda ? [t.nome || "Spett.le Azienda", t.indirizzo] : ["Al proprietario dell'immobile", t.indirizzo];
     doc.text(dest, 120, 48); doc.setFontSize(10); doc.text(oggi, M, 66);
-    doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.text("Il suo impianto fotovoltaico rende ancora come il primo giorno?", M, 76);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(12); const viaV = vicinoAttivo() && vicino.via ? vicino.via : "";
+    const titoloN = viaV ? "Nella sua zona c'è già chi produce energia dal sole" : `Il suo tetto potrebbe produrre circa ${euroIt(kwhNuovo(t))} kWh di energia all'anno`;
+    doc.text(nuovo ? doc.splitTextToSize(titoloN, W - 2 * M) : gr ? (quando ? `Dopo il temporale del ${dataIt(quando)}: i suoi pannelli sono a posto?` : "Dopo i temporali delle ultime settimane: i suoi pannelli sono a posto?") : "Il suo impianto fotovoltaico rende ancora come il primo giorno?", M, 76);
     doc.setFont("helvetica", "normal"); doc.setFontSize(10.5);
     let y = 84;
     const par = (txt) => { const r = doc.splitTextToSize(txt, W - 2 * M); doc.text(r, M, y); y += r.length * 5 + 2.5; };
-    par(`${t.azienda ? "Gentili responsabili" : "Gentile proprietario"}, osservando le foto aeree pubbliche della zona abbiamo notato che sull'edificio di ${t.indirizzo} è presente un impianto a pannelli solari.`);
-    par("Con gli anni polvere, sporco e piccoli guasti possono far perdere una parte della produzione senza che ce ne si accorga. Per questo le proponiamo:");
+    if (nuovo) {
+      y = 76 + 6 * doc.splitTextToSize(titoloN, W - 2 * M).length + 2;
+      if (viaV) par(`${t.azienda ? "Gentili responsabili" : "Gentile proprietario"}, in ${viaV}, a pochi passi da ${t.azienda ? "voi" : "casa sua"}, abbiamo appena installato un impianto fotovoltaico. Osservando le foto aeree pubbliche abbiamo visto che anche il tetto dell'edificio di ${t.indirizzo} non ha ancora pannelli solari e ha spazio per un impianto di circa ${kwpIt(kwpNuovo(t))} kWp.`);
+      else par(`${t.azienda ? "Gentili responsabili" : "Gentile proprietario"}, osservando le foto aeree pubbliche della zona abbiamo visto che il tetto dell'edificio di ${t.indirizzo} non ha ancora pannelli solari e ha spazio per un impianto di circa ${kwpIt(kwpNuovo(t))} kWp.`);
+      const fonte = resa ? "Secondo i dati solari della Commissione europea (PVGIS)" : "Con una stima prudente per la zona";
+      const uso = t.azienda ? "energia utile soprattutto di giorno, quando l'azienda lavora e i climatizzatori sono accesi"
+        : kwhNuovo(t) > 2700 ? "più del consumo medio di una famiglia (circa 2.700 kWh), e l'energia in più può alimentare climatizzatori, pompa di calore o l'auto elettrica, oppure essere ceduta alla rete"
+        : "una buona parte del consumo di una famiglia";
+      par(`${fonte}, in questa zona un impianto così produrrebbe circa ${euroIt(kwhNuovo(t))} kWh all'anno: ${uso}. Il risparmio indicativo sulle bollette è di circa ${euroIt(euroNuovo(t))} € all'anno. È una stima: orientamento, ombre e consumi reali si verificano con un sopralluogo.`);
+      par("Le proponiamo:");
+    } else if (gr) {
+      par(`${t.azienda ? "Gentili responsabili" : "Gentile proprietario"}, ${quando ? `il ${dataIt(quando)} nella sua zona c'è stato un forte temporale, con possibile grandine` : "nelle ultime settimane nella sua zona ci sono stati forti temporali, con possibile grandine"}. Osservando le foto aeree pubbliche abbiamo notato che sull'edificio di ${t.indirizzo} è presente un impianto a pannelli solari.`);
+      par("La grandine può lasciare sui moduli piccole crepe che da terra non si vedono, ma che fanno perdere produzione e con il tempo possono peggiorare. Se l'immobile è assicurato, un danno ben documentato può essere coperto dalla polizza. Per questo le proponiamo:");
+    } else {
+      par(`${t.azienda ? "Gentili responsabili" : "Gentile proprietario"}, osservando le foto aeree pubbliche della zona abbiamo notato che sull'edificio di ${t.indirizzo} è presente un impianto a pannelli solari.`);
+      par("Con gli anni polvere, sporco e piccoli guasti possono far perdere una parte della produzione senza che ce ne si accorga. Per questo le proponiamo:");
+    }
     servizi.forEach((s) => { const r = doc.splitTextToSize(`•  ${s}`, W - 2 * M - 5); doc.text(r, M + 3, y); y += r.length * 5 + 1; });
     y += 2.5;
     par(`Per saperne di più o fissare un appuntamento ci contatti${contatto ? ` (${contatto})` : ""}, oppure inquadri il codice QR qui sotto.`);
     par(`Cordiali saluti,\n${az.azFirma ? az.azFirma + " – " : ""}${az.azNome}`);
     const url = az.azSito ? `${az.azSito.replace(/\/$/, "")}${az.azSito.includes("?") ? "&" : "?"}tetto=${cod}` : `mailto:${az.azEmail}`;
+    const ant = nuovo && $("conAnteprima").checked && t.anteprima;
+    const lato = Math.min(56, 229 - y); // l'immagine si adatta allo spazio sopra l'informativa
+    if (ant && lato >= 34) {
+      try { doc.addImage(ant.img, "JPEG", M, y - 2, lato, lato); } catch {}
+      doc.setFontSize(8); doc.setTextColor(90); doc.text(doc.splitTextToSize(`Il suo tetto con ${ant.moduli} moduli: anteprima indicativa disegnata su foto aerea pubblica. La disposizione reale si decide al sopralluogo.`, W - 2 * M - lato - 42), M + lato + 4, y + 2); doc.setTextColor(0);
+    }
     try { doc.addImage(qrDataUrl(url), "PNG", W - M - 32, y - 2, 32, 32); } catch {}
     doc.setFontSize(8.5); doc.setTextColor(90); doc.text(`Codice lettera: ${cod}`, W - M - 32, y + 33);
     // informativa breve (art. 14 GDPR)
@@ -458,14 +731,15 @@ $("pdf").onclick = () => {
     doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(60); doc.text("Informativa privacy (art. 14 Regolamento UE 2016/679)", M, yI);
     doc.setFont("helvetica", "normal"); doc.setFontSize(7.4);
     const mesi = Number(az.azMesi) || 6;
-    const info = `Titolare del trattamento: ${az.azNome}, ${az.azIndirizzo}${az.azPiva ? `, P. IVA ${az.azPiva}` : ""}. Dati trattati: solo l'indirizzo dell'immobile e la presenza di pannelli solari, ricavati da foto aeree pubbliche e da dati cartografici aperti (OpenStreetMap). Non trattiamo nomi né altri dati personali. Finalità e base giuridica: proporre servizi di manutenzione di impianti fotovoltaici, sulla base del legittimo interesse (art. 6.1.f). Conservazione: l'indirizzo viene cancellato dopo ${mesi} mesi se non riceviamo risposta. I dati non sono ceduti a terzi né trasferiti fuori dall'Unione Europea. Diritti: può chiedere accesso, cancellazione o opporsi in ogni momento scrivendo a ${az.azEmail || az.azTel || "i contatti indicati"}; il suo indirizzo verrà inserito nell'elenco di chi non vuole essere contattato e non riceverà più comunicazioni. Può anche presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).`;
+    const info = `Titolare del trattamento: ${az.azNome}, ${az.azIndirizzo}${az.azPiva ? `, P. IVA ${az.azPiva}` : ""}. Dati trattati: solo l'indirizzo dell'immobile e le caratteristiche del tetto (presenza di pannelli solari, superficie), ricavati da foto aeree pubbliche e da dati cartografici aperti (OpenStreetMap). Non trattiamo nomi né altri dati personali. Finalità e base giuridica: proporre ${nuovo ? "l'installazione di impianti fotovoltaici e di climatizzazione" : gr ? "controlli e riparazioni di impianti fotovoltaici dopo eventi meteo" : "servizi di manutenzione di impianti fotovoltaici"}, sulla base del legittimo interesse (art. 6.1.f). Conservazione: l'indirizzo viene cancellato dopo ${mesi} mesi se non riceviamo risposta. I dati non sono ceduti a terzi né trasferiti fuori dall'Unione Europea. Diritti: può chiedere accesso, cancellazione o opporsi in ogni momento scrivendo a ${az.azEmail || az.azTel || "i contatti indicati"}; il suo indirizzo verrà inserito nell'elenco di chi non vuole essere contattato e non riceverà più comunicazioni. Può anche presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).`;
     doc.text(doc.splitTextToSize(info, W - 2 * M), M, yI + 4);
     doc.setTextColor(0);
   });
-  doc.save(`lettere-tetti-${new Date().toISOString().slice(0, 10)}.pdf`);
+  doc.save(`lettere-${nuovo ? "nuovo-impianto" : gr ? "dopo-la-grandinata" : "manutenzione"}-${new Date().toISOString().slice(0, 10)}.pdf`);
   $("statoLettere").textContent = `Pronte ${lista.length} lettere in PDF. Ogni lettera ha il suo codice e il suo QR, così vedi chi risponde.`;
 };
 
+mostraScopo();
 if (codice) chiama({ azione: "livelli" }).then((j) => { riempiLivelli(j); entra(); }).catch((e) => { if (e.stato === 401) { try { sessionStorage.removeItem("tetti_codice"); } catch {} } else { entra(); riempiLivelli(null, e); } });
 </script>
 </body>

@@ -223,6 +223,31 @@ form.nuovo input,form.nuovo select{border:1px solid var(--bordo);border-radius:1
 .invito p{margin:4px 0 0;font-size:13.5px;color:var(--su-lavagna)}
 .invito button{flex:none;border:0;background:var(--tuorlo);color:var(--scuro);border-radius:12px;padding:10px 14px;font-weight:800}
 .spunte{display:grid;gap:6px}
+.met-campi{display:grid;gap:6px;padding:2px 0 6px 14px;border-left:3px solid var(--bordo);margin-left:10px}.met-campi[hidden]{display:none!important}
+.scelte-tit{font-size:13px}
+.due.cap-citta{grid-template-columns:minmax(0,7.5em) minmax(0,1fr)}
+.luoghi{display:grid;gap:8px}
+.luogo{display:grid;gap:6px;border:1.5px solid var(--bordo);border-radius:14px;padding:10px 12px;background:var(--carta)}
+.luogo-su{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.giorni{display:grid;gap:4px;font-size:13px;font-weight:600}.giorni>div{display:flex;flex-wrap:wrap;gap:6px}
+.giorno{position:relative;display:inline-flex}.giorno input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.giorno span{display:inline-block;min-width:44px;text-align:center;padding:9px 6px;border-radius:10px;border:1.5px solid var(--bordo);background:var(--bianco);font-weight:700;font-size:13px}
+.giorno input:checked+span{background:var(--foglia);border-color:var(--foglia);color:var(--bianco)}.giorno input:focus-visible+span{outline:2px solid var(--foglia);outline-offset:2px}
+.piu.vai{text-decoration:none;justify-self:start;display:inline-block}
+.dc-vai{flex:0 0 auto;display:grid;place-items:center;width:48px;height:48px;border-radius:12px;border:1.5px solid var(--bordo);background:var(--bianco);text-decoration:none;font-size:22px}
+.paga-box{gap:8px}.paga-testa{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.paga-testa b{font-size:30px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.passi-paga{margin:0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:pp}
+.passi-paga li{display:flex;align-items:center;justify-content:space-between;gap:10px;counter-increment:pp;background:var(--carta);border-radius:10px;padding:8px 10px;font-size:14px}
+.passi-paga li>span{min-width:0;overflow-wrap:anywhere}.passi-paga li>span::before{content:counter(pp) ". ";font-weight:800;color:var(--foglia)}
+.passi-paga .piu{text-decoration:none;display:inline-block}
+.copia{flex:0 0 auto;border:1.5px solid var(--bordo);background:var(--bianco);color:var(--inchiostro);border-radius:9px;padding:6px 10px;font-weight:700;font-size:13px}
+.da-consegnare{background:var(--bianco);border:2px solid var(--foglia);border-radius:16px;padding:12px;display:grid;gap:8px;margin-bottom:14px}
+.da-consegnare h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}.da-consegnare h3 span{background:var(--foglia);color:var(--bianco);border-radius:99px;padding:1px 9px;font-size:14px}
+.dc-riga{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--bordo);padding-top:8px}
+.dc-riga>div{min-width:0;display:grid}.dc-riga small{color:var(--tenue);font-size:12.5px}
+.dc-controlla,.controlla{background:color-mix(in srgb,var(--foglia) 9%,var(--bianco));border:1.5px solid color-mix(in srgb,var(--foglia) 40%,transparent);border-radius:12px;padding:10px 12px;font-size:14px;display:grid;gap:6px}
+.dc-controlla[hidden]{display:none!important}.dc-controlla .azioni .si,.controlla .azioni .si{min-height:44px;padding:0 14px;font-size:14.5px}
+.dc-riga .si{flex:0 0 auto;min-height:48px;padding:0 16px;font-size:15px;font-weight:800;border:0;border-radius:12px;background:var(--foglia);color:var(--bianco)}
 form.nuovo label.scelta{display:flex;font-weight:600}
 form.nuovo .scelta input{width:18px;height:18px;flex:none;padding:0}
 .cliente{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--bianco);border-radius:14px;padding:10px 12px;margin-top:8px;box-shadow:var(--ombra);font-size:14px}
@@ -381,6 +406,10 @@ form.nuovo .scelta input{width:18px;height:18px;flex:none;padding:0}
 @keyframes salta{0%{transform:scale(.4)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
 .bancone{height:26px;background:linear-gradient(#b97d48,#8a5a33);box-shadow:inset 0 3px 0 rgba(255,255,255,.2)}
 .qta span{white-space:nowrap}
+#vPeso[hidden],#vPezzo[hidden],#vConf[hidden],#vNota[hidden]{display:none!important}
+.pesata{display:grid;gap:6px;background:color-mix(in srgb,var(--tuorlo,#fbbf24) 14%,var(--bianco,#fff));border:1px solid color-mix(in srgb,var(--tuorlo,#fbbf24) 45%,transparent);border-radius:12px;padding:10px 12px;font-size:13.5px;margin:6px 0}
+.peso-riga{display:grid;grid-template-columns:1fr 92px auto;align-items:center;gap:8px;font-size:13.5px}
+.peso-riga small{color:var(--tenue);display:block}.peso-riga input{padding:8px 10px;font-size:15px}.peso-riga em{font-style:normal;color:var(--tenue)}
 .art .pie{flex-wrap:wrap;row-gap:6px}
 .peso{display:block;font-size:11.5px;line-height:1.3;color:var(--tenue)}
 .aiuto-tocca{margin:4px 0 0;font-size:13.5px;color:var(--tenue)}
@@ -883,6 +912,14 @@ function quantoServe(ing,f){const t=ing.toLowerCase().trim();
   if(/^mezz[oa]\b/.test(t))return{n:.5*f};return null}
 // quanto prendere di un prodotto del banco per coprire quello che serve, e cosa avanza
 function quantoPrendere(a,serve){const u=String(a.unita||"").toLowerCase().trim();
+  // a peso: si prende esattamente quello che serve, arrotondato al passo e almeno il minimo
+  if(vend(a)==="peso"){const mi=qMin(a);if(!serve)return{qta:mi,testo:"",avanzo:""};
+    const g=serve.g!=null?serve.g:serve.n*(a.passo_g||250),q=Math.max(mi,Math.ceil(g/a.passo_g-0.01)),av=q*a.passo_g-g;
+    return{qta:q,testo:`servono ${serve.g!=null?fmtG(serve.g):+serve.n.toFixed(1)} · prendi ${fmtG(q*a.passo_g)}`,avanzo:av>=Math.max(100,a.passo_g*.5)?fmtG(av):"",avanzoG:av}}
+  // a pezzo con peso indicativo: quanti pezzi coprono i grammi (sul peso medio) o i pezzi richiesti
+  if(vend(a)==="pezzo"){if(!serve)return{qta:1,testo:"",avanzo:""};
+    const gm=gMedio(a)||1000,q=serve.g!=null?Math.max(1,Math.ceil(serve.g/gm-0.05)):Math.max(1,Math.ceil(serve.n-0.01)),av=serve.g!=null?q*gm-serve.g:0;
+    return{qta:q,testo:`servono ${serve.g!=null?fmtG(serve.g):+serve.n.toFixed(1)} · prendi ${q} ${q===1?"pezzo":"pezzi"} (circa ${kgT(gm)} kg l'uno)`,avanzo:av>=Math.max(150,gm*.25)?fmtG(av):"",avanzoG:av}}
   if(!serve)return{qta:1,testo:"",avanzo:""};
   const pesoU=u.match(/(\d+(?:[.,]\d+)?)\s*(kg|g)\b/),nU=u.match(/^(\d+)\s+\D/);
   if(serve.g!=null){
@@ -929,7 +966,7 @@ function pacchettoRicetta(r,soloBottega,idRic){const disp=ART.filter(a=>{const b
   return {presi,casa,giaHo}}
 // le botteghe dove fare la spesa per una ricetta, con cosa prendere in ognuna
 function dovePrendere(pk){const g={};pk.presi.forEach(x=>{(g[x.a.bottega]=g[x.a.bottega]||[]).push(x)});
-  return Object.entries(g).map(([id,l])=>({b:bot(id),l,tot:l.reduce((s,x)=>s+x.a.prezzo*x.qta,0)})).filter(x=>x.b).sort((x,y)=>y.l.length-x.l.length)}
+  return Object.entries(g).map(([id,l])=>({b:bot(id),l,tot:l.reduce((s,x)=>s+prezzoQ(x.a,x.qta),0)})).filter(x=>x.b).sort((x,y)=>y.l.length-x.l.length)}
 function apriRicette(nome){const R=RICETTE_PRODOTTO[nome];if(!R)return;const m=new Date().getMonth();
   const sh=$("sheet"),sc=!sh.hidden&&sh.dataset.tipo==="ricette"&&sh.dataset.id===nome&&sh.querySelector(".sheet")?sh.querySelector(".sheet").scrollTop:0;
   const em=(BANCO_MESE[m].find(x=>x[1]===nome)||BANCO_MESE.flat().find(x=>x[1]===nome)||["🍳"])[0];
@@ -938,12 +975,12 @@ function apriRicette(nome){const R=RICETTE_PRODOTTO[nome];if(!R)return;const m=n
     let scelta=ricBottega[id];
     if(scelta===undefined){scelta=bottegaEntrata&&elenco.some(x=>x.b.id===bottegaEntrata)?bottegaEntrata:elenco.length===1?elenco[0].b.id:"";}
     if(scelta&&scelta!=="tutte"&&!elenco.some(x=>x.b.id===scelta))scelta="";
-    const pk=scelta?pacchettoRicetta(r,scelta==="tutte"?null:scelta,id):{presi:[],casa:[],giaHo:[]},tot=pk.presi.reduce((s,x)=>s+x.a.prezzo*x.qta,0),dove=scelta==="tutte"?dovePrendere(pk):[];
+    const pk=scelta?pacchettoRicetta(r,scelta==="tutte"?null:scelta,id):{presi:[],casa:[],giaHo:[]},tot=pk.presi.reduce((s,x)=>s+prezzoQ(x.a,x.qta),0),dove=scelta==="tutte"?dovePrendere(pk):[];
     const sceltaHtml=elenco.length?`<div class="scegli-bot"><b>🏪 Da chi fai la spesa?</b><div class="sb-righe">${elenco.map(x=>`<button type="button" class="sb" data-ricbot="${esc(x.b.id)}" data-rbid="${esc(id)}" data-rbnome="${esc(nome)}" aria-pressed="${scelta===x.b.id}"><b>${esc(x.b.nome)}</b><small>${PREF().includes(x.b.id)?"❤️ ":""}${zona==="italia"?"📦 "+esc(x.b.provincia):"📍 "+esc(x.b.paese||"")} · ${x.n} ${x.n===1?"ingrediente":"ingredienti"} della ricetta</small></button>`).join("")}${elenco.length>1?`<button type="button" class="sb" data-ricbot="tutte" data-rbid="${esc(id)}" data-rbnome="${esc(nome)}" aria-pressed="${scelta==="tutte"}"><b>Da più botteghe</b><small>tutto quello che c'è al banco, con meno giri possibili</small></button>`:""}</div><small class="sb-nota">Scegli tu. In elenco prima i tuoi produttori, poi chi ha più ingredienti della ricetta. Nessuno paga per stare più in alto.</small></div>`:"";
     const avanzi=pk.presi.filter(x=>x.avanzo).map(x=>{const alt=altraRicetta(x.a.nome,r.n);return `<li>♻️ Ti avanzano circa ${x.avanzo}${/^[\d.,]+$/.test(String(x.avanzo))?" ":" di "}${esc(x.a.nome.toLowerCase())}${alt?`: <button class="link" data-ricette="${esc(alt.nome)}" data-avg="${Math.round(x.avanzoG||0)}" data-avn="${+(x.avanzoN||0).toFixed(1)}" data-avtxt="${esc(x.avanzo)}" data-avprod="${esc(x.a.nome)}" data-avric="${esc(alt.r.n)}">${esc(alt.r.n)} con quello che avanza</button>`:""}</li>`}).join("");
     return `<article class="ricetta"><div class="ric-testa"><h3>${esc(r.n)}</h3><span>⏱ ${esc(r.t)}</span></div>
     <p class="ric-ing"><b>Per ${ricPersone} ${ricPersone===1?"persona":"persone"}:</b> ${esc(scalaIng(r.i,ricPersone/4))}</p><ol>${r.p.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
-    ${sceltaHtml}${scelta&&scelta!=="tutte"?`<p class="sb-qui">Tutto da <b>${esc(bot(scelta)?.nome||"")}</b>${pk.presi.length+pk.giaHo.length<tutti?" · il resto lo prendi a casa o da un'altra bottega":""} · <button class="link" data-p="${esc(scelta)}">Vai alla bottega ›</button></p>`:""}${pk.presi.length||pk.giaHo.length?`<div class="pacchetto"><b>🧺 Pacchetto ricetta · ${ricPersone} ${ricPersone===1?"persona":"persone"}</b><small>Hai già qualcosa in casa? Tocca «ce l'ho» e lo tolgo dalla spesa.</small><ul class="pk-righe">${pk.presi.map(x=>`<li><span><b>${esc(x.a.nome)}</b> <small>${esc(bot(x.a.bottega)?.nome||"")}</small>${x.testo?`<br><small>${x.testo}</small>`:""}</span><span class="pk-dx"><span class="pk-prezzo">${euro(Math.round(x.a.prezzo*x.qta*100)/100)}</span><button class="pk-ho" data-giaho="${esc(id+"|"+x.ing)}" data-ghric="${esc(nome)}">ce l'ho</button></span></li>`).join("")}${pk.giaHo.map(ing=>`<li class="pk-gia"><span><s>${esc(ing)}</s> <small>ce l'hai già</small></span><button class="pk-ho" data-giaho="${esc(id+"|"+ing)}" data-ghric="${esc(nome)}">mi serve</button></li>`).join("")}</ul>${pk.casa.length?`<small>Da casa tua: ${esc(pk.casa.join(", "))}</small>`:""}
+    ${sceltaHtml}${scelta&&scelta!=="tutte"?`<p class="sb-qui">Tutto da <b>${esc(bot(scelta)?.nome||"")}</b>${pk.presi.length+pk.giaHo.length<tutti?" · il resto lo prendi a casa o da un'altra bottega":""} · <button class="link" data-p="${esc(scelta)}">Vai alla bottega ›</button></p>`:""}${pk.presi.length||pk.giaHo.length?`<div class="pacchetto"><b>🧺 Pacchetto ricetta · ${ricPersone} ${ricPersone===1?"persona":"persone"}</b><small>Hai già qualcosa in casa? Tocca «ce l'ho» e lo tolgo dalla spesa.</small><ul class="pk-righe">${pk.presi.map(x=>`<li><span><b>${esc(x.a.nome)}</b> <small>${esc(bot(x.a.bottega)?.nome||"")}</small>${x.testo?`<br><small>${x.testo}</small>`:""}</span><span class="pk-dx"><span class="pk-prezzo">${euro(Math.round(prezzoQ(x.a,x.qta)*100)/100)}</span><button class="pk-ho" data-giaho="${esc(id+"|"+x.ing)}" data-ghric="${esc(nome)}">ce l'ho</button></span></li>`).join("")}${pk.giaHo.map(ing=>`<li class="pk-gia"><span><s>${esc(ing)}</s> <small>ce l'hai già</small></span><button class="pk-ho" data-giaho="${esc(id+"|"+ing)}" data-ghric="${esc(nome)}">mi serve</button></li>`).join("")}</ul>${pk.casa.length?`<small>Da casa tua: ${esc(pk.casa.join(", "))}</small>`:""}
     ${dove.length?`<div class="dove-spesa"><b>🏪 Dove fare la spesa${dove.length>1?` · ${dove.length} botteghe`:""}</b>${dove.map(d=>`<div class="dove-bot"><div><b>${esc(d.b.nome)}</b> <small>${zona==="italia"?"📦 spedisce da "+esc(d.b.provincia):"📍 "+esc(d.b.paese||"")}</small><br><small>${esc(d.l.map(x=>x.a.nome).join(", "))} · ${euro(Math.round(d.tot*100)/100)}</small></div><button class="piu" data-p="${esc(d.b.id)}">Vai alla bottega ›</button></div>`).join("")}</div>`:""}${avanzi?`<ul class="pk-avanzi">${avanzi}</ul>`:""}${pk.presi.length?`<button class="grande" data-pacchetto="${esc(pk.presi.map(x=>x.a.id+":"+x.qta).join(","))}">Metti tutto nel cestino · ${euro(Math.round(tot*100)/100)}</button>`:`<small>Hai già tutto: buona cucina! 👩‍🍳</small>`}</div>`:""}
     ${VOTI()[id]?`<p class="mio-voto"><span>${stelleTxt(VOTI()[id].stelle)}</span>${VOTI()[id].nota?` «${esc(VOTI()[id].nota)}»`:""} <small>il tuo voto</small></p>`:""}
     <div class="ric-azioni"><button class="grande" data-cucina="${esc(id)}">👩‍🍳 Cucina ora</button><button class="cuore" data-salvaric="${esc(id)}" aria-pressed="${ok}">${ok?"❤️ Salvata nelle tue ricette":"🤍 Salva la ricetta"}</button></div></article>`};
@@ -960,9 +997,9 @@ function listaSpesaHtml(soloBottega){const sp=SPUNTE();
   const ric=RIC_SALVATE().map(id=>{const [n,k]=id.split("|");const r=(RICETTE_PRODOTTO[n]||[])[+k];return r?{id,n,r}:null}).filter(Boolean);
   const blocchi=ric.map(({id,r})=>{const pk=pacchettoRicetta(r,soloBottega,id);if(soloBottega&&!pk.presi.length)return"";
     const riga=(chiave,html)=>`<li><label class="spunta-riga${sp[chiave]?" preso":""}"><input type="checkbox" data-spunta="${esc(chiave)}"${sp[chiave]?" checked":""}><span>${html}</span></label></li>`;
-    const presi=pk.presi.map(x=>riga(id+"|"+x.ing,`<b>${esc(x.a.nome)}</b>${soloBottega?"":` <small>· ${esc(bot(x.a.bottega)?.nome||"")}</small>`}${x.testo?` <small>· ${x.testo}</small>`:""}<em>${euro(Math.round(x.a.prezzo*x.qta*100)/100)}</em>`)).join("");
+    const presi=pk.presi.map(x=>riga(id+"|"+x.ing,`<b>${esc(x.a.nome)}</b>${soloBottega?"":` <small>· ${esc(bot(x.a.bottega)?.nome||"")}</small>`}${x.testo?` <small>· ${x.testo}</small>`:""}<em>${euro(Math.round(prezzoQ(x.a,x.qta)*100)/100)}</em>`)).join("");
     const casa=soloBottega?"":pk.casa.map(ing=>riga(id+"|"+ing,`${esc(scalaIng(ing,ricPersone/4))} <small>· da casa o dal negozio</small>`)).join("");
-    const tot=pk.presi.reduce((s0,x)=>s0+x.a.prezzo*x.qta,0);
+    const tot=pk.presi.reduce((s0,x)=>s0+prezzoQ(x.a,x.qta),0);
     // cosa manca ancora: le righe senza la spunta
     const mancano=[...pk.presi.filter(x=>!sp[id+"|"+x.ing]).map(x=>x.a.nome),...(soloBottega?[]:pk.casa.filter(ing=>!sp[id+"|"+ing]).map(ing=>ing.replace(/^[\d.,]+\s*(g|kg|l|ml)?\s*(di |d')?/i,"")))];
     const stato=mancano.length?`<p class="manca">${soloBottega?"Qui puoi prendere":"Ti manca"}: <b>${esc(mancano.join(", "))}</b></p>`:`<p class="manca fatto">✅ Hai tutto per ${esc(r.n)}. Buon appetito!</p>`;
@@ -1040,21 +1077,49 @@ function mostraCategorie(){
 // a peso (kg, g, etti): il totale esatto lo conferma il produttore dopo aver pesato
 const aPeso=u=>/^\s*(kg|chil|g\b|gr|grammi|hg|ett)/i.test(String(u||""));
 const qtaTesto=(q,u)=>{const t=String(u||"").trim();if(aPeso(t))return q+" "+t.split(/\s/)[0];if(/^pezz/i.test(t))return q+(q===1?" pezzo":" pezzi");return String(q)};
-function qtaHtml(id){const q=carrello[id]||0;const a=ART.find(x=>x.id===id);return q?`<div class="qta"><button data-meno="${esc(id)}" aria-label="Togli uno">−</button><span>${qtaTesto(q,a&&a.unita)}</span><button data-piu="${esc(id)}" aria-label="Aggiungi uno">+</button></div>`:`<button class="piu" data-piu="${esc(id)}">Aggiungi</button>`}
+// ── come si vende: «confezione» (prezzo per unità), «peso» (€/kg a passi in grammi), «pezzo» (€/kg con peso indicativo) ──
+const vend=a=>a&&(a.vendita==="peso"&&a.passo_g||a.vendita==="pezzo"&&a.pezzo_min_g)?a.vendita:"confezione";
+const variabile=a=>vend(a)!=="confezione"||aPeso(a&&a.unita);
+const qMin=a=>vend(a)==="peso"?Math.max(1,Math.ceil((a.minimo_g||a.passo_g)/a.passo_g)):1;
+const gMedio=a=>((a.pezzo_min_g||0)+(a.pezzo_max_g||0))/2;
+const prezzoQ=(a,q)=>vend(a)==="peso"?a.prezzo*q*a.passo_g/1000:vend(a)==="pezzo"?a.prezzo*q*gMedio(a)/1000:a.prezzo*q;
+const kgT=g=>(+(g/1000).toFixed(1)).toString().replace(".",",");
+const euroT=n=>euro(Math.round(n*10)/10);
+// prezzo da mostrare sul banco (già pronto per l'HTML)
+const prezzoTesto=a=>vend(a)==="peso"?`${euro(a.prezzo)}/kg`:vend(a)==="pezzo"?`~${euroT(a.prezzo*a.pezzo_min_g/1000)}–${euroT(a.prezzo*a.pezzo_max_g/1000)} al pezzo`:`${euro(a.prezzo)}/${esc(a.unita)}`;
+const dettaglioVendita=a=>vend(a)==="peso"?`a peso · da ${fmtG(a.minimo_g)}, a passi di ${fmtG(a.passo_g)}`:vend(a)==="pezzo"?`${euro(a.prezzo)}/kg · un pezzo pesa circa ${kgT(a.pezzo_min_g)}–${kgT(a.pezzo_max_g)} kg`:aPeso(a.unita)?"a peso":"";
+const qtaTestoA=(q,a)=>vend(a)==="peso"?fmtG(q*a.passo_g):vend(a)==="pezzo"?q+(q===1?" pezzo":" pezzi"):qtaTesto(q,a&&a.unita);
+// una riga d'ordine (anche vecchia, senza «vendita»): testo e importo, con il peso vero se il produttore ha pesato
+const rigaImporto=r=>Number(r.importo_vero!=null?r.importo_vero:r.importo!=null?r.importo:r.prezzo*r.qta);
+const rigaTesto=r=>r.vendita==="peso"?`${fmtG(r.g)} di ${esc(r.nome)} <span style="color:var(--tenue)">(${euro(r.prezzo)}/kg)</span>${r.g_vero?` · <b>pesati ${fmtG(r.g_vero)}</b>`:""}`
+  :r.vendita==="pezzo"?`${r.qta} × ${esc(r.nome)} <span style="color:var(--tenue)">(${euro(r.prezzo)}/kg, circa ${kgT(r.g)} kg)</span>${r.g_vero?` · <b>pesati ${kgT(r.g_vero)} kg</b>`:""}`
+  :aPeso(r.unita)?`${r.qta} ${esc(String(r.unita).trim().split(/\s/)[0])} di ${esc(r.nome)}`
+  :`${r.qta} × ${esc(r.nome)} <span style="color:var(--tenue)">(${esc(r.unita)})</span>`;
+function qtaHtml(id){const q=carrello[id]||0;const a=ART.find(x=>x.id===id);return q?`<div class="qta"><button data-meno="${esc(id)}" aria-label="Togli uno">−</button><span>${qtaTestoA(q,a)}</span><button data-piu="${esc(id)}" aria-label="Aggiungi uno">+</button></div>`:`<button class="piu" data-piu="${esc(id)}">Aggiungi</button>`}
 // ricerca: più parole insieme, senza badare ad accenti e maiuscole
 const semplice=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 // ricerca senza badare a singolare/plurale: \u00abpomodori\u00bb trova \u00abpomodoro\u00bb, \u00abzucche\u00bb trova \u00abzucca\u00bb, \u00abfragole\u00bb trova \u00abfragola\u00bb
 const radice=p=>p.length<4?p:p.replace(/([cg])h[ei]$/,"$1").replace(/[aeiou]$/,"");
+// stessi prodotti con nomi diversi (anche regionali): «clementine» trova anche «mandarini», «cocomero» trova «anguria»
+const SINONIMI=[["clementina","mandarino","mandarancio"],["anguria","cocomero"],["melanzana","petonciano"],["zucchina","zucchino"],
+  ["rucola","rughetta","ruchetta"],["bietola","bieta","erbetta"],["fagiolino","tegolina"],["friariello","broccoletto","rapino"],
+  ["kiwi","actinidia"],["castagna","marrone"],["melagrana","melograno"],["susina","prugna"],["amarena","visciola"],
+  ["pomodoro","pomodorino","ciliegino","datterino","pachino"],["salsiccia","salamella","luganega"],["mozzarella","fiordilatte"],
+  ["yogurt","yoghurt","iogurt"],["peperoncino","diavolicchio"],["formaggio","cacio"],["arachide","nocciolina"],["nettarina","pescanoce"]]
+  .map(g=>g.map(x=>radice(semplice(x))));
+// parola cercata → la parola e i suoi sinonimi (anche mentre la scrivi: «clemen» va già bene)
+function conSinonimi(p){const out=[p];for(const g of SINONIMI)if(g.some(m=>m===p||(p.length>=4&&m.startsWith(p))))for(const m of g)if(!out.includes(m))out.push(m);return out}
+const paroleCerca=t=>semplice(t).split(/\s+/).filter(Boolean).map(radice).map(conSinonimi);
 let filtri={bio:false,casa:false,sped:false},ordine="nuovi",mostrati=24;
 const FILTRI=[["bio","🌱 Bio"],["casa","🚚 A casa"],["sped","📦 Spedisce"]];
 function mostraFiltri(){$("filtri").innerHTML=FILTRI.map(([k,t])=>`<button aria-pressed="${filtri[k]}" data-filtro="${k}">${t}</button>`).join("")}
 function trova(zonaVoluta){
-  const parole=semplice(testo).split(/\s+/).filter(Boolean).map(radice);
+  const parole=paroleCerca(testo);
   return ART.filter(a=>{const b=bot(a.bottega);if(!b)return false;
     if(zonaVoluta==="italia"?!(b.spedizione&&b.provincia!==prov):b.provincia!==prov)return false;
     if(cat!=="Tutto"&&a.categoria!==cat)return false;
     if(filtri.bio&&!b.bio)return false;if(filtri.casa&&!b.consegna_casa)return false;if(filtri.sped&&!b.spedizione)return false;
-    if(!parole.length)return true;const tutto=semplice([a.nome,a.categoria,a.nota,b.nome,b.tipo,b.paese].join(" "));return parole.every(p=>tutto.includes(p))})}
+    if(!parole.length)return true;const tutto=semplice([a.nome,a.categoria,a.nota,b.nome,b.tipo,b.paese].join(" "));return parole.every(alt=>alt.some(p=>tutto.includes(p)))})}
 function mostraGriglia(){
   if(!pronto){$("griglia").innerHTML=`<div class="vuoto"><b>Ortaly sta per aprire</b>Stiamo preparando il banco con i primi produttori.</div>`;$("conta").textContent="";$("altri").innerHTML="";return}
   const t=testo.trim();
@@ -1065,7 +1130,7 @@ function mostraGriglia(){
   $("griglia").classList.toggle("banco-oggi",!!lista.length);
   $("griglia").innerHTML=lista.length?lista.slice(0,mostrati).map(a=>{const b=bot(a.bottega);const q=carrello[a.id]||0;return `<article class="banco-art">
     ${fotoOk(a.foto)?`<span class="lente-w"><img class="lente" data-zoom="1" src="${esc(a.foto)}" alt="Ingrandisci la foto di ${esc(a.nome)}" loading="lazy"></span>`:""}
-    <button class="merce grande" data-gioca="${esc(a.id)}" aria-label="Metti nel cestino: ${esc(a.nome)}, ${euro(a.prezzo)} al ${esc(a.unita)}"><div class="cassa-m${fotoOk(a.foto)?" con-foto":""}"><div class="dentro">${fotoOk(a.foto)?`<img src="${esc(a.foto)}" alt="" loading="lazy">`:`<span>${EMOJI[a.categoria]||"🧺"}</span><span>${EMOJI[a.categoria]||"🧺"}</span><span>${EMOJI[a.categoria]||"🧺"}</span>`}</div><div class="fronte-c"></div></div><div class="cartel"><b>${esc(a.nome)}</b><span>${euro(a.prezzo)}/${esc(a.unita)}${aPeso(a.unita)?" ⚖️":""}</span></div>${q?`<i class="qta">${q}</i>`:""}</button>
+    <button class="merce grande" data-gioca="${esc(a.id)}" aria-label="Metti nel cestino: ${esc(a.nome)}, ${prezzoTesto(a)}"><div class="cassa-m${fotoOk(a.foto)?" con-foto":""}"><div class="dentro">${fotoOk(a.foto)?`<img src="${esc(a.foto)}" alt="" loading="lazy">`:`<span>${EMOJI[a.categoria]||"🧺"}</span><span>${EMOJI[a.categoria]||"🧺"}</span><span>${EMOJI[a.categoria]||"🧺"}</span>`}</div><div class="fronte-c"></div></div><div class="cartel"><b>${esc(a.nome)}</b><span>${prezzoTesto(a)}${variabile(a)?" ⚖️":""}</span></div>${q?`<i class="qta">${q}</i>`:""}</button>
     <div class="sotto"><button class="chi" data-p="${esc(b.id)}">${esc(b.nome)}</button><span class="km">${zona==="italia"?"📦 "+esc(b.provincia):"📍 "+esc(b.paese)}</span>${q?qtaHtml(a.id):""}</div></article>`}).join("")
     :`<div class="vuoto"><b>${t||cat!=="Tutto"||filtri.bio||filtri.casa||filtri.sped?"Nessun prodotto trovato":"Il banco è ancora vuoto qui"}</b>${altrove?`<button class="link" data-altrazona="1">${altrove===1?"C'è 1 prodotto":"Ci sono "+altrove+" prodotti"} ${zona==="italia"?"nella tua provincia":"in «Dall'Italia»"} ›</button>`:filtri.bio||filtri.casa||filtri.sped?"Prova a togliere qualche filtro.":t||cat!=="Tutto"?"Prova un'altra parola o un'altra categoria.":"Prova «Dall'Italia» o un'altra provincia."}</div>`;
   $("nCarrello").textContent=Object.values(carrello).reduce((s,q)=>s+q,0);
@@ -1092,7 +1157,7 @@ async function caricaBanco(){
   for(const id of Object.keys(carrello))if(!ART.find(a=>a.id===id))delete carrello[id];salva("carrello",carrello);
   aggiornaCompro();apriDaIndirizzo();
 }
-function cambia(id,d){carrello[id]=Math.max(0,Math.min(99,(carrello[id]||0)+d));if(!carrello[id])delete carrello[id];salva("carrello",carrello);mostraGriglia();
+function cambia(id,d){const a0=ART.find(x=>x.id===id),prima=carrello[id]||0,mi=a0?qMin(a0):1;let q=prima+d;if(d>0&&prima<mi)q=mi;if(d<0&&q<mi)q=0;carrello[id]=Math.max(0,Math.min(99,q));if(!carrello[id])delete carrello[id];salva("carrello",carrello);mostraGriglia();
   const s=$("sheet");const sc=s.querySelector(".sheet")?s.querySelector(".sheet").scrollTop:0;
   if(!s.hidden&&s.dataset.tipo==="carrello")apriCarrello();else if(!s.hidden&&s.dataset.tipo==="prod")apriProduttore(s.dataset.id);
   const rimetti=()=>{const nuovo=s.querySelector(".sheet");if(nuovo&&sc&&Math.abs(nuovo.scrollTop-sc)>2)nuovo.scrollTop=sc};
@@ -1103,8 +1168,75 @@ function chiudiSheet(){if(ricAvanzo){ricAvanzo=null;ricPersone=leggi("persone",4
 // pagamento online: link del produttore (con l'importo già scritto per PayPal.me)
 const LINK_OK=/^https:\/\/([a-z0-9-]+\.)*(stripe\.com|paypal\.me|paypal\.com|sumup\.com|sumup\.link|satispay\.com|revolut\.me)(\/[^\s<>"]*)?$/i;
 function linkPaga(link,totale){if(!link||!LINK_OK.test(link))return null;try{const u=new URL(link);if(/(^|\.)paypal\.me$/i.test(u.hostname)&&u.pathname.split("/").filter(Boolean).length===1)return link.replace(/\/$/,"")+"/"+Number(totale).toFixed(2)+"EUR";}catch(e){}return link}
+// il produttore scrive il peso vero delle righe a peso o a pezzo; il totale si aggiorna nel database
+function boxPesata(o){const righe=o.righe||[],var_=righe.map((r,i)=>[r,i]).filter(([r])=>r.vendita==="peso"||r.vendita==="pezzo");if(!var_.length)return "";
+  return `<div class="pesata" data-pesata="${o.id}"><b>⚖️ ${o.pesato?"Pesato":"Da pesare"}</b>${o.pesato?` · totale <b>${euro(o.totale)}</b>${o.totale_stimato?` <small>(indicativo era ${euro(o.totale_stimato)})</small>`:""}`:` <small>· scrivi il peso vero: il totale si aggiorna e il cliente paga quello</small>`}
+    ${o.peso_ok==="attesa"?`<div class="nota" style="margin:2px 0 0">⏳ Il totale è salito più del 15%: aspettiamo l'ok del cliente prima del pagamento.</div>`:""}
+    ${var_.map(([r,i])=>`<label class="peso-riga"><span>${esc(r.nome)} <small>${r.vendita==="peso"?`chiesti ${fmtG(r.g)}`:`${r.qta} ${r.qta===1?"pezzo":"pezzi"}, circa ${kgT(r.g)} kg`}</small></span><input inputmode="decimal" data-peso-i="${i}" data-peso-modo="${r.vendita}" placeholder="${r.vendita==="peso"?r.g:kgT(r.g)}" value="${r.g_vero?(r.vendita==="peso"?r.g_vero:kgT(r.g_vero)):""}" aria-label="Peso vero di ${esc(r.nome)}"><em>${r.vendita==="peso"?"g":"kg"}</em></label>`).join("")}
+    <div class="azioni"><button class="si" data-pesa="${o.id}">✓ ${o.pesato?"Correggi i pesi":"Conferma i pesi"}</button></div></div>`}
 function bottonePaga(link,totale,codice){const l=linkPaga(link,totale);return l?`<a class="piu" style="text-decoration:none;display:inline-block" href="${esc(l)}" target="_blank" rel="noopener">💳 Paga ora ${euro(totale)}</a><p class="nota" style="margin-top:4px">Paghi direttamente al produttore. Nella causale scrivi il codice <b>${esc(codice)}</b>.</p>`:""}
-let pagScelte={};
+let pagScelte={},metScelte={},luogoScelte={};
+// posti di ritiro (ortaly-luoghi.sql): la cascina, il mercato del martedì… con via, CAP, città, giorni e orari
+const GIORNI=["lun","mar","mer","gio","ven","sab","dom"];
+const giorniTesto=g=>Array.isArray(g)&&g.length?g.map(Number).sort((a,b)=>a-b).map(x=>GIORNI[x-1]).join(", "):"";
+const luogoTesto=l=>[giorniTesto(l.giorni),l.orari].filter(Boolean).join(" ");
+const indLuogo=l=>[l.via,[l.cap,l.citta].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+const linkVai=ind=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(ind);
+const luoghiDi=b=>Array.isArray(b.luoghi)&&b.luoghi.length?b.luoghi:null;
+function luogoScelto(b,bid){const l=luoghiDi(b);return l?(l.find(x=>x.id===luogoScelte[bid])||l[0]):null}
+function notaRitiro(b,bid){const l=luogoScelto(b,bid);return `🏡 Ritiri tu${l?`: <b>${esc(l.nome)}</b>, ${esc(l.citta)}${luogoTesto(l)?` (${esc(luogoTesto(l))})`:""}`:` da ${esc(b.nome)}, a ${esc(b.paese)}`}. Dopo l'ordine trovi l'indirizzo e il tasto «🧭 Vai».`}
+// metodi di pagamento della bottega (ortaly-incassi.sql); senza la colonna «metodi» resta il pagamento di prima
+const METODI={contanti:["💶","Contanti","in contanti","alla consegna o al ritiro"],pos:["💳","Bancomat o carta","con bancomat o carta (POS)","alla consegna o al ritiro"],satispay:["📱","Satispay","con Satispay","dopo che il produttore accetta"],paypal:["🅿️","PayPal","con PayPal","dopo che il produttore accetta"],carta:["💳","Carta online","con carta online","con il link, dopo che il produttore accetta"]};
+const AL_BANCO=["contanti","pos"];
+function metodiDi(b,modo){let m=Array.isArray(b.metodi)?b.metodi.filter(x=>METODI[x]):[];if(!m.length)return null;if(modo==="spedizione"&&m.some(x=>!AL_BANCO.includes(x)))m=m.filter(x=>!AL_BANCO.includes(x));return m}
+function metodoScelto(b,bid){const mm=metodiDi(b,scelte[bid]);return mm?(mm.includes(metScelte[bid])?metScelte[bid]:mm[0]):null}
+function metodiHtml(b,bid){const mm=metodiDi(b,scelte[bid]),sc=metodoScelto(b,bid);
+  if(mm.length===1){const M=METODI[sc];return `<p class="nota">${M[0]} Paghi ${M[2]}, ${M[3]}.</p>`}
+  return `<div class="scelte" role="radiogroup" aria-label="Come paghi ${esc(b.nome)}"><b class="scelte-tit">Come paghi?</b>${mm.map(k=>`<label class="scelta"><input type="radio" name="m-${esc(bid)}" value="${k}" data-metscelta="${esc(bid)}" ${sc===k?"checked":""}><span><b>${METODI[k][0]} ${METODI[k][1]}</b><small>${METODI[k][3]}</small></span></label>`).join("")}</div>`}
+function copiaBtn(testo){return `<button type="button" class="copia" data-copiatesto="${esc(testo)}" aria-label="Copia ${esc(testo)}">Copia</button>`}
+// dopo l'ordine: come si paga, in una riga
+function notaPagaFatto(o){const M=METODI[o.metodo],gia=o.stato==="accettato"?`<p class="nota">✓ <b>Ordine già accettato</b>: il produttore lo prepara.</p>`:"";
+  if(o.pagamento!=="online")return gia+`<p class="nota">${M?M[0]+" Paghi "+M[2]:"💶 Paghi"} al produttore alla consegna o al ritiro.</p>`;
+  return gia+`<p class="nota">${M?M[0]+" Paghi "+M[2]:"💳 Paghi online"}: ${o.indicativo?"dopo la pesata ti arriva il totale esatto e trovi come pagare nella pagina dell'ordine.":o.stato==="accettato"?"trovi già come pagare nella pagina dell'ordine.":"quando il produttore accetta l'ordine ti avvisiamo e trovi qui come pagare."}</p>`}
+// pagina dell'ordine del cliente: importo grande, come pagare passo passo, «Ho pagato»
+function boxPagaCliente(o,segreto){if(["annullato","non_ritirato"].includes(o.stato))return "";const M=METODI[o.metodo];
+  if(o.pagamento!=="online")return `<p class="nota">${M?M[0]+" Paghi "+M[2]:"💶 Paghi"} al produttore alla consegna o al ritiro.${o.pagato?" ✅ Pagato.":""}</p>`;
+  if(o.indicativo&&!(o.pesato&&o.peso_ok==="ok")&&!o.pagato)return "";
+  const con=M?M[2]:"online";
+  if(o.pagato)return `<div class="rec" style="margin-top:10px">✅ <b>Pagamento arrivato al produttore</b></div>`;
+  if(o.segnalato)return `<div class="rec" style="margin-top:10px">⏳ <b>Hai segnalato il pagamento di ${euro(o.totale)}</b><div class="nota" style="margin:0">${o.contestato?"Il produttore aveva detto che non era arrivato: ora lo ricontrolla.":"Il produttore lo controlla nella sua app e lo conferma."}</div></div>`;
+  if(o.stato==="nuovo")return `<div class="rec" style="margin-top:10px"><b>Da pagare ${con}: ${euro(o.totale)}</b><div class="nota" style="margin:0">Potrai pagare quando il produttore accetta l'ordine: ti avvisiamo.</div></div>`;
+  const imp=Number(o.totale).toFixed(2).replace(".",","),b=o.bottega,link=linkPaga(b.link_pagamento,o.totale);
+  let come;
+  if(o.metodo==="satispay")come=`<ol class="passi-paga"><li><span>${link?`<a class="piu" href="${esc(link)}" target="_blank" rel="noopener">📱 Apri Satispay</a>`:"Apri l'app Satispay"}${b.satispay_chi?` e cerca <b>${esc(b.satispay_chi)}</b>`:""}</span>${b.satispay_chi?copiaBtn(b.satispay_chi):""}</li><li><span>Scrivi l'importo <b>${imp} €</b></span>${copiaBtn(imp)}</li><li><span>Nel messaggio scrivi <b>${esc(o.codice)}</b></span>${copiaBtn(o.codice)}</li></ol>`;
+  else if(link)come=`<a class="piu" style="text-decoration:none;justify-self:start" href="${esc(link)}" target="_blank" rel="noopener">${M?M[0]:"💳"} Paga ora ${euro(o.totale)}</a><ol class="passi-paga"><li><span>Nella causale scrivi <b>${esc(o.codice)}</b></span>${copiaBtn(o.codice)}</li></ol>`;
+  else come=`<p class="nota" style="margin:0">Il produttore ti scrive nella chat come pagare.</p>`;
+  return `<div class="rec paga-box" style="margin-top:10px">${o.contestato?`<div class="segn">⚠️ Il produttore dice che il pagamento non gli è arrivato: controlla e scrivigli nella chat. Finché non arriva conta come un ordine non pagato.</div>`:""}<div class="paga-testa"><span>Da pagare ${con}</span><b>${euro(o.totale)}</b></div>${come}<p class="nota" style="margin:0">Paghi direttamente al produttore.</p>${o.metodo?`<button class="grande" style="margin-top:2px" data-hopagato="${esc(segreto)}">✅ Ho pagato</button><p class="nota" style="margin:0">Toccalo dopo aver pagato: il produttore controlla nella sua app e conferma.</p>`:""}</div>`}
+// ordini del produttore: come pagano e se è pagato
+function rigaIncasso(o){const M=METODI[o.metodo];
+  if(o.pagamento!=="online")return `<div style="font-size:13.5px">${M?M[0]+" "+M[1]:"💶 Alla consegna"}${o.pagato?" · <b>✅ pagato</b>":o.metodo&&["nuovo","accettato","pronto"].includes(o.stato)?` <small style="color:var(--tenue)">· con «Consegnato» è anche pagato</small>`:""}</div>`;
+  const nome=M?M[0]+" "+M[1]:"💳 Online";
+  if(o.pagato)return `<div style="font-size:13.5px">${nome} · <b>✅ pagato</b></div>`;
+  if(o.segnalato)return `<div class="controlla"><div>${nome} · <b>⏳ da controllare</b>: il cliente dice di aver pagato ${euro(o.totale)}${o.metodo==="satispay"||o.metodo==="paypal"?` con il codice <b>${esc(o.codice)}</b>. Guarda nella tua app ${METODI[o.metodo][1]}`:""}</div><div class="azioni"><button class="si" data-arrivato="${o.id}">✓ Arrivato</button><button data-nonarrivato="${o.id}">Non mi è arrivato</button></div></div>`;
+  return `<div style="font-size:13.5px">${nome} · <b style="color:var(--pomodoro)">da pagare</b>${o.contestato?` <small style="color:var(--tenue)">(hai segnato «non arrivato»)</small>`:""} · <button class="link" data-pagato="${o.id}">Segna pagato</button></div>`}
+// posti di ritiro nel modulo bottega
+let luoghiForm=[];const nuovoId=()=>Math.random().toString(36).slice(2,8)||"l1";
+function luoghiIniziali(b){if(Array.isArray(b.luoghi)&&b.luoghi.length)return b.luoghi.map(x=>({...x}));
+  const m=String(b.indirizzo_ritiro||"").match(/^\s*(.+?)[,\s]+(\d{5})\s+(.+?)\s*$/);
+  return [m?{id:"l1",nome:"In azienda",via:m[1],cap:m[2],citta:m[3],giorni:[]}:{id:"l1",nome:"In azienda",via:b.indirizzo_ritiro||"",cap:"",citta:b.paese||"",giorni:[]}]}
+function luoghiHtml(l){return `<b style="font-size:13px">📍 Dove ritirano <span class="aiuto">(via, CAP e città: la via la vede solo chi ha ordinato, con il tasto «Vai»)</span></b>${l.map((x,i)=>`<div class="luogo">
+    <div class="luogo-su"><b>Posto ${i+1}</b>${l.length>1?`<button type="button" class="link" data-togliluogo="${i}">Togli</button>`:""}</div>
+    <label>Nome del posto<input data-k="nome" maxlength="60" placeholder="${i?"Es. Mercato di Piazza Vittorio":"Es. In cascina"}" value="${esc(x.nome||"")}"></label>
+    <label>Via e numero civico<input data-k="via" maxlength="100" placeholder="${i?"Es. Piazza Vittorio Veneto":"Es. Strada dei Noci 12"}" value="${esc(x.via||"")}"></label>
+    <div class="due cap-citta"><label>CAP<input data-k="cap" inputmode="numeric" maxlength="5" placeholder="10064" value="${esc(x.cap||"")}"></label><label>Città<input data-k="citta" maxlength="60" placeholder="Es. Pinerolo" value="${esc(x.citta||"")}"></label></div>
+    <div class="giorni" role="group" aria-label="Giorni del posto ${i+1}"><span>Giorni <span class="aiuto">(nessuno = su appuntamento)</span></span><div>${GIORNI.map((g,k)=>`<label class="giorno"><input type="checkbox" data-g="${k+1}" ${(x.giorni||[]).map(Number).includes(k+1)?"checked":""}><span>${g}</span></label>`).join("")}</div></div>
+    <label>Orari <span class="aiuto">(facoltativo)</span><input data-k="orari" maxlength="60" placeholder="Es. 8-13" value="${esc(x.orari||"")}"></label></div>`).join("")}
+  ${l.length<8?`<button type="button" class="piu" data-aggiungiluogo="1" style="justify-self:start">＋ Aggiungi un altro posto (es. un mercato)</button>`:""}`}
+function leggiLuoghi(){return [...document.querySelectorAll("#luoghiBox .luogo")].map((el,i)=>{const v=k=>el.querySelector(`[data-k="${k}"]`).value.trim();
+  return {id:(luoghiForm[i]&&luoghiForm[i].id)||nuovoId(),nome:v("nome"),via:v("via"),cap:v("cap").replace(/\s/g,""),citta:v("citta"),giorni:[...el.querySelectorAll("[data-g]:checked")].map(c=>Number(c.dataset.g)),orari:v("orari")}})}
+// metodi già scelti dalla bottega, o ricavati da «come ti pagano» di prima
+function metodiBottega(b){if(Array.isArray(b.metodi)&&b.metodi.length)return b.metodi;const m=[];if((b.pagamento||"consegna")!=="online")m.push("contanti");
+  const l=b.link_pagamento||"";if(b.pagamento&&b.pagamento!=="consegna"&&l)m.push(/satispay\.com/i.test(l)?"satispay":/paypal\./i.test(l)?"paypal":"carta");return m.length?m:["contanti"]}
 // spese di consegna: stessa regola del database (che fa il conto vero)
 function speseDi(b,modo,sub){const c=modo==="casa"?["costo_casa","gratis_casa"]:modo==="spedizione"?["costo_spedizione","gratis_spedizione"]:null;if(!c)return 0;
   const costo=Number(b[c[0]])||0,gratis=b[c[1]]==null?null:Number(b[c[1]]);return gratis!=null&&sub>=gratis?0:costo}
@@ -1168,7 +1300,7 @@ function apriProduttoreDentro(id){const b=bot(id);if(!b)return;const suoi=ART.fi
   ${valutazioniBottega(b.id)}
   ${(()=>{const h=listaSpesaHtml(id);return h?`<div class="qui-trovi"><h3>📒 Le tue ricette: qui trovi</h3>${h}</div>`:""})()}
   ${(()=>{const rr=ricetteDellaBottega(id);return rr.length?`<div class="ric-bottega"><h3>🍳 Cosa cucini con il banco di oggi</h3><p class="storia" style="margin:2px 0 8px">Ricette con i prodotti di ${esc(b.nome)}: tocca e la spesa è pronta da qui.</p><div class="ric-scorri">${rr.map(x=>`<button class="ric-card" data-ricette="${esc(x.nome)}" data-ricbotpre="${esc(id)}" data-rk="${x.k}"><span class="ric-em">${(BANCO_MESE.flat().find(y=>y[1]===x.nome)||["🍳"])[0]}</span><b>${esc(x.r.n)}</b><small>⏱ ${esc(x.r.t)} · ${x.n} ${x.n===1?"ingrediente":"ingredienti"} da qui</small><i>Vedi ricetta e spesa ›</i></button>`).join("")}</div></div>`:""})()}
-  <h3 style="margin-top:18px;font-size:18px">Al banco (${suoi.length})</h3>${suoi.length?`<p class="gioca-aiuto">👆 Tocca una cassetta per metterla nel cestino</p><div class="scena" style="--tinta:${TINTA[colore(b.id)]||"#0b8f68"}"><div class="scena-tenda"></div><div class="scena-insegna">Il banco di ${esc(b.nome)}</div><div class="scaffali">${suoi.map(a=>`<div class="merce-w">${fotoOk(a.foto)?`<span class="lente-w"><img class="lente" data-zoom="1" src="${esc(a.foto)}" alt="Ingrandisci la foto di ${esc(a.nome)}" loading="lazy"></span>`:""}<button class="merce" data-gioca="${esc(a.id)}" aria-label="Metti nel cestino: ${esc(a.nome)}, ${euro(a.prezzo)} al ${esc(a.unita)}"><div class="cassa-m${fotoOk(a.foto)?" con-foto":""}"><div class="dentro">${fotoOk(a.foto)?`<img src="${esc(a.foto)}" alt="" loading="lazy">`:`<span>${EMOJI[a.categoria]||"🧺"}</span><span>${EMOJI[a.categoria]||"🧺"}</span><span>${EMOJI[a.categoria]||"🧺"}</span>`}</div><div class="fronte-c"></div></div><div class="cartel"><b>${esc(a.nome)}</b><span>${euro(a.prezzo)}/${esc(a.unita)}</span></div>${carrello[a.id]?`<i class="qta">${carrello[a.id]}</i>`:""}</button></div>`).join("")}</div><div class="bancone"></div></div>`:""}${suoi.length?suoi.map(a=>`<div class="riga"><span class="riga-nome">${fotoOk(a.foto)?`<img class="mini" src="${esc(a.foto)}" alt="${esc(a.nome)}" data-zoom="1" loading="lazy">`:`<span class="mini-e">${EMOJI[a.categoria]||"🧺"}</span>`}<span>${esc(a.nome)}${a.nota?`<br><small style="color:var(--tenue)">${esc(a.nota)}</small>`:""}</span></span><span style="display:flex;gap:10px;align-items:center"><b style="font-variant-numeric:tabular-nums">${euro(a.prezzo)}/${esc(a.unita)}</b>${qtaHtml(a.id)}</span></div>`).join(""):`<p class="storia">Nessun prodotto al banco in questo momento.</p>`}</div>`,"prod",id);
+  <h3 style="margin-top:18px;font-size:18px">Al banco (${suoi.length})</h3>${suoi.length?`<p class="gioca-aiuto">👆 Tocca una cassetta per metterla nel cestino</p><div class="scena" style="--tinta:${TINTA[colore(b.id)]||"#0b8f68"}"><div class="scena-tenda"></div><div class="scena-insegna">Il banco di ${esc(b.nome)}</div><div class="scaffali">${suoi.map(a=>`<div class="merce-w">${fotoOk(a.foto)?`<span class="lente-w"><img class="lente" data-zoom="1" src="${esc(a.foto)}" alt="Ingrandisci la foto di ${esc(a.nome)}" loading="lazy"></span>`:""}<button class="merce" data-gioca="${esc(a.id)}" aria-label="Metti nel cestino: ${esc(a.nome)}, ${prezzoTesto(a)}"><div class="cassa-m${fotoOk(a.foto)?" con-foto":""}"><div class="dentro">${fotoOk(a.foto)?`<img src="${esc(a.foto)}" alt="" loading="lazy">`:`<span>${EMOJI[a.categoria]||"🧺"}</span><span>${EMOJI[a.categoria]||"🧺"}</span><span>${EMOJI[a.categoria]||"🧺"}</span>`}</div><div class="fronte-c"></div></div><div class="cartel"><b>${esc(a.nome)}</b><span>${prezzoTesto(a)}</span></div>${carrello[a.id]?`<i class="qta">${carrello[a.id]}</i>`:""}</button></div>`).join("")}</div><div class="bancone"></div></div>`:""}${suoi.length?suoi.map(a=>`<div class="riga"><span class="riga-nome">${fotoOk(a.foto)?`<img class="mini" src="${esc(a.foto)}" alt="${esc(a.nome)}" data-zoom="1" loading="lazy">`:`<span class="mini-e">${EMOJI[a.categoria]||"🧺"}</span>`}<span>${esc(a.nome)}${a.nota?`<br><small style="color:var(--tenue)">${esc(a.nota)}</small>`:""}</span></span><span style="display:flex;gap:10px;align-items:center"><b style="font-variant-numeric:tabular-nums">${prezzoTesto(a)}</b>${qtaHtml(a.id)}</span></div>`).join(""):`<p class="storia">Nessun prodotto al banco in questo momento.</p>`}</div>`,"prod",id);
   try{history.replaceState(null,"","#bottega-"+id)}catch(e){}}
 function apriDaIndirizzo(){if(location.hash==="#tabelline"){apriTabelline();return}const m=location.hash.match(/^#bottega-([0-9a-f-]{36})$/);if(m&&bot(m[1])){bottegaEntrata=m[1];const b=bot(m[1]);if(b.provincia!==prov&&!b.spedizione){prov=b.provincia;$("provincia").value=prov;salva("provincia",prov)}scegliZona(b.provincia===prov?"vicino":"italia",true);if(!PREF().includes(m[1])){salvaPref(m[1],true);setTimeout(()=>toast("❤️ "+b.nome+" è tra i tuoi produttori: lo ritrovi in alto"),600)}apriProduttore(m[1])}}
 
@@ -1177,27 +1309,30 @@ function apriCarrello(){
   const g=gruppiCarrello();
   if(!Object.keys(g).length){apriSheet(`<div class="corpo fatto"><div style="font-size:54px">🧺</div><h2>Il cestino è vuoto</h2><p class="storia" style="margin-inline:auto">Aggiungi qualcosa dal banco: ogni produttore prepara e consegna i suoi prodotti.</p></div>`,"carrello");return}
   let tot=0,serveIndirizzo=false;
-  const html=Object.entries(g).map(([bid,arts])=>{const b=bot(bid);const sub=arts.reduce((s,a)=>s+a.prezzo*carrello[a.id],0);tot+=sub;
+  const html=Object.entries(g).map(([bid,arts])=>{const b=bot(bid);const sub=arts.reduce((s,a)=>s+prezzoQ(a,carrello[a.id]),0);tot+=sub;
     const opz=Object.entries(MODI).filter(([k,m])=>b[m[3]]);if(!scelte[bid]||!b[MODI[scelte[bid]][3]])scelte[bid]=opz[0][0];if(scelte[bid]!=="ritiro")serveIndirizzo=true;
     const sp=speseDi(b,scelte[bid],sub);tot+=sp;
     return `<div class="gruppo"><h3><span>${esc(b.nome)}</span><span style="font-variant-numeric:tabular-nums">${euro(sub+sp)}</span></h3>
-    ${arts.map(a=>`<div class="riga"><span>${esc(a.nome)}<br><small style="color:var(--tenue)">${euro(a.prezzo)}/${esc(a.unita)}${aPeso(a.unita)?" · a peso":""}</small></span>${qtaHtml(a.id)}</div>`).join("")}
-    <div class="scelte" role="radiogroup" aria-label="Come ricevi da ${esc(b.nome)}">${opz.map(([k,m])=>`<label class="scelta"><input type="radio" name="c-${esc(bid)}" value="${k}" data-scelta="${esc(bid)}" ${scelte[bid]===k?"checked":""}><span><b>${m[0]} ${m[2]}</b><small>${esc(b[m[3]])}${speseTesto(b,k)}</small></span></label>`).join("")}</div>
-    ${scelte[bid]!=="ritiro"?`<div class="riga" style="border:0"><span>${scelte[bid]==="spedizione"?"Spedizione":"Consegna"}</span><b>${sp?euro(sp):"inclusa"}</b></div>`:""}
-    ${b.pagamento==="entrambi"?`<div class="scelte" role="radiogroup" aria-label="Come paghi ${esc(b.nome)}">${[["consegna","💶 Pago alla consegna o al ritiro"],["online","💳 Pago online (dopo che il produttore accetta)"]].map(([k,t])=>`<label class="scelta"><input type="radio" name="p-${esc(bid)}" value="${k}" data-pagscelta="${esc(bid)}" ${(pagScelte[bid]||"consegna")===k?"checked":""}><span><b>${t}</b></span></label>`).join("")}</div>`
+    ${arts.map(a=>`<div class="riga"><span>${esc(a.nome)}<br><small style="color:var(--tenue)">${vend(a)==="confezione"?prezzoTesto(a)+(aPeso(a.unita)?" · a peso":""):esc(dettaglioVendita(a))+" · ~"+euro(Math.round(prezzoQ(a,carrello[a.id])*100)/100)}</small></span>${qtaHtml(a.id)}</div>`).join("")}
+    <div class="scelte" role="radiogroup" aria-label="Come ricevi da ${esc(b.nome)}">${opz.map(([k,m])=>`<label class="scelta"><input type="radio" name="c-${esc(bid)}" value="${k}" data-scelta="${esc(bid)}" ${scelte[bid]===k?"checked":""}><span><b>${m[0]} ${k==="ritiro"&&(luoghiDi(b)||[]).length>1?"Ritiro":m[2]}</b><small>${esc(b[m[3]])}${speseTesto(b,k)}</small></span></label>`).join("")}</div>
+    ${scelte[bid]!=="ritiro"?`<div class="riga" style="border:0"><span>${scelte[bid]==="spedizione"?"Spedizione":"Consegna"}</span><b>${sp?euro(sp):"inclusa"}</b></div>`:`${(luoghiDi(b)||[]).length>1?`<div class="scelte" role="radiogroup" aria-label="Dove ritiri da ${esc(b.nome)}"><b class="scelte-tit">Dove ritiri?</b>${luoghiDi(b).map(l=>`<label class="scelta"><input type="radio" name="l-${esc(bid)}" value="${esc(l.id)}" data-luogoscelta="${esc(bid)}" ${luogoScelto(b,bid).id===l.id?"checked":""}><span><b>📍 ${esc(l.nome)}</b><small>${esc(l.citta)}${luogoTesto(l)?" · "+esc(luogoTesto(l)):""}</small></span></label>`).join("")}</div>`:""}<p class="nota" style="margin:2px 0 0" id="rit-${esc(bid)}">${notaRitiro(b,bid)}</p>`}
+    ${metodiDi(b,scelte[bid])?metodiHtml(b,bid):b.pagamento==="entrambi"?`<div class="scelte" role="radiogroup" aria-label="Come paghi ${esc(b.nome)}">${[["consegna","💶 Pago alla consegna o al ritiro"],["online","💳 Pago online (dopo che il produttore accetta)"]].map(([k,t])=>`<label class="scelta"><input type="radio" name="p-${esc(bid)}" value="${k}" data-pagscelta="${esc(bid)}" ${(pagScelte[bid]||"consegna")===k?"checked":""}><span><b>${t}</b></span></label>`).join("")}</div>`
       :b.pagamento==="online"?`<p class="nota">💳 Questo produttore accetta solo il pagamento online: quando accetta l'ordine ti mandiamo il link per pagare.</p>`:`<p class="nota">💶 Paghi al produttore alla consegna o al ritiro.</p>`}</div>`}).join("");
   const n=Object.keys(g).length;
   apriSheet(`<div class="corpo"><h2>Il tuo cestino</h2><p class="storia">${n>1?`Mandi ${n} ordini, uno per produttore: ognuno prepara e consegna i suoi prodotti.`:"Il produttore prepara il tuo ordine e ti scrive nella chat dell'ordine per giorno e ora."}</p>${html}
-  ${(()=>{const peso=Object.keys(carrello).some(id=>{const a=ART.find(x=>x.id===id);return a&&aPeso(a.unita)});return `<div class="totale"><span>${peso?"Totale indicativo":"Totale"}</span><b>${euro(Math.round(tot*100)/100)}</b></div>${peso?`<p class="nota" style="margin-top:4px">⚖️ Alcuni prodotti sono a peso: il produttore li pesa e ti conferma il totale esatto nella chat dell'ordine, prima di prepararlo. Può cambiare di poco, in più o in meno.</p>`:""}`})()}
+  ${(()=>{const peso=Object.keys(carrello).some(id=>{const a=ART.find(x=>x.id===id);return a&&variabile(a)});return `<div class="totale"><span>${peso?"Totale indicativo":"Totale"}</span><b>${euro(Math.round(tot*100)/100)}</b></div>${peso?`<p class="nota" style="margin-top:4px">⚖️ Alcuni prodotti sono a peso: il produttore li pesa e ti arriva il totale esatto prima di pagare. Può cambiare di poco, in più o in meno; se sale più del 15% ti chiediamo l'ok.</p>`:""}`})()}
   <form class="nuovo" id="formOrdine">
     <label for="oNome">Nome e cognome<input id="oNome" required minlength="2" maxlength="60" autocomplete="name" value="${esc(cliente.nome||"")}"></label>
     <label for="oEmail">Email <span class="aiuto">(ti avvisiamo qui quando il produttore risponde; lui non la vede)</span><input id="oEmail" type="email" required maxlength="120" autocomplete="email" value="${esc(cliente.email||"")}"></label>
-    ${serveIndirizzo?`<label for="oInd">Indirizzo di consegna<input id="oInd" required minlength="8" maxlength="200" autocomplete="street-address" placeholder="Via, numero, città" value="${esc(cliente.ind||"")}"></label>`:""}
+    ${serveIndirizzo?`<fieldset class="quando"><legend>📍 Indirizzo di consegna</legend>
+      <label for="oVia">Via e numero civico<input id="oVia" required minlength="3" maxlength="100" autocomplete="address-line1" placeholder="Es. Via Roma 12" value="${esc(cliente.via||"")}"></label>
+      <div class="due cap-citta"><label for="oCap">CAP<input id="oCap" required inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="10064" value="${esc(cliente.cap||"")}"></label>
+      <label for="oCitta">Città<input id="oCitta" required minlength="2" maxlength="60" autocomplete="address-level2" placeholder="Es. Pinerolo" value="${esc(cliente.citta||"")}"></label></div></fieldset>`:""}
     <fieldset class="quando"><legend>📅 Quando ti va bene? <span class="aiuto">(facoltativo)</span></legend>
       <div class="due"><label for="oGiorno">Giorno<input id="oGiorno" type="date" min="${oggiISO(0)}" max="${oggiISO(30)}"></label>
       <label for="oFascia">Orario<select id="oFascia"><option value="">Qualsiasi ora</option><option>Mattina (8-12)</option><option>Pranzo (12-14)</option><option>Pomeriggio (14-18)</option><option>Sera (18-21)</option></select></label></div>
       <p class="nota" style="margin:4px 0 0">Il produttore ti conferma nella chat dell'ordine se riesce, oppure ti propone un altro momento.</p></fieldset>
-    <label for="oNota">Nota per il produttore <span class="aiuto">(facoltativa)</span><textarea id="oNota" maxlength="220" placeholder="Es. citofono Rossi"></textarea></label>
+    <label for="oNota">Nota per il produttore <span class="aiuto">(facoltativa)</span><textarea id="oNota" maxlength="220" placeholder="${serveIndirizzo?"Es. citofono Rossi":"Es. passo verso le 10"}"></textarea></label>
     ${pushOk()&&Notification.permission!=="denied"?`<label class="scelta"><input type="checkbox" id="oAvvisi" checked><span><b>🔔 Avvisami su questo telefono</b><small>Quando il produttore accetta, ti scrive o l'ordine è pronto</small></span></label>`:iPhone()&&!installata()?`<p class="nota" style="margin:0">🔔 Per gli avvisi sul telefono aggiungi Ortaly alla schermata Home (Safari → Condividi → Aggiungi alla schermata Home). Intanto ti avvisiamo via email.</p>`:""}
     <label class="scelta"><input type="checkbox" id="oNovita"><span><b>🍅 Mandami ricette, promozioni e cosa c'è di stagione</b><small>Facoltativo · al massimo un paio di email al mese · ti togli quando vuoi</small></span></label>
     <p class="errore" id="oErr" hidden></p>
@@ -1212,13 +1347,15 @@ function quandoTesto(){const g=$("oGiorno")&&$("oGiorno").value,f=$("oFascia")&&
   const giorno=g?new Date(g+"T12:00:00").toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}):"";
   return "📅 Preferisce: "+[giorno,f?f.toLowerCase():""].filter(Boolean).join(", ")}
 async function mandaOrdini(e){e.preventDefault();const btn=$("oInvia"),err=$("oErr");err.hidden=true;
-  const dati={nome:$("oNome").value.trim(),email:$("oEmail").value.trim(),novita:$("oNovita").checked,ind:$("oInd")?$("oInd").value.trim():(cliente.ind||""),nota:[quandoTesto(),$("oNota").value.trim()].filter(Boolean).join(" · ")};
-  cliente={nome:dati.nome,email:dati.email,ind:dati.ind};salva("cliente",cliente);
+  const ind=$("oVia")?{via:$("oVia").value.trim(),cap:$("oCap").value.trim(),citta:$("oCitta").value.trim()}:null;
+  if(ind&&!/^\d{5}$/.test(ind.cap)){err.textContent="Il CAP ha 5 cifre";err.hidden=false;$("oCap").focus();return}
+  const dati={nome:$("oNome").value.trim(),email:$("oEmail").value.trim(),novita:$("oNovita").checked,ind:ind?`${ind.via}, ${ind.cap} ${ind.citta}`:(cliente.ind||""),nota:[quandoTesto(),$("oNota").value.trim()].filter(Boolean).join(" · ")};
+  cliente={...cliente,nome:dati.nome,email:dati.email,...(ind?{...ind,ind:dati.ind}:{})};salva("cliente",cliente);
   const permesso=$("oAvvisi")&&$("oAvvisi").checked?Notification.requestPermission().catch(()=>"default"):null;
   btn.disabled=true;btn.textContent="Invio…";
   const fatti=[],errori=[];
   for(const [bid,arts] of Object.entries(gruppiCarrello())){const b=bot(bid);
-    const {data,error}=await sb.rpc("ordina",{p_bottega:bid,p_righe:arts.map(a=>({id:a.id,qta:carrello[a.id]})),p_nome:dati.nome,p_email:dati.email,p_novita:dati.novita,p_modo:scelte[bid],p_indirizzo:scelte[bid]==="ritiro"?null:dati.ind,p_nota:dati.nota||null,p_pagamento:pagScelte[bid]||"consegna"});
+    const {data,error}=await sb.rpc("ordina",{p_bottega:bid,p_righe:arts.map(a=>({id:a.id,qta:carrello[a.id]})),p_nome:dati.nome,p_email:dati.email,p_novita:dati.novita,p_modo:scelte[bid],p_indirizzo:scelte[bid]==="ritiro"?null:dati.ind,p_nota:dati.nota||null,p_pagamento:pagScelte[bid]||"consegna",...(metodoScelto(b,bid)?{p_metodo:metodoScelto(b,bid)}:{}),...(scelte[bid]==="ritiro"&&luogoScelto(b,bid)?{p_luogo:luogoScelto(b,bid).id}:{})});
     if(error){errori.push(`${b.nome}: ${erroreDi(error)}`);continue}
     const righeMie=arts.map(a=>({id:a.id,qta:carrello[a.id],nome:a.nome}));
     fatti.push({b,o:data});arts.forEach(a=>delete carrello[a.id]);
@@ -1233,7 +1370,7 @@ async function mandaOrdini(e){e.preventDefault();const btn=$("oInvia"),err=$("oE
   apriSheet(`<div class="corpo fatto"><div class="bollo">Ordinato!</div><h2>Grazie ${esc(dati.nome.split(" ")[0])}, ${fatti.length>1?"i tuoi ordini sono partiti":"il tuo ordine è partito"}</h2>
   <p class="storia" style="margin-inline:auto">Il produttore ti risponde nella chat dell'ordine per giorno e ora e ti avvisiamo via email${avvisi?" e con una notifica su questo telefono":""}. Ritrovi l'ordine in «I tuoi ordini», qui al banco.</p>
   ${fatti.map(({b,o})=>`<div class="gruppo" style="text-align:left"><h3><span>${esc(b.nome)}</span><span>${euro(o.totale)}</span></h3><div style="font-size:14px;color:var(--tenue)">Codice ordine <b style="color:var(--inchiostro)">${esc(o.codice)}</b></div>
-    ${o.pagamento==="online"?`<p class="nota">💳 Paghi online: quando il produttore accetta l'ordine ti avvisiamo e trovi qui il link per pagare.</p>`:`<p class="nota">💶 Paghi al produttore alla consegna o al ritiro.</p>`}
+    ${notaPagaFatto(o)}
     <div class="azioni" style="margin-top:8px"><button class="si" data-ordinecliente="${esc(o.segreto)}">💬 Segui l'ordine e scrivi</button></div></div>`).join("")}
   ${errori.length?`<p class="errore">Non partito: ${esc(errori.join(" · "))}. Il resto è ancora nel cestino.</p>`:""}
   <button class="grande" data-chiudi="1">Torna al banco</button></div>`,"fatto");
@@ -1297,14 +1434,17 @@ function formBottega(b){b=b||{};const pv=b.provincia||prov;
     <div class="spunte" role="group" aria-label="Come consegni"><b style="font-size:13px">Come consegni <span class="aiuto">(almeno uno; scrivi giorni e costi)</span></b>
       ${Object.entries(MODI).map(([k,m])=>`<label class="scelta"><input type="checkbox" id="k_${k}" ${b[m[3]]||(!b.id&&k!=="spedizione")?"checked":""}><span><b>${m[0]} ${m[2]}</b></span></label>
       <input id="t_${k}" maxlength="120" placeholder="${k==="casa"?"Es. Il giovedì in zona Chieri":k==="ritiro"?"Es. Sabato 9–12 in cascina":"Es. Corriere in 48 ore"}" value="${esc(b[m[3]]||"")}">
-      ${k==="ritiro"?"":`<div class="due"><label for="c_${k}">Costo (€) <span class="aiuto">0 = inclusa</span><input id="c_${k}" inputmode="decimal" placeholder="${k==="casa"?"4":"9"}" value="${b["costo_"+k]!=null?String(b["costo_"+k]).replace(".",","):""}"></label>
+      ${k==="ritiro"?`<div class="luoghi" id="luoghiBox">${luoghiHtml(luoghiForm=luoghiIniziali(b))}</div>`:`<div class="due"><label for="c_${k}">Costo (€) <span class="aiuto">0 = inclusa</span><input id="c_${k}" inputmode="decimal" placeholder="${k==="casa"?"4":"9"}" value="${b["costo_"+k]!=null?String(b["costo_"+k]).replace(".",","):""}"></label>
       <label for="g_${k}">Gratis sopra (€) <span class="aiuto">facoltativo</span><input id="g_${k}" inputmode="decimal" placeholder="${k==="casa"?"40":"49"}" value="${b["gratis_"+k]!=null?String(b["gratis_"+k]).replace(".",","):""}"></label></div>`}`).join("")}
     </div>
     <label class="scelta"><input type="checkbox" id="bBio" ${b.bio?"checked":""}><span><b>🌱 Ho la certificazione biologica</b></span></label>
-    <div class="spunte" role="radiogroup" aria-label="Come ti pagano"><b style="font-size:13px">Come ti pagano i clienti</b>
-      ${[["consegna","💶 Solo alla consegna o al ritiro"],["entrambi","💶 💳 Alla consegna o online (sceglie il cliente)"],["online","💳 Solo online, prima della consegna"]].map(([k,t])=>`<label class="scelta"><input type="radio" name="bPag" value="${k}" ${(b.pagamento||"consegna")===k?"checked":""}><span><b>${t}</b></span></label>`).join("")}
-      <label for="bLink">Il tuo link di pagamento <span class="aiuto">(Stripe, PayPal.me, SumUp, Satispay o Revolut: i soldi arrivano a te)</span><input id="bLink" type="url" maxlength="300" placeholder="Es. https://paypal.me/cascinadeinoci" value="${esc(b.link_pagamento||"")}"></label>
-      <p class="nota" style="margin:0">Chi non ha ritirato un ordine in passato deve pagare online, se lo accetti.</p></div>
+    ${(()=>{const met=metodiBottega(b),cp=k=>met.includes(k)?"":"hidden";return `<div class="spunte" role="group" aria-label="Come ti pagano"><b style="font-size:13px">Come ti pagano i clienti <span class="aiuto">(spunta tutti quelli che accetti: il cliente sceglie quando ordina)</span></b>
+      ${["contanti","pos","satispay","paypal","carta"].map(k=>`<label class="scelta"><input type="checkbox" name="bMet" value="${k}" ${met.includes(k)?"checked":""}><span><b>${METODI[k][0]} ${METODI[k][1]}</b>${k==="pos"?"<small>con il tuo POS, alla consegna o al banco</small>":k==="carta"?"<small>link di Stripe, SumUp o Revolut</small>":""}</span></label>${
+        k==="satispay"?`<div class="met-campi" data-met="satispay" ${cp(k)}><label for="bSatChi">Come ti trovano su Satispay <span class="aiuto">(nome o numero di telefono: lo vede solo chi ha ordinato)</span><input id="bSatChi" maxlength="60" placeholder="Es. Cascina dei Noci" value="${esc(b.satispay_chi||"")}"></label><label for="bSatLink">Link Satispay <span class="aiuto">(facoltativo)</span><input id="bSatLink" type="url" maxlength="300" placeholder="https://…satispay.com/…" value="${esc(b.link_satispay||(b.metodi?"":/satispay\.com/i.test(b.link_pagamento||"")?b.link_pagamento:""))}"></label><p class="nota" style="margin:0">Con Satispay personale il cliente scrive l'importo a mano: gli mostriamo l'importo grande, da copiare, e il codice dell'ordine da scrivere nel messaggio. Tu controlli nella tua app e tocchi «Arrivato».</p><p class="nota" style="margin:0">💡 <b>Vuoi che l'importo arrivi già scritto e il pagamento si confermi da solo?</b> Serve <b>Satispay Business</b>. Se ce l'hai, scrivici a info@ortaly.it: stiamo valutando di collegarlo.</p></div>`
+        :k==="paypal"?`<div class="met-campi" data-met="paypal" ${cp(k)}><label for="bPpLink">Il tuo link PayPal.me <span class="aiuto">(l'importo lo aggiungiamo noi)</span><input id="bPpLink" type="url" maxlength="300" placeholder="Es. https://paypal.me/cascinadeinoci" value="${esc(b.link_paypal||(b.metodi?"":/paypal\./i.test(b.link_pagamento||"")?b.link_pagamento:""))}"></label></div>`
+        :k==="carta"?`<div class="met-campi" data-met="carta" ${cp(k)}><label for="bCartaLink">Il tuo link di pagamento <span class="aiuto">(i soldi arrivano a te)</span><input id="bCartaLink" type="url" maxlength="300" placeholder="Es. https://pay.sumup.com/…" value="${esc(b.link_carta||(b.metodi?"":/stripe\.com|sumup\.|revolut\.me/i.test(b.link_pagamento||"")?b.link_pagamento:""))}"></label></div>`:""}`).join("")}
+      <label class="scelta"><input type="checkbox" id="bAuto" ${b.auto_accetta?"checked":""}><span><b>⚡ Accetta gli ordini da solo</b><small>non serve toccare «Accetto»: prepari e consegni. Se non puoi, lo annulli</small></span></label>
+      <p class="nota" style="margin:0">Chi non ha ritirato un ordine in passato deve pagare online, se lo accetti.</p></div>`})()}
     ${b.id?"":pianoHtml()}
     <p class="errore" id="bErr" hidden></p>
     <button class="grande" type="submit">${b.id?"Salva la bottega":"Crea la mia bottega · inizia i 3 mesi"}</button>
@@ -1333,14 +1473,33 @@ async function salvaBottega(e){e.preventDefault();const err=$("bErr"),btn=e.targ
     if((c!=null&&!(c>=0&&c<100))||(g!=null&&!(g>0&&g<10000))){err.textContent="Controlla costo e «gratis sopra» di "+(k==="casa"?"consegna a casa":"spedizione");err.hidden=false;return}
     v["costo_"+k]=v[k==="casa"?"consegna_casa":"spedizione"]?c:null;v["gratis_"+k]=v[k==="casa"?"consegna_casa":"spedizione"]?g:null}
   if(!v.consegna_casa&&!v.ritiro&&!v.spedizione){err.textContent="Scegli almeno un modo di consegna";err.hidden=false;return}
-  v.pagamento=(document.querySelector('input[name="bPag"]:checked')||{}).value||"consegna";v.link_pagamento=$("bLink").value.trim()||null;
-  if(v.link_pagamento&&!LINK_OK.test(v.link_pagamento)){err.textContent="Il link di pagamento deve essere di Stripe, PayPal.me, SumUp, Satispay o Revolut (inizia con https://)";err.hidden=false;return}
-  if(v.pagamento!=="consegna"&&!v.link_pagamento){err.textContent="Per il pagamento online incolla il tuo link di pagamento";err.hidden=false;return}
+  {const ll=v.ritiro&&$("luoghiBox")?leggiLuoghi():[];
+    for(const [i,x] of ll.entries()){if(!x.nome)x.nome=i?"Posto "+(i+1):"In azienda";if(!x.orari)delete x.orari;
+      if(x.via.length<3||!/^\d{5}$/.test(x.cap)||x.citta.length<2){err.textContent=`Ritiro, «${x.nome}»: scrivi via e numero, CAP (5 cifre) e città. Servono al cliente per arrivare giusto con il tasto «Vai»`;err.hidden=false;return}}
+    if(new Set(ll.map(x=>x.id)).size<ll.length)ll.forEach((x,i)=>{x.id="l"+(i+1)});
+    v.luoghi=v.ritiro?ll:null;v.indirizzo_ritiro=v.ritiro&&ll[0]?indLuogo(ll[0]):null}
+  {const met=[...document.querySelectorAll('input[name="bMet"]:checked')].map(x=>x.value),lk=id=>$(id)&&$(id).value.trim()||null,no=t=>{err.textContent=t;err.hidden=false;return true};
+    if(!met.length&&no("Scegli almeno un modo in cui ti pagano"))return;
+    v.metodi=met;v.satispay_chi=lk("bSatChi");v.link_satispay=lk("bSatLink");v.link_paypal=lk("bPpLink");v.link_carta=lk("bCartaLink");v.auto_accetta=$("bAuto").checked;
+    if(met.includes("satispay")&&!v.satispay_chi&&!v.link_satispay&&no("Per Satispay scrivi come ti trovano nell'app (nome o numero)"))return;
+    if(v.satispay_chi&&v.satispay_chi.length<3&&no("Il nome su Satispay è troppo corto"))return;
+    if(v.link_satispay&&!/^https:\/\/([a-z0-9-]+\.)*satispay\.com(\/[^\s<>"]*)?$/i.test(v.link_satispay)&&no("Il link Satispay deve essere di satispay.com (inizia con https://)"))return;
+    if((met.includes("paypal")||v.link_paypal)&&!/^https:\/\/([a-z0-9-]+\.)*(paypal\.me|paypal\.com)(\/[^\s<>"]*)?$/i.test(v.link_paypal||"")&&no("Incolla il tuo link PayPal.me (es. https://paypal.me/tuonome)"))return;
+    if((met.includes("carta")||v.link_carta)&&!/^https:\/\/([a-z0-9-]+\.)*(stripe\.com|sumup\.com|sumup\.link|revolut\.me)(\/[^\s<>"]*)?$/i.test(v.link_carta||"")&&no("Il link per la carta deve essere di Stripe, SumUp o Revolut (inizia con https://)"))return;
+    // anche i campi di prima, per le email e per chi non ha ancora aggiornato il database
+    const onl=met.filter(x=>!AL_BANCO.includes(x));
+    v.pagamento=!onl.length?"consegna":met.some(x=>AL_BANCO.includes(x))?"entrambi":"online";
+    v.link_pagamento=onl.map(x=>x==="satispay"?v.link_satispay:x==="paypal"?v.link_paypal:v.link_carta).find(Boolean)||null}
   if(!/^\d{11}$/.test(v.piva.replace(/^IT/i,""))){err.textContent="La partita IVA ha 11 cifre";err.hidden=false;return}
   v.piva=v.piva.replace(/^IT/i,"");
   btn.disabled=true;btn.textContent="Salvo…";
   try{const f=$("bFoto").files[0];if(f)v.foto=await caricaFoto(f,"bottega");
-    const r=mia?await sb.from("botteghe").update(v).eq("id",mia.id):await sb.from("botteghe").insert(v).select("id").single();
+    const salvaB=w=>mia?sb.from("botteghe").update(w).eq("id",mia.id):sb.from("botteghe").insert(w).select("id").single();
+    let r=await salvaB(v);
+    // se il database non ha ancora la colonna dell'indirizzo per il ritiro (ortaly-pesi.sql), salvo il resto
+    // database senza gli ultimi script (ortaly-luoghi, ortaly-incassi, ortaly-pesi): salvo senza le colonne che mancano
+    const gruppi=[[/luoghi/,["luoghi"]],[/indirizzo_ritiro/,["indirizzo_ritiro","luoghi"]],[/metodi|satispay|link_paypal|link_carta|auto_accetta/,["metodi","satispay_chi","link_satispay","link_paypal","link_carta","auto_accetta","luoghi"]]];
+    {const w={...v};for(let n=0;n<3&&r.error;n++){const g=gruppi.find(([re])=>re.test(String(r.error.message)));if(!g)break;g[1].forEach(k=>delete w[k]);r=await salvaB(w)}}
     if(r.error)throw r.error;
     if(!mia&&r.data)fetch("/.netlify/functions/ortaly-iscrizione",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:r.data.id}),keepalive:true}).catch(()=>{});
     toast(mia?"Bottega salvata":"Benvenuto! Ora metti il tuo primo prodotto");vendoScheda=mia?"bottega":"prodotti";await caricaMia();caricaBanco();
@@ -1353,11 +1512,11 @@ async function caricaMia(){
   if(error){V().innerHTML=vendoCartello("Ops","Non riesco a caricare la tua bottega: controlla la connessione e riprova.");return}
   salva("registrato",true);
   mia=data;if(!mia){vistaNuovaBottega();return}
-  const [p,o]=await Promise.all([sb.from("prodotti").select("*").eq("bottega",mia.id).order("creato",{ascending:false}),sb.from("ordini").select(COL_ORDINI).eq("bottega",mia.id).order("creato",{ascending:false}).limit(200)]);
+  const [p,o]=await Promise.all([sb.from("prodotti").select("*").eq("bottega",mia.id).order("creato",{ascending:false}),leggiOrdiniMiei()]);
   mieiProd=p.data||[];mieiOrd=o.data||[];await caricaMessaggi();mostraVendo();
   clearInterval(timerOrdini);timerOrdini=setInterval(aggiornaOrdini,60000);
 }
-async function aggiornaOrdini(){if(!mia||$("vistaVendo").hidden)return;const {data}=await sb.from("ordini").select(COL_ORDINI).eq("bottega",mia.id).order("creato",{ascending:false}).limit(200);
+async function aggiornaOrdini(){if(!mia||$("vistaVendo").hidden)return;const {data}=await leggiOrdiniMiei();
   const prima=nonLetti(),recPrima=mieRec.length,segnPrima=mieSegn.length;await caricaMessaggi();const msgNuovi=nonLetti()-prima;
   if(mieSegn.length>segnPrima)toast("⚠️ Un cliente ha segnalato un problema");else if(mieRec.length>recPrima)toast("⭐ Hai una nuova valutazione");
   const s=$("sheet");if(!s.hidden&&s.dataset.tipo==="chatprod"){apriChatProduttore(s.dataset.id,true)}
@@ -1375,7 +1534,7 @@ function chatHtml(lista,io){return lista.length?lista.map(m=>`<div class="bolla 
 function scorriGiu(){const c=document.querySelector(".chat");if(c)c.scrollTop=c.scrollHeight}
 async function apriChatProduttore(id,aggiorna){const o=mieiOrd.find(x=>x.id===id);if(!o)return;
   const scritto=aggiorna&&$("chatTesto")?$("chatTesto").value:"";
-  apriSheet(`<div class="corpo"><h2>${esc(o.cliente_nome)}</h2><div class="meta" style="color:var(--tenue);margin-top:4px">Ordine ${esc(o.codice)} · ${euro(o.totale)} · ${MODI[o.modo][2]}</div>
+  apriSheet(`<div class="corpo"><h2>${esc(o.cliente_nome)}</h2><div class="meta" style="color:var(--tenue);margin-top:4px">Ordine ${esc(o.codice)} · ${euro(o.totale)}${o.indicativo&&!o.pesato?" (indicativo)":""} · ${MODI[o.modo][2]}</div>
   <div class="chat" id="chatLista">${chatHtml(mieiMsg.filter(m=>m.ordine===id),"produttore")}</div>
   <form class="scrivi" id="formChat"><textarea id="chatTesto" maxlength="1000" rows="1" placeholder="Scrivi al cliente…" aria-label="Messaggio">${esc(scritto)}</textarea><button type="submit">Invia</button></form>
   <p class="nota">Il cliente non vede il tuo telefono né la tua email: vi scrivete qui.</p></div>`,"chatprod",id);
@@ -1410,17 +1569,22 @@ function mostraVendo(){
       <p class="nota">Tocca i prodotti che hai oggi: diventano verdi e i clienti li vedono subito. Gli altri restano salvati, con foto e prezzo, per la prossima volta.</p>
       <div class="azioni"><button class="si" data-banco="tutti">✓ Tutto al banco</button><button data-banco="nessuno">Svuota il banco</button></div>
       <p class="nota" id="oggiConta"><b>${accesi}</b> di ${mieiProd.length} al banco${agg?` · aggiornato ${oggi?"oggi alle "+agg.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"il "+agg.toLocaleDateString("it-IT",{day:"numeric",month:"short"})}`:""}</p></div>
-      <div class="oggi-griglia">${mieiProd.map(a=>`<button class="oggi-art" aria-pressed="${a.disponibile}" data-oggi="${a.id}" aria-label="${esc(a.nome)}">${foto(colore(b.id),EMOJI[a.categoria]||"🧺",a.foto)}<span class="spunta" aria-hidden="true">✓</span><b>${esc(a.nome)}</b><small>${euro(a.prezzo)} / ${esc(a.unita)}</small></button>`).join("")}</div>
+      <div class="oggi-griglia">${mieiProd.map(a=>`<button class="oggi-art" aria-pressed="${a.disponibile}" data-oggi="${a.id}" aria-label="${esc(a.nome)}">${foto(colore(b.id),EMOJI[a.categoria]||"🧺",a.foto)}<span class="spunta" aria-hidden="true">✓</span><b>${esc(a.nome)}</b><small>${prezzoTesto(a)}</small></button>`).join("")}</div>
       <p class="nota" style="text-align:center;margin-top:14px">Hai un prodotto nuovo? <button class="link" data-scheda="prodotti">Aggiungilo con la foto ›</button></p>`
       :`<div class="cliente"><span>Prima metti i tuoi prodotti con la foto, una volta sola. Poi ogni giorno qui tocchi quelli che hai al banco. <button class="link" data-scheda="prodotti">Metti il primo prodotto ›</button></span></div>`;
   }else if(vendoScheda==="ordini"){
-    c.innerHTML=mieiOrd.length?mieiOrd.map(o=>`<div class="ordine"><div class="su"><b>${esc(o.cliente_nome)}</b><span class="stato s-${o.stato}">${nomeStato(o)}</span></div>
-      <ul class="righe">${(o.righe||[]).map(r=>`<li>${r.qta} × ${esc(r.nome)} <span style="color:var(--tenue)">(${esc(r.unita)})</span></li>`).join("")}</ul>
-      <div style="font-size:13px;color:var(--tenue)">${MODI[o.modo][0]} ${MODI[o.modo][2]}${o.indirizzo?" · "+esc(o.indirizzo):""} · <b style="color:var(--inchiostro)">${euro(o.totale)}</b> · ${new Date(o.creato).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · ${esc(o.codice)}</div>
+    const daCons=mieiOrd.filter(o=>["accettato","pronto"].includes(o.stato)&&o.modo!=="spedizione");
+    const testaCons=daCons.length?`<div class="da-consegnare"><h3>Da consegnare <span>${daCons.length}</span></h3>${daCons.map(o=>`<div class="dc-riga"><div><b>${esc(o.cliente_nome)}</b><small>${esc(o.codice)} · ${euro(o.totale)} · ${METODI[o.metodo]?METODI[o.metodo][0]+" "+METODI[o.metodo][1]:o.pagamento==="online"?"💳 online":"💶 alla consegna"}${o.pagato?" ✅":o.pagamento==="online"?(o.segnalato?" · ⏳ da controllare":" · da pagare"):""}${o.modo==="ritiro"&&o.luogo?` · 📍 ${esc(o.luogo.nome)}`:o.modo==="casa"?" · 🚚 a casa":""}</small></div>${o.modo==="casa"&&o.indirizzo?`<a class="dc-vai" href="${linkVai(o.indirizzo)}" target="_blank" rel="noopener" aria-label="Vai da ${esc(o.cliente_nome)}">🧭</a>`:""}${o.pagamento==="online"&&!o.pagato&&o.segnalato?`<button class="si" data-controlla="${o.id}">✓ Consegnato</button></div><div class="dc-controlla" id="ctl-${o.id}" hidden><div>${METODI[o.metodo]?METODI[o.metodo][0]+" Controlla su "+METODI[o.metodo][1]:"💳 Controlla"}: <b>${euro(o.totale)}</b> con il codice <b>${esc(o.codice)}</b></div><div class="azioni"><button class="si" data-arrivato="${o.id}" data-consegna="1">✓ Arrivato, consegnato</button><button data-nonarrivato="${o.id}">Non mi è arrivato</button></div></div>`:`<button class="si" data-stato="consegnato" data-o="${o.id}">✓ Consegnato</button></div>`}`).join("")}<p class="nota" style="margin:0">Un tocco quando lo consegni${daCons.some(o=>AL_BANCO.includes(o.metodo))?": con contanti o POS è anche pagato":""}. Se te ne dimentichi, si chiude da solo dopo 3 giorni.</p></div>`:"";
+    c.innerHTML=mieiOrd.length?testaCons+mieiOrd.map(o=>`<div class="ordine"><div class="su"><b>${esc(o.cliente_nome)}</b><span class="stato s-${o.stato}">${nomeStato(o)}</span></div>
+      <ul class="righe">${(o.righe||[]).map(r=>`<li>${rigaTesto(r)}</li>`).join("")}</ul>
+      ${o.indicativo&&["nuovo","accettato","pronto"].includes(o.stato)&&!o.pagato?boxPesata(o):""}
+      <div style="font-size:13px;color:var(--tenue)">${MODI[o.modo][0]} ${o.modo==="ritiro"&&o.luogo?`Ritiro: <b style="color:var(--inchiostro)">${esc(o.luogo.nome)}</b>${giorniTesto(o.luogo.giorni)?" ("+giorniTesto(o.luogo.giorni)+")":""}`:MODI[o.modo][2]}${o.indirizzo?" · "+esc(o.indirizzo):""} · <b style="color:var(--inchiostro)">${euro(o.totale)}${o.indicativo&&!o.pesato?" (indicativo)":""}</b> · ${new Date(o.creato).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · ${esc(o.codice)}</div>
+      ${o.modo==="casa"&&o.indirizzo&&["nuovo","accettato","pronto"].includes(o.stato)?`<a class="piu vai" href="${linkVai(o.indirizzo)}" target="_blank" rel="noopener">🧭 Vai da ${esc(String(o.cliente_nome).split(" ")[0])}</a>`:""}
       ${o.nota?(()=>{const m=String(o.nota).match(/^📅 Preferisce: ([^·]+)(?: · (.*))?$/);return m?`<div class="pref-quando">📅 Il cliente preferisce: <b>${esc(m[1].trim())}</b> <small>· confermalo nella chat, o proponi un altro momento</small></div>${m[2]?`<div style="font-size:13.5px">📝 ${esc(m[2])}</div>`:""}`:`<div style="font-size:13.5px">📝 ${esc(o.nota)}</div>`})():""}
       ${o.stato==="annullato"&&o.pagato?`<div class="segn${o.rimborsato?" ok":""}">${o.rimborsato?`✅ Rimborsato al cliente`:`<div>⚠️ <b>Devi restituire ${euro(o.totale)} al cliente</b>: aveva già pagato.</div><div class="azioni"><button class="si" data-rimborsato="${o.id}">✓ Rimborsato</button></div>`}</div>`:""}
       ${Number(o.spese)?`<div style="font-size:13px;color:var(--tenue)">di cui ${o.modo==="spedizione"?"spedizione":"consegna"} ${euro(o.spese)}</div>`:""}
-      ${o.stato==="annullato"?"":o.pagamento==="online"?`<div style="font-size:13.5px">💳 Online · ${o.pagato?"<b>✅ pagato</b>":`<b style="color:var(--pomodoro)">da pagare</b> · <button class="link" data-pagato="${o.id}">Segna pagato</button>`}</div>`:`<div style="font-size:13.5px">💶 Alla consegna</div>`}
+      ${o.stato==="annullato"?"":rigaIncasso(o)}
+      ${o.chiuso_auto&&o.stato==="consegnato"?`<div class="nota" style="margin:0">🕒 Chiuso in automatico dopo 3 giorni${Date.now()-new Date(o.cambiato||o.creato)<7*864e5?` · <button class="link" data-stato="non_ritirato" data-o="${o.id}">❌ Non si è presentato</button>`:""}</div>`:""}
       ${o.mancati_precedenti>0&&["nuovo","accettato","pronto"].includes(o.stato)?`<div class="segn"><div>⚠️ Questo cliente non ha ritirato ${o.mancati_precedenti===1?"1 ordine":o.mancati_precedenti+" ordini"} in passato</div></div>`:""}
       ${o.stato==="annullato"&&o.annullato_da==="cliente"?`<div class="segn"><div>✕ <b>Annullato dal cliente</b></div>${o.motivo_annullo?`<div>«${esc(o.motivo_annullo)}»</div>`:""}</div>`:""}
       ${mieSegn.filter(x=>x.ordine===o.id).map(x=>`<div class="segn${x.risolta?" ok":""}"><div>${x.risolta?"✅ Risolta":"⚠️ Segnalazione"} · <b>${esc(TIPI_PROBLEMA[x.tipo]||x.tipo)}</b></div><div>${esc(x.testo)}</div>${x.risolta?"":`<div class="azioni"><button data-chat="${o.id}">💬 Scrivi al cliente</button><button data-risolta="${x.id}">✓ Risolta</button></div>`}</div>`).join("")}
@@ -1435,24 +1599,37 @@ function mostraVendo(){
     c.innerHTML=`<form class="nuovo${inMod?" in-modifica":""}" id="formProdotto"><h3 style="font-size:18px">${inMod?"✏️ Modifica «"+esc(inMod.nome)+"»":"Metti un prodotto"}</h3>
         <label for="nNome">Prodotto<input id="nNome" required minlength="2" maxlength="50" placeholder="Es. Topinambur"></label>
         <div class="due"><label for="nCat">Categoria<select id="nCat">${CAT.map(x=>`<option>${x}</option>`).join("")}</select></label>
-          <label for="nUnita">Venduto a<input id="nUnita" required maxlength="30" list="unita" placeholder="kg"><datalist id="unita"><option>kg</option><option>pezzo</option><option>mazzo</option><option>confezione</option><option>vasetto 500 g</option><option>bottiglia 0,75 l</option><option>cassetta 5 kg</option><option>pezzo (circa 1 kg)</option><option>pezzo (circa 2 kg)</option></datalist></label></div>
-          <p class="nota" style="margin:2px 0 0">⚖️ Al kg il cliente vede «a peso» e paga il peso vero: dopo aver pesato gli confermi il totale nella chat. Per zucche, cavoli o meloni è più semplice <b>al pezzo con il peso indicativo</b>, es. «pezzo (circa 2 kg)».</p>
-        <div class="due"><label for="nPrezzo">Prezzo (€)<input id="nPrezzo" required inputmode="decimal" placeholder="3,20"></label>
+          <span></span></div>
+        <div class="spunte vendita-scelta" role="radiogroup" aria-label="Come lo vendi"><b style="font-size:13px">Come lo vendi?</b>
+          <label class="scelta"><input type="radio" name="nVend" value="confezione" checked><span><b>📦 A confezione</b><small>Mazzo, vasetto, cassetta, 6 uova… prezzo fisso</small></span></label>
+          <label class="scelta"><input type="radio" name="nVend" value="peso"><span><b>⚖️ A peso</b><small>Prezzo al kg: il cliente sceglie quanto (anche meno di 1 kg)</small></span></label>
+          <label class="scelta"><input type="radio" name="nVend" value="pezzo"><span><b>🍉 A pezzo, peso indicativo</b><small>Angurie, meloni, zucche, forme: prezzo al kg, il peso vero lo scrivi tu</small></span></label></div>
+        <div id="vConf"><label for="nUnita">Venduto a<input id="nUnita" maxlength="30" list="unita" placeholder="mazzo"><datalist id="unita"><option>pezzo</option><option>mazzo</option><option>confezione</option><option>vasetto 500 g</option><option>bottiglia 0,75 l</option><option>cassetta 5 kg</option><option>6 uova</option></datalist></label></div>
+        <div id="vPeso" class="due" hidden><label for="nMin">Quantità minima<select id="nMin"><option value="100">100 g</option><option value="200">200 g</option><option value="250">250 g</option><option value="500" selected>500 g</option><option value="1000">1 kg</option><option value="2000">2 kg</option></select></label>
+          <label for="nPasso">Il cliente aggiunge a passi di<select id="nPasso"><option value="50">50 g</option><option value="100">100 g</option><option value="250" selected>250 g</option><option value="500">500 g</option><option value="1000">1 kg</option></select></label></div>
+        <div id="vPezzo" class="due" hidden><label for="nPzMin">Un pezzo pesa da (kg)<input id="nPzMin" inputmode="decimal" placeholder="8"></label>
+          <label for="nPzMax">a (kg)<input id="nPzMax" inputmode="decimal" placeholder="10"></label></div>
+        <p class="nota" id="vNota" style="margin:2px 0 0" hidden>⚖️ Il cliente vede un totale indicativo. Quando prepari l'ordine pesi e scrivi il peso vero: il totale si aggiorna da solo prima che paghi. Se sale più del 15% gli chiediamo l'ok.</p>
+        <div class="due"><label for="nPrezzo"><span id="lPrezzo">Prezzo (€)</span><input id="nPrezzo" required inputmode="decimal" placeholder="3,20"></label>
           <label for="nNota">Nota <span class="aiuto">(facoltativa)</span><input id="nNota" maxlength="60" placeholder="Es. raccolta ieri"></label></div>
         <label for="nFoto">Foto del prodotto <span class="aiuto">(scattala tu, dal telefono: la metti una volta sola)</span><div class="foto-scelta"><button type="button" class="foto-btn" data-foto-cam="nFoto">📷 Scatta foto</button><button type="button" class="foto-btn chiaro" data-foto-gal="nFoto">🖼️ Dalla galleria</button></div><img class="foto-ante" id="nFotoAnte" hidden alt="Anteprima della foto"><input id="nFoto" type="file" accept="image/*" hidden></label>
         <p class="errore" id="nErr" hidden></p><button class="grande" type="submit">${inMod?"Salva le modifiche":"Metti al banco"}</button>${inMod?`<button type="button" class="link" data-annullamod="1" style="justify-self:center">Annulla</button>`:""}</form>
       <h3 style="font-size:18px;margin-top:20px">I miei prodotti <small style="font:600 12.5px var(--testo);color:var(--tenue)">accendi o spegni</small></h3>
       ${mieiProd.length>8?`<input class="cerca-prod" id="cercaMiei" type="search" placeholder="Cerca tra i tuoi ${mieiProd.length} prodotti…" aria-label="Cerca tra i tuoi prodotti">`:""}
-      <div id="listaMiei">${mieiProd.length?mieiProd.map(a=>`<div class="mioart" data-nome="${esc(semplice(a.nome+" "+a.categoria))}">${foto(colore(b.id),EMOJI[a.categoria]||"🧺",a.foto)}<div class="t"><b>${esc(a.nome)}</b><div>${euro(a.prezzo)} / ${esc(a.unita)}${a.disponibile?"":" · non al banco"}</div>
+      <div id="listaMiei">${mieiProd.length?mieiProd.map(a=>`<div class="mioart" data-nome="${esc(semplice(a.nome+" "+a.categoria))}">${foto(colore(b.id),EMOJI[a.categoria]||"🧺",a.foto)}<div class="t"><b>${esc(a.nome)}</b><div>${prezzoTesto(a)}${vend(a)!=="confezione"?` <small style="color:var(--tenue)">(${esc(dettaglioVendita(a))})</small>`:""}${a.disponibile?"":" · non al banco"}</div>
         <div class="azioni" style="margin-top:6px"><button data-modifica="${a.id}">✏️ Modifica</button><button data-prezzo="${a.id}">Prezzo</button><button data-elimina="${a.id}">Elimina</button></div></div>
         <button class="inter" aria-pressed="${a.disponibile}" data-attiva="${a.id}" aria-label="${a.disponibile?"Togli dal banco":"Metti al banco"} ${esc(a.nome)}"></button></div>`).join(""):`<div class="cliente"><span>Non hai ancora prodotti al banco: mettine uno qui sopra.</span></div>`}</div>`;
     $("formProdotto").addEventListener("submit",salvaProdotto);
+    const vendScelta=()=>{const v=(document.querySelector("input[name=nVend]:checked")||{}).value||"confezione";$("vConf").hidden=v!=="confezione";$("vPeso").hidden=v!=="peso";$("vPezzo").hidden=v!=="pezzo";$("vNota").hidden=v==="confezione";$("lPrezzo").textContent=v==="confezione"?"Prezzo (€)":"Prezzo al kg (€)";$("nUnita").required=v==="confezione"};
+    document.querySelectorAll("input[name=nVend]").forEach(r=>r.addEventListener("change",vendScelta));
     // modifica: riempio il modulo con i dati del prodotto (la foto resta quella di prima se non ne scegli un'altra)
-    if(inMod){$("nNome").value=inMod.nome||"";$("nCat").value=inMod.categoria||CAT[0];$("nUnita").value=inMod.unita||"";$("nPrezzo").value=String(inMod.prezzo).replace(".",",");$("nNota").value=inMod.nota||"";
+    if(inMod){$("nNome").value=inMod.nome||"";$("nCat").value=inMod.categoria||CAT[0];$("nUnita").value=vend(inMod)==="confezione"?inMod.unita||"":"";$("nPrezzo").value=String(inMod.prezzo).replace(".",",");$("nNota").value=inMod.nota||"";
+      {const v=vend(inMod),r=document.querySelector(`input[name=nVend][value=${v}]`);if(r)r.checked=true;if(v==="peso"){$("nMin").value=String(inMod.minimo_g);$("nPasso").value=String(inMod.passo_g)}if(v==="pezzo"){$("nPzMin").value=kgT(inMod.pezzo_min_g);$("nPzMax").value=kgT(inMod.pezzo_max_g)}}
       if(fotoOk(inMod.foto)){const im=$("nFotoAnte");im.src=inMod.foto;im.hidden=false}
+      vendScelta();
       setTimeout(()=>{$("formProdotto").scrollIntoView({behavior:"smooth",block:"start"});$("nNome").focus({preventScroll:true})},60)}
-    const cm=$("cercaMiei");if(cm)cm.addEventListener("input",()=>{const parole=semplice(cm.value).split(/\s+/).filter(Boolean).map(radice);
-      document.querySelectorAll("#listaMiei .mioart").forEach(el=>{el.hidden=!parole.every(p=>el.dataset.nome.includes(p))})});
+    const cm=$("cercaMiei");if(cm)cm.addEventListener("input",()=>{const parole=paroleCerca(cm.value);
+      document.querySelectorAll("#listaMiei .mioart").forEach(el=>{el.hidden=!parole.every(alt=>alt.some(p=>el.dataset.nome.includes(p)))})});
   }else if(vendoScheda==="profilo"){
     // il profilo del produttore: account, password, email, assistenza
     const em=utente&&utente.email||"";
@@ -1490,7 +1667,11 @@ function mostraVendo(){
 }
 async function salvaProdotto(e){e.preventDefault();const err=$("nErr"),btn=e.target.querySelector("[type=submit]");err.hidden=true;
   const prezzo=Number($("nPrezzo").value.replace(",","."));if(!(prezzo>0&&prezzo<10000)){err.textContent="Scrivi un prezzo, per esempio 3,20";err.hidden=false;return}
-  const v={bottega:mia.id,nome:$("nNome").value.trim(),categoria:$("nCat").value,unita:$("nUnita").value.trim()||"pezzo",prezzo:Math.round(prezzo*100)/100,nota:$("nNota").value.trim()||null};
+  const vendita=(document.querySelector("input[name=nVend]:checked")||{}).value||"confezione",prima=modifico?mieiProd.find(x=>x.id===modifico):null;
+  const v={bottega:mia.id,nome:$("nNome").value.trim(),categoria:$("nCat").value,unita:vendita==="peso"?"kg":vendita==="pezzo"?"pezzo":($("nUnita").value.trim()||"pezzo"),prezzo:Math.round(prezzo*100)/100,nota:$("nNota").value.trim()||null};
+  if(vendita==="peso"){const mi=Number($("nMin").value),pa=Number($("nPasso").value);if(mi<pa){err.textContent="La quantità minima deve essere almeno quanto il passo";err.hidden=false;return}Object.assign(v,{vendita,minimo_g:mi,passo_g:pa,pezzo_min_g:null,pezzo_max_g:null})}
+  else if(vendita==="pezzo"){const a1=Math.round(Number($("nPzMin").value.replace(",","."))*1000),a2=Math.round(Number($("nPzMax").value.replace(",","."))*1000);if(!(a1>=10&&a2>=a1&&a2<=100000)){err.textContent="Scrivi quanto pesa un pezzo, da… a… in kg (es. da 8 a 10)";err.hidden=false;return}Object.assign(v,{vendita,pezzo_min_g:a1,pezzo_max_g:a2,minimo_g:null,passo_g:null})}
+  else if(prima&&prima.vendita&&prima.vendita!=="confezione")Object.assign(v,{vendita:"confezione",minimo_g:null,passo_g:null,pezzo_min_g:null,pezzo_max_g:null});
   btn.disabled=true;btn.textContent="Salvo…";
   try{const f=$("nFoto").files[0];if(f)v.foto=await caricaFoto(f,"prodotto");
     if(modifico){const {bottega,...cambi}=v;
@@ -1498,11 +1679,22 @@ async function salvaProdotto(e){e.preventDefault();const err=$("nErr"),btn=e.tar
       mieiProd=mieiProd.map(x=>x.id===data.id?data:x);modifico=null;toast("✓ "+data.nome+" aggiornato");mostraVendo();caricaBanco();return}
     const {data,error}=await sb.from("prodotti").insert(v).select().single();if(error)throw error;
     mieiProd.unshift(data);toast(data.nome+" è al banco");mostraVendo();caricaBanco();
-  }catch(x){err.textContent=erroreDi(x);err.hidden=false;btn.disabled=false;btn.textContent="Riprova"}
+  }catch(x){err.textContent=/vendita|passo_g|minimo_g|pezzo_/.test(String(x&&x.message))?"La vendita a peso non è ancora attiva su Ortaly: per ora scegli «A confezione».":erroreDi(x);err.hidden=false;btn.disabled=false;btn.textContent="Riprova"}
 }
 
 // ── ordine del cliente (link segreto ortaly.it/#ordine-...) ──
 const COL_ORDINI="id,codice,bottega,cliente_nome,modo,indirizzo,nota,righe,totale,stato,creato,annullato_da,motivo_annullo,mancati_precedenti,pagamento,pagato,spese,rimborsato,corriere,tracking";
+let pesiAttivi=true;const COL_PESI=",indicativo,totale_stimato,pesato,peso_ok";
+// gli ordini del produttore: con le colonne dei pesi (ortaly-pesi.sql); se mancano, come prima
+let incassiAttivi=true,luoghiAttivi=true,chiusiIl=0;const COL_INCASSI=",metodo,pagato_da,contestato,chiuso_auto,cambiato,segnalato";
+async function leggiOrdiniMiei(){
+  // ordini accettati o pronti da più di 3 giorni: si chiudono da soli (al massimo una volta ogni 10 minuti)
+  if(incassiAttivi&&Date.now()-chiusiIl>6e5){chiusiIl=Date.now();try{await sb.rpc("chiudi_ordini_miei")}catch(x){}}
+  const leggi=()=>sb.from("ordini").select(COL_ORDINI+(pesiAttivi?COL_PESI:"")+(incassiAttivi?COL_INCASSI:"")+(luoghiAttivi?",luogo":"")).eq("bottega",mia.id).order("creato",{ascending:false}).limit(200);
+  let r=await leggi();
+  if(r.error&&luoghiAttivi){luoghiAttivi=false;r=await leggi()}
+  if(r.error&&incassiAttivi){incassiAttivi=false;r=await leggi()}
+  if(r.error&&pesiAttivi){pesiAttivi=false;r=await leggi()}return r}
 function ricordaOrdine(o){const prima=leggi("ordini",[]).find(x=>x.segreto===o.segreto);if(prima)o={...prima,...o};const l=leggi("ordini",[]).filter(x=>x.segreto!==o.segreto);l.unshift(o);salva("ordini",l.slice(0,15));mostraMieiOrdini()}
 function mostraMieiOrdini(){const l=leggi("ordini",[]);const s=$("sezMieiOrdini");if(!s)return;s.hidden=!l.length;
   $("mieiOrdiniCliente").innerHTML=l.map(o=>`<button class="cliente" style="width:100%;text-align:left;border:0;cursor:pointer" data-ordinecliente="${esc(o.segreto)}"><span><b>${esc(o.bottega)}</b><small>Ordine ${esc(o.codice)} · ${new Date(o.creato).toLocaleDateString("it-IT",{day:"numeric",month:"short"})}</small></span><span style="text-align:right"><b>${euro(o.totale)}</b><small>stato e chat ›</small></span></button>`).join("")}
@@ -1562,13 +1754,17 @@ async function apriOrdineCliente(segreto,aggiorna,forza){
   ricordaOrdine({segreto,codice:o.codice,bottega:o.bottega.nome,totale:o.totale,creato:o.creato});
   const ordine=["nuovo","accettato","pronto","consegnato"],i=ordine.indexOf(o.stato);
   const passi=o.stato==="non_ritirato"?`<div class="passi"><span class="no">Segnato come non ritirato</span></div><p class="nota">Se è un errore scrivi al produttore qui sotto o a info@ortaly.it.</p>`:o.stato==="annullato"?`<div class="passi"><span class="no">${o.annullato_da==="cliente"?"Annullato da te":"Annullato dal produttore"}</span></div>`:`<div class="passi">${["Inviato","Accettato",o.modo==="spedizione"?"Spedito":"Pronto",o.modo==="spedizione"?"Arrivato":"Consegnato"].map((t,k)=>`<span class="${k<=i?"ok":""}">${t}</span>`).join("")}</div>`;
-  apriSheet(`<div class="corpo"><h2>${esc(o.bottega.nome)}</h2><div class="meta" style="color:var(--tenue);margin-top:4px">Ordine ${esc(o.codice)} · ${euro(o.totale)} · ${MODI[o.modo][2]}${o.indirizzo?" · "+esc(o.indirizzo):""}</div>
+  apriSheet(`<div class="corpo"><h2>${esc(o.bottega.nome)}</h2><div class="meta" style="color:var(--tenue);margin-top:4px">Ordine ${esc(o.codice)} · ${euro(o.totale)}${o.indicativo&&!o.pesato?" (indicativo)":""} · ${MODI[o.modo][2]}${o.indirizzo?" · "+esc(o.indirizzo):""}</div>
   ${passi}
+  ${o.modo==="ritiro"&&o.bottega.indirizzo_ritiro?`<div class="rec ritiro-vai" style="margin-top:10px"><div>🏡 <b>${o.luogo?`Ritiro: ${esc(o.luogo.nome)}`:`Ritiro da ${esc(o.bottega.nome)}`}</b></div><div>${esc(o.bottega.indirizzo_ritiro)}</div>${o.luogo&&luogoTesto(o.luogo)?`<div class="nota" style="margin:0">📅 ${esc(luogoTesto(o.luogo))}</div>`:o.bottega.ritiro?`<div class="nota" style="margin:0">${esc(o.bottega.ritiro)}</div>`:""}<a class="piu" style="text-decoration:none;justify-self:start" href="${linkVai(o.bottega.indirizzo_ritiro)}" target="_blank" rel="noopener">🧭 Vai</a></div>`:""}
   ${o.tracking&&o.stato!=="annullato"?`<div class="rec" style="margin-top:10px"><b>📦 Spedito con ${esc(o.corriere||"corriere")}</b><div>Numero di spedizione: <b>${esc(o.tracking)}</b></div><a class="piu" style="text-decoration:none;justify-self:start" href="${linkPacco(o.tracking)}" target="_blank" rel="noopener">Segui il pacco ›</a></div>`:""}
   ${Number(o.spese)?`<p class="nota" style="margin-top:6px">Il totale comprende ${o.modo==="spedizione"?"la spedizione":"la consegna"}: ${euro(o.spese)}</p>`:""}
   ${o.stato==="annullato"&&o.pagato?`<div class="segn${o.rimborsato?" ok":""}" style="margin-top:10px">${o.rimborsato?`✅ <b>Il produttore ti ha restituito ${euro(o.totale)}</b>`:`<b>Il produttore deve restituirti ${euro(o.totale)}</b><div>Se non li ricevi entro qualche giorno usa «Qualcosa non è andato bene?» o scrivi a info@ortaly.it.</div>`}</div>`:""}
-  ${o.pagamento==="online"&&!["annullato","non_ritirato"].includes(o.stato)?(o.pagato?`<div class="rec" style="margin-top:10px">✅ <b>Pagamento ricevuto</b> dal produttore</div>`:o.stato==="nuovo"?`<div class="rec" style="margin-top:10px"><b>Da pagare online: ${euro(o.totale)}</b><div class="nota" style="margin:0">Potrai pagare quando il produttore accetta l'ordine: ti avvisiamo.</div></div>`:`<div class="rec" style="margin-top:10px"><b>Da pagare online: ${euro(o.totale)}</b>${bottonePaga(o.bottega.link_pagamento,o.totale,o.codice)}</div>`):o.pagamento==="consegna"&&!["annullato","non_ritirato"].includes(o.stato)?`<p class="nota">💶 Paghi al produttore alla consegna o al ritiro.</p>`:""}
-  <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;font-size:14px">Cosa hai ordinato</summary><ul class="righe" style="margin-top:6px">${(o.righe||[]).map(r=>`<li>${r.qta} × ${esc(r.nome)} <span style="color:var(--tenue)">(${esc(r.unita)}) · ${euro(r.prezzo*r.qta)}</span></li>`).join("")}</ul></details>
+  ${o.indicativo&&!["annullato","non_ritirato"].includes(o.stato)&&!o.pagato?(o.peso_ok==="attesa"?`<div class="segn" style="margin-top:10px"><div>⚖️ <b>Il produttore ha pesato: il totale è ${euro(o.totale)}</b> (indicativo era ${euro(o.totale_stimato)}).</div><div>È più del previsto: ti va bene?</div><div class="azioni"><button class="si" data-confpeso="${esc(segreto)}">✓ Va bene</button><button data-scrivipeso="1">💬 Scrivi al produttore</button></div></div>`
+    :o.pesato?`<div class="rec" style="margin-top:10px">⚖️ <b>Pesato dal produttore: totale ${euro(o.totale)}</b>${o.totale_stimato&&Number(o.totale_stimato)!==Number(o.totale)?`<div class="nota" style="margin:0">Indicativo era ${euro(o.totale_stimato)}</div>`:""}</div>`
+    :`<div class="rec" style="margin-top:10px">⚖️ <b>Totale indicativo: ${euro(o.totale)}</b><div class="nota" style="margin:0">Il produttore pesa i prodotti a peso e ti arriva il totale esatto prima di pagare.</div></div>`):""}
+  ${boxPagaCliente(o,segreto)}
+  <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;font-size:14px">Cosa hai ordinato</summary><ul class="righe" style="margin-top:6px">${(o.righe||[]).map(r=>`<li>${rigaTesto(r)} <span style="color:var(--tenue)">· ${r.vendita&&!r.g_vero?"~":""}${euro(rigaImporto(r))}</span></li>`).join("")}</ul></details>
   ${valutazioneHtml(o,segreto)}
   ${o.stato==="annullato"?"":`<div id="boxSegui">${boxSegui(segreto)}</div>`}
   <h3 style="margin-top:14px;font-size:17px">Chat con il produttore</h3>
@@ -1752,7 +1948,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-gioc
   else if(t.dataset.scheda){vendoScheda=t.dataset.scheda;modifico=null;mostraVendo()}
   else if(t.dataset.stato==="non_ritirato"&&t.dataset.sicuro!=="1"){t.dataset.sicuro="1";t.textContent="Sicuro? Tocca ancora";setTimeout(()=>{if(t.isConnected){t.dataset.sicuro="";t.textContent="❌ Non si è presentato"}},5000)}
   else if(t.dataset.stato){t.disabled=true;const {error}=await sb.from("ordini").update({stato:t.dataset.stato}).eq("id",t.dataset.o);
-    if(error){toast(erroreDi(error));t.disabled=false;return}mieiOrd.find(o=>o.id===t.dataset.o).stato=t.dataset.stato;mostraVendo();
+    if(error){toast(erroreDi(error));t.disabled=false;return}{const x=mieiOrd.find(o=>o.id===t.dataset.o);x.stato=t.dataset.stato;if(t.dataset.stato==="consegnato"&&AL_BANCO.includes(x.metodo)&&!x.pagato){x.pagato=true;x.pagato_da="consegna"}if(t.dataset.stato!=="consegnato")x.chiuso_auto=false;if(t.dataset.stato==="non_ritirato"&&x.pagato_da==="consegna"){x.pagato=false;x.pagato_da=null}}mostraVendo();
     fetch("/.netlify/functions/ortaly-stato",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:t.dataset.o}),keepalive:true}).catch(()=>{});
     toast({non_ritirato:"Segnato come non ritirato: il cliente è avvisato",accettato:"Accettato: scrivi al cliente nella chat per giorno e ora",pronto:"Segnato come pronto",consegnato:"Consegnato",annullato:"Ordine annullato: avvisa il cliente"}[t.dataset.stato])}
   else if(t.dataset.oggi){const a=mieiProd.find(x=>x.id===t.dataset.oggi);if(!a||t.dataset.lavoro)return;t.dataset.lavoro="1";const nuovo=!a.disponibile;
@@ -1775,7 +1971,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-gioc
     const {error}=await sb.from("prodotti").delete().eq("id",a.id);if(error){toast(erroreDi(error));return}mieiProd=mieiProd.filter(x=>x.id!==a.id);mostraVendo();caricaBanco();toast("Prodotto eliminato")}
   else if(t.dataset.copia){const l=$("linkB").textContent;try{await navigator.clipboard.writeText(l);toast("Link copiato")}catch(x){const r=document.createRange();r.selectNodeContents($("linkB"));getSelection().removeAllRanges();getSelection().addRange(r);toast("Tieni premuto per copiare")}}
 });
-document.addEventListener("change",e=>{if(e.target.dataset.scelta){scelte[e.target.dataset.scelta]=e.target.value;apriCarrello()}if(e.target.dataset.pagscelta){pagScelte[e.target.dataset.pagscelta]=e.target.value}});
+document.addEventListener("change",e=>{if(e.target.dataset.scelta){scelte[e.target.dataset.scelta]=e.target.value;apriCarrello()}if(e.target.dataset.pagscelta){pagScelte[e.target.dataset.pagscelta]=e.target.value}if(e.target.dataset.metscelta){metScelte[e.target.dataset.metscelta]=e.target.value}if(e.target.dataset.luogoscelta){const bid=e.target.dataset.luogoscelta;luogoScelte[bid]=e.target.value;const n=$("rit-"+bid);if(n)n.innerHTML=notaRitiro(bot(bid),bid)}if(e.target.name==="bMet"){const d=document.querySelector(`.met-campi[data-met="${e.target.value}"]`);if(d)d.hidden=!e.target.checked}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")chiudiSheet()});
 // cercando: il bottone dice quanti prodotti ha trovato; «Cerca» (o Invio) chiude la tastiera e porta ai risultati
 function etichettaCerca(){const n=parseInt($("conta").textContent,10)||0,b=$("vaiCerca");if(!b)return;b.textContent=testo.trim()?(n?`🔎 Vedi ${n}`:"🔎 Cerca"):"🔎 Cerca"}
@@ -1918,6 +2114,47 @@ function apriTabelline(){const e=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({
 async function scriviNfc(){const nota=document.getElementById("tabNota");
   try{const w=new NDEFReader();nota.textContent="Avvicina l'adesivo NFC al retro del telefono…";await w.write({records:[{recordType:"url",data:TAB.link}]});nota.textContent="✅ Fatto! Attacca l'adesivo sulla tabellina, sul cerchio «appoggia qui il telefono»."}
   catch(e){nota.textContent=e&&e.name==="NotAllowedError"?"Serve il permesso NFC: attiva l'NFC nelle impostazioni del telefono e riprova.":"Non sono riuscito a scrivere l'adesivo. Riprova tenendolo fermo dietro al telefono."}}
+// ── pesi: il produttore conferma i pesi veri, il cliente dà l'ok se il totale è salito troppo ──
+document.addEventListener("click",async e=>{
+  const pb=e.target.closest("[data-pesa]");
+  if(pb){const box=pb.closest(".pesata"),id=pb.dataset.pesa,pesi=[];let errato=false;
+    box.querySelectorAll("input[data-peso-i]").forEach(i=>{const v=Number(String(i.value).replace(",","."));if(!i.value.trim())return;if(!(v>0)){errato=true;return}pesi.push({i:Number(i.dataset.pesoI),g:Math.round(i.dataset.pesoModo==="peso"?v:v*1000)})});
+    if(errato||!pesi.length){toast(errato?"Controlla i pesi: scrivi solo numeri":"Scrivi almeno un peso");return}
+    pb.disabled=true;const {data,error}=await sb.rpc("pesa_ordine",{p_ordine:id,p_pesi:pesi});pb.disabled=false;
+    if(error){toast(erroreDi(error));return}
+    const t=`⚖️ Ho pesato i prodotti: il totale è ${euro(data.totale)}${data.stimato?` (indicativo era ${euro(data.stimato)})`:""}.${data.peso_ok==="attesa"?" È più del previsto: se ti va bene confermalo nella pagina dell'ordine.":""}`;
+    const m=await sb.from("messaggi").insert({ordine:id,da:"produttore",testo:t}).select("id,ordine,da,testo,letto,creato").single();
+    if(!m.error){mieiMsg.push(m.data);fetch("/.netlify/functions/ortaly-messaggio",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:m.data.id}),keepalive:true}).catch(()=>{})}
+    const r=await leggiOrdiniMiei();if(r.data)mieiOrd=r.data;mostraVendo();
+    toast(data.peso_ok==="attesa"?"Totale aggiornato: il cliente deve dare l'ok":"✓ Totale aggiornato: "+euro(data.totale));return}
+  const hp=e.target.closest("[data-hopagato]");
+  if(hp){hp.disabled=true;const {error}=await sb.rpc("ho_pagato",{p_segreto:hp.dataset.hopagato});if(error){hp.disabled=false;toast(erroreDi(error));return}
+    toast("✓ Segnalato: il produttore controlla e conferma");apriOrdineCliente(hp.dataset.hopagato,true,true);return}
+  const na=e.target.closest("[data-nonarrivato]");
+  if(na){if(na.dataset.sicuro!=="1"){na.dataset.sicuro="1";na.textContent="Sicuro? Tocca ancora";setTimeout(()=>{if(na.isConnected){na.dataset.sicuro="";na.textContent="Non mi è arrivato"}},5000);return}
+    na.disabled=true;const id=na.dataset.nonarrivato,{error}=await sb.rpc("pagamento_non_arrivato",{p_ordine:id});if(error){na.disabled=false;toast(erroreDi(error));return}
+    const x=mieiOrd.find(o=>o.id===id);if(x){x.pagato=false;x.pagato_da=null;x.segnalato=null;x.contestato=true}
+    const m=await sb.from("messaggi").insert({ordine:id,da:"produttore",testo:`💳 Non mi risulta arrivato il pagamento di ${x?euro(x.totale):"questo ordine"}${x?` (ordine ${x.codice})`:""}. Puoi controllare?`}).select("id,ordine,da,testo,letto,creato").single();
+    if(!m.error){mieiMsg.push(m.data);fetch("/.netlify/functions/ortaly-messaggio",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:m.data.id}),keepalive:true}).catch(()=>{})}
+    mostraVendo();toast("Segnato: il cliente lo legge nella chat");return}
+  const al=e.target.closest("[data-aggiungiluogo],[data-togliluogo]");
+  if(al){luoghiForm=leggiLuoghi();if(al.dataset.aggiungiluogo)luoghiForm.push({id:nuovoId(),nome:"",via:"",cap:"",citta:"",giorni:[]});else luoghiForm.splice(Number(al.dataset.togliluogo),1);
+    $("luoghiBox").innerHTML=luoghiHtml(luoghiForm);if(al.dataset.aggiungiluogo){const u=[...document.querySelectorAll("#luoghiBox .luogo")].pop();u.querySelector("input").focus();u.scrollIntoView({block:"center",behavior:"smooth"})}return}
+  const ck=e.target.closest("[data-controlla]");
+  if(ck){const box=$("ctl-"+ck.dataset.controlla);if(box){box.hidden=!box.hidden;if(!box.hidden)box.scrollIntoView({block:"nearest",behavior:"smooth"})}return}
+  const ar=e.target.closest("[data-arrivato]");
+  if(ar){ar.disabled=true;const id=ar.dataset.arrivato,cons=!!ar.dataset.consegna,w=cons?{pagato:true,stato:"consegnato"}:{pagato:true};
+    const {error}=await sb.from("ordini").update(w).eq("id",id);if(error){ar.disabled=false;toast(erroreDi(error));return}
+    const x=mieiOrd.find(o=>o.id===id);if(x){x.pagato=true;x.pagato_da="produttore";x.segnalato=null;x.contestato=false;if(cons){x.stato="consegnato";x.chiuso_auto=false}}
+    if(cons)fetch("/.netlify/functions/ortaly-stato",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id}),keepalive:true}).catch(()=>{});
+    mostraVendo();toast(cons?"✓ Pagato e consegnato":"✓ Segnato come pagato");return}
+  const ct=e.target.closest("[data-copiatesto]");
+  if(ct){const v=ct.dataset.copiatesto;try{await navigator.clipboard.writeText(v);ct.textContent="✓ Copiato";setTimeout(()=>{if(ct.isConnected)ct.textContent="Copia"},1800)}catch(x){toast(v)}return}
+  const cp=e.target.closest("[data-confpeso]");
+  if(cp){cp.disabled=true;const {error}=await sb.rpc("conferma_peso",{p_segreto:cp.dataset.confpeso});if(error){cp.disabled=false;toast(erroreDi(error));return}
+    toast("✓ Grazie: il produttore può procedere");apriOrdineCliente(cp.dataset.confpeso,true,true);return}
+  if(e.target.closest("[data-scrivipeso]")){const t=$("chatTesto");if(t){t.scrollIntoView({behavior:"smooth",block:"center"});t.focus()}}
+});
 document.addEventListener("click",e=>{const c=e.target.closest("[data-celho]");if(!c)return;salva("app-ce-lho",Date.now()+60*864e5);mostraBoxApp()});
 document.addEventListener("click",e=>{const p=e.target.closest("[data-pref],[data-riordina]");if(!p)return;
   if(p.dataset.riordina){riordina(p.dataset.riordina);return}

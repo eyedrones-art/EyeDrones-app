@@ -8,6 +8,7 @@
 //   MISTRAL_API_KEY  la chiave di Mistral (console.mistral.ai), solo qui sul server
 //   TETTI_MODELLO    facoltativa, modello con la vista (predefinito: pixtral-large-latest)
 //   TETTI_AZIENDA    facoltativa: nome dell'azienda che usa la pagina (es. «Giampower»), mostrato in alto e proposto nella lettera
+//   POST { azione: "resa", lat, lon }  → { resa }: kWh prodotti in un anno da 1 kWp lì (PVGIS, Commissione europea), per i tetti senza pannelli
 //   POST { azione: "config" }  → { azienda } (solo il nome, non serve il codice)
 const crypto = require("crypto");
 
@@ -41,6 +42,18 @@ function troppi(chiave, limite, finestra = 10 * 60 * 1000) {
   return false;
 }
 
+// produzione di 1 kWp con inclinazione ottimale, dati solari della Commissione europea (PVGIS, JRC)
+async function resaPvgis(lat, lon) {
+  lat = Number(lat); lon = Number(lon);
+  if (!(lat > 35 && lat < 48 && lon > 6 && lon < 19.5)) return { resa: null };
+  try {
+    const r = await fetch(`https://re.jrc.ec.europa.eu/api/v5_3/PVcalc?lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}&peakpower=1&loss=14&optimalangles=1&outputformat=json`, { signal: AbortSignal.timeout(9000) });
+    const j = r.ok ? await r.json() : null;
+    const e = j && j.outputs && j.outputs.totals && j.outputs.totals.fixed && j.outputs.totals.fixed.E_y;
+    return { resa: Number(e) > 0 ? Math.round(e) : null, fonte: "PVGIS" };
+  } catch { return { resa: null }; }
+}
+
 async function livelli(wms) {
   const r = await fetch(`${wms}?service=WMS&version=1.3.0&request=GetCapabilities`, { signal: AbortSignal.timeout(15000) });
   if (!r.ok) throw new Error(`Il servizio delle foto aeree non risponde (${r.status}).`);
@@ -54,10 +67,10 @@ async function livelli(wms) {
 }
 
 // una foto del tetto (con un po' di margine intorno) dal servizio WMS, in JPEG
-async function fotoTetto(wms, livello, [o, s, e, n]) {
+async function fotoTetto(wms, livello, [o, s, e, n], lato = 320) {
   const mx = (e - o) * 0.25 + 0.00004, my = (n - s) * 0.25 + 0.00003;
   const bbox = [s - my, o - mx, n + my, e + mx].map((x) => x.toFixed(7)).join(","); // WMS 1.3.0 con EPSG:4326: lat,lon
-  const url = `${wms}?service=WMS&version=1.3.0&request=GetMap&layers=${encodeURIComponent(livello)}&styles=&crs=EPSG:4326&bbox=${bbox}&width=320&height=320&format=image/jpeg`;
+  const url = `${wms}?service=WMS&version=1.3.0&request=GetMap&layers=${encodeURIComponent(livello)}&styles=&crs=EPSG:4326&bbox=${bbox}&width=${lato}&height=${lato}&format=image/jpeg`;
   const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
   const tipo = r.headers.get("content-type") || "";
   if (!r.ok || !/image\//.test(tipo)) throw new Error("foto non disponibile");
@@ -68,12 +81,14 @@ async function fotoTetto(wms, livello, [o, s, e, n]) {
 
 const ISTRUZIONI = `Ricevi delle foto aeree verticali (ortofoto), ognuna centrata su UN edificio. Per ogni foto dimmi se sul tetto dell'edificio al centro ci sono pannelli fotovoltaici o solari termici.
 I pannelli fotovoltaici sono rettangoli scuri (blu, neri o grigio scuro), regolari, spesso in file ordinate, con una griglia sottile. Non confonderli con lucernari, ombre, tetti in lamiera scura, finestre da tetto, cortili o auto.
-Rispondi SOLO con un JSON: {"risultati":[{"i":0,"pannelli":true,"confidenza":0.9,"copertura":0.3,"nota":"breve"}]}
+Se NON ci sono pannelli, valuta anche se il tetto centrale sarebbe adatto a un impianto nuovo: abbastanza spazio libero, non tutto in ombra (alberi alti, palazzi vicini), non coperto da impianti, terrazzi o lucernari.
+Rispondi SOLO con un JSON: {"risultati":[{"i":0,"pannelli":true,"confidenza":0.9,"copertura":0.3,"adatto":null,"nota":"breve"}]}
 - i: il numero della foto, a partire da 0, nello stesso ordine
 - pannelli: true se sul tetto centrale ci sono pannelli
 - confidenza: da 0 a 1, quanto sei sicuro
 - copertura: da 0 a 1, che parte del tetto centrale è coperta da pannelli (0 se non ci sono)
-- nota: massimo 8 parole in italiano (es. «due file sul lato sud», «foto sfocata»)
+- adatto: solo se pannelli è false; true se il tetto è adatto a un impianto nuovo, false se no (ombra, poco spazio, ingombri); null se ci sono già i pannelli
+- nota: massimo 8 parole in italiano (es. «due file sul lato sud», «grande falda libera a sud», «in ombra di alberi», «foto sfocata»)
 Se la foto è inutilizzabile metti pannelli false, confidenza 0 e spiega nella nota.`;
 
 async function analizza(wms, livello, tetti) {
@@ -109,7 +124,7 @@ async function analizza(wms, livello, tetti) {
     const f = buone[Number(x.i)];
     if (!f) return;
     const n = (v) => Math.max(0, Math.min(1, Number(v) || 0));
-    esiti[f.id] = { pannelli: x.pannelli === true, confidenza: n(x.confidenza), copertura: x.pannelli === true ? n(x.copertura) : 0, nota: String(x.nota || "").slice(0, 80) };
+    esiti[f.id] = { pannelli: x.pannelli === true, confidenza: n(x.confidenza), copertura: x.pannelli === true ? n(x.copertura) : 0, adatto: x.pannelli === true ? null : x.adatto === false ? false : x.adatto === true ? true : null, nota: String(x.nota || "").slice(0, 80) };
   });
   buone.forEach((f) => { if (!esiti[f.id]) esiti[f.id] = { pannelli: false, confidenza: 0, copertura: 0, nota: "nessuna risposta" }; });
   return esiti;
@@ -126,6 +141,14 @@ exports.handler = async (event) => {
   if (!wms) return json(400, { errore: "Indirizzo del servizio WMS non valido." });
   try {
     if (d.azione === "livelli") return json(200, await livelli(wms));
+    if (d.azione === "resa") return json(200, await resaPvgis(d.lat, d.lon));
+    // la foto di un tetto (per l'anteprima con i pannelli nella lettera): stessa inquadratura dell'analisi, più grande
+    if (d.azione === "foto") {
+      const livello = String(d.livello || "").slice(0, 120), b = Array.isArray(d.bbox) ? d.bbox.map(Number) : [];
+      if (!livello || b.length !== 4 || !b.every(Number.isFinite) || !(b[2] > b[0] && b[3] > b[1] && b[2] - b[0] < 0.01 && b[3] - b[1] < 0.01)) return json(400, { errore: "Tetto non valido." });
+      if (troppi("foto", 600)) return json(429, { errore: "Troppe foto in poco tempo: riprova tra qualche minuto." });
+      try { return json(200, { img: await fotoTetto(wms, livello, b, 640) }); } catch { return json(502, { errore: "Foto aerea non disponibile." }); }
+    }
     if (d.azione === "analizza") {
       if (!process.env.MISTRAL_API_KEY) return json(503, { errore: "Manca la chiave dell'AI (MISTRAL_API_KEY) su Netlify." });
       if (troppi("analisi", 300)) return json(429, { errore: "Troppe analisi in poco tempo: riprova tra qualche minuto." });
