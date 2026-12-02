@@ -7,6 +7,8 @@
 //   TETTI_CODICE     il codice d'accesso (lungo) da dare a chi usa la pagina
 //   MISTRAL_API_KEY  la chiave di Mistral (console.mistral.ai), solo qui sul server
 //   TETTI_MODELLO    facoltativa, modello con la vista (predefinito: pixtral-large-latest)
+//   TETTI_AZIENDA    facoltativa: nome dell'azienda che usa la pagina (es. «Giampower»), mostrato in alto e proposto nella lettera
+//   POST { azione: "config" }  → { azienda } (solo il nome, non serve il codice)
 const crypto = require("crypto");
 
 const WMS_PREDEFINITO = "https://geomap.reteunitaria.piemonte.it/mapproxy/service";
@@ -115,6 +117,7 @@ async function analizza(wms, livello, tetti) {
 
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") return json(405, { errore: "Usa POST." });
+  if (/"azione"\s*:\s*"config"/.test(event.body || "")) return json(200, { azienda: String(process.env.TETTI_AZIENDA || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 60) });
   if (!process.env.TETTI_CODICE) return json(503, { errore: "La pagina non è ancora attiva: manca TETTI_CODICE su Netlify." });
   if (!stessoCodice(event.headers["x-tetti-codice"], process.env.TETTI_CODICE)) return json(401, { errore: "Codice d'accesso sbagliato." });
   let d;

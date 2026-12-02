@@ -57,13 +57,14 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--tenu
 .accesso{max-width:460px;margin:8vh auto}
 details summary{cursor:pointer;font-weight:700}
 .chk{display:flex;flex-wrap:wrap;gap:8px 16px}.chk label{flex-direction:row;gap:6px;color:var(--ink);font-size:14px}.chk input{width:auto}
+.di-chi{display:block;font-size:.55em;font-weight:600;opacity:.75;margin-top:4px}
 </style>
 </head>
 <body>
 <div class="band"><div class="dentro">
 
 <section id="accesso" class="accesso scheda">
-  <h1>Tetti solari in zona</h1>
+  <h1>Tetti solari in zona<span class="di-chi" hidden></span></h1>
   <p class="tenue">Pagina riservata. Scrivi il codice d'accesso che ti è stato dato.</p>
   <form id="formAccesso" class="riga" style="margin-top:10px">
     <input id="codice" type="password" autocomplete="current-password" placeholder="Codice d'accesso" style="flex:1 1 220px" aria-label="Codice d'accesso">
@@ -73,7 +74,7 @@ details summary{cursor:pointer;font-weight:700}
 </section>
 
 <main id="app" hidden>
-  <h1>Tetti solari in zona</h1>
+  <h1>Tetti solari in zona<span class="di-chi" hidden></span></h1>
   <p class="tenue" style="max-width:70ch;margin:0">L'AI guarda le foto aeree pubbliche della zona, trova i tetti con i pannelli, ricava l'indirizzo e prepara le lettere per proporre la manutenzione. Una persona controlla l'elenco prima di spedire.</p>
   <div class="passi" id="passi"><span data-p="1" class="attivo">1 · La zona</span><span data-p="2">2 · Edifici</span><span data-p="3">3 · L'AI cerca</span><span data-p="4">4 · Controllo</span><span data-p="5">5 · Lettere</span></div>
 
@@ -371,6 +372,13 @@ $("nonScrivere").onclick = () => {
 // --- impostazioni della lettera (ricordate sul dispositivo) ---------------------------------------------
 const CAMPI = ["azNome", "azIndirizzo", "azTel", "azEmail", "azSito", "azPiva", "azFirma", "azMesi"];
 const imp = leggi("azienda", {}); CAMPI.forEach((k) => { if (imp[k] != null) $(k).value = imp[k]; $(k).addEventListener("input", () => { imp[k] = $(k).value; salva("azienda", imp); }); });
+// il nome dell'azienda impostato su Netlify (TETTI_AZIENDA): in alto, nel titolo e proposto nella lettera
+fetch(FUNZ, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ azione: "config" }) }).then((r) => r.ok ? r.json() : {}).then((j) => {
+  const n = String((j && j.azienda) || "").trim(); if (!n) return;
+  document.querySelectorAll(".di-chi").forEach((e) => { e.textContent = n; e.hidden = false; });
+  document.title = "Tetti solari in zona · " + n;
+  if (!$("azNome").value) { $("azNome").value = n; imp.azNome = n; salva("azienda", imp); }
+}).catch(() => {});
 
 // --- lettere in PDF -------------------------------------------------------------------------------------
 function codiceTetto(t) { let h = 2166136261; for (const c of chiaveInd(t)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).toUpperCase(); }
