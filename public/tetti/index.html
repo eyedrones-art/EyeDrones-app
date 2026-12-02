@@ -94,6 +94,14 @@ details summary{cursor:pointer;font-weight:700}
 .scopo button small{font-weight:500;font-size:12px;color:var(--tenue)}
 .scopo button[aria-pressed=true]{border-color:var(--sole);background:color-mix(in srgb,var(--sole) 16%,var(--carta));box-shadow:inset 0 0 0 1px var(--sole)}
 .pill.nuovo{background:color-mix(in srgb,var(--verde) 18%,transparent);color:var(--verde)}
+button.mini{min-height:32px;padding:5px 10px;font-size:12.5px;border-radius:99px}
+.editor{position:fixed;inset:0;z-index:1000;background:rgba(8,14,24,.72);display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));overflow:auto}
+.ed-box{background:var(--carta);border-radius:20px;padding:14px;width:min(560px,100%);box-shadow:var(--ombra)}
+.ed-testa{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+#edCanvas{width:100%;height:auto;aspect-ratio:1;border-radius:12px;touch-action:none;cursor:grab;background:var(--pan);display:block}
+.ed-comandi{display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.ed-frecce{display:grid;grid-template-columns:repeat(3,44px);gap:4px}.ed-frecce button{padding:0;min-height:40px;font-size:18px}
+.ed-altri{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1 1 220px}.ed-altri button{min-height:38px;padding:6px 8px;font-size:13px}
 .piede{margin-top:18px;display:flex;gap:10px;align-items:flex-start}
 
 /* accesso */
@@ -239,6 +247,22 @@ details summary{cursor:pointer;font-weight:700}
 
   <p class="piccolo tenue" style="margin-top:16px">Le foto aeree restano sul servizio della Regione; l'AI che riconosce i pannelli è europea (Mistral, Francia). Edifici e indirizzi da OpenStreetMap. I dati della zona restano in questa pagina, sul tuo dispositivo, finché non li esporti.</p>
 </main>
+<div class="editor" id="editor" hidden role="dialog" aria-modal="true" aria-labelledby="edTitolo">
+  <div class="ed-box">
+    <div class="ed-testa"><b id="edTitolo">Tetto</b><span class="piccolo tenue" id="edNum"></span></div>
+    <canvas id="edCanvas" width="640" height="640" aria-label="Foto aerea del tetto con i pannelli"></canvas>
+    <div class="piccolo tenue" id="edStato"></div>
+    <div class="ed-comandi">
+      <div class="ed-frecce"><span></span><button type="button" data-ed="su" aria-label="Sposta su">↑</button><span></span><button type="button" data-ed="sx" aria-label="Sposta a sinistra">←</button><button type="button" data-ed="giu" aria-label="Sposta giù">↓</button><button type="button" data-ed="dx" aria-label="Sposta a destra">→</button></div>
+      <div class="ed-altri">
+        <button type="button" data-ed="rotSx">⟲ Ruota</button><button type="button" data-ed="rotDx">⟳ Ruota</button>
+        <button type="button" data-ed="meno">− Pannelli</button><button type="button" data-ed="piu">+ Pannelli</button>
+        <button type="button" data-ed="falda">⇅ Altra falda</button><button type="button" data-ed="rifai">↺ Rifai</button>
+      </div>
+    </div>
+    <div class="riga" style="justify-content:flex-end;margin-top:10px"><button type="button" class="primo" data-ed="fatto">✓ Fatto</button></div>
+  </div>
+</div>
 </div></div>
 
 <script src="/tetti/lib/leaflet.js"></script>
@@ -408,7 +432,8 @@ const kwpPannelli = (t) => conPannelli(t) ? Math.max(1, Math.round(t.m2 * (t.esi
 const adatto = (t) => !!t.esito && !t.esito.pannelli && t.esito.confidenza >= 0.6 && t.esito.adatto !== false && t.m2 >= 50;
 // kWp installabili: circa metà della pianta è usabile (falde al sole, distanze, camini…), 0,2 kWp per m² di moduli;
 // per una casa si propone al massimo un impianto da famiglia (6 kWp), per le aziende quello che ci sta (fino a 400)
-const kwpNuovo = (t) => adatto(t) ? Math.round(Math.min(t.azienda ? 400 : 6, Math.max(3, t.m2 * 0.45 * 0.2)) * 2) / 2 : 0;
+const kwpBase = (t) => adatto(t) ? Math.round(Math.min(t.azienda ? 400 : 6, Math.max(3, t.m2 * 0.45 * 0.2)) * 2) / 2 : 0;
+const kwpNuovo = (t) => adatto(t) ? (t.reg && t.reg.n ? Math.round(t.reg.n * 0.43 * 10) / 10 : kwpBase(t)) : 0;
 const kwpIt = (n) => n.toLocaleString("it-IT", { maximumFractionDigits: 1 });
 const kwhNuovo = (t) => Math.round(kwpNuovo(t) * (resa || RESA_RISERVA) / 100) * 100;
 // risparmio indicativo: una parte usata in casa (bolletta evitata), il resto ceduto alla rete
@@ -448,6 +473,7 @@ function disegna() {
         <div class="azioni">${si ? `<label><input type="checkbox" data-ok="${t.id}" ${t[okK()] ? "checked" : ""}> confermato</label>` : ""}
           ${!nuovo && !si && e ? `<label><input type="checkbox" data-forza="${t.id}"> ci sono i pannelli</label>` : ""}
           ${nuovo && si ? `<label><input type="checkbox" data-forza="${t.id}"> in realtà ha i pannelli</label>` : ""}
+          ${nuovo && si ? `<button type="button" class="mini" data-anteprima="${t.id}">🖼️ Anteprima pannelli${t.sistemata ? " ✓" : ""}</button>` : ""}
           <label><input type="checkbox" data-no="${t.id}"> non scrivere</label></div></div></div>`;
   }).join("") : '<p class="tenue piccolo">Nessun tetto con questo filtro.</p>';
   const conf = daScrivere();
@@ -528,7 +554,7 @@ $("elenco").addEventListener("change", (e) => {
   if (x.dataset.no && x.checked) { nonScrivere.add(chiaveInd(t)); salva("non_scrivere", [...nonScrivere]); }
   disegna();
 });
-$("elenco").addEventListener("click", (e) => { const el = e.target.closest(".tetto"); if (!el || e.target.closest("input,label")) return; const t = tetti.find((y) => y.id === el.dataset.id); if (t) { selezionato = t.id; mappa.setView(t.centro, Math.max(mappa.getZoom(), 18)); disegna(); } });
+$("elenco").addEventListener("click", (e) => { const ab = e.target.closest("[data-anteprima]"); if (ab) { const t = tetti.find((y) => y.id === ab.dataset.anteprima); if (t) apriEditor(t); return; } const el = e.target.closest(".tetto"); if (!el || e.target.closest("input,label")) return; const t = tetti.find((y) => y.id === el.dataset.id); if (t) { selezionato = t.id; mappa.setView(t.centro, Math.max(mappa.getZoom(), 18)); disegna(); } });
 function aggiornaFiltri() { document.querySelectorAll(".filtri button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.f === filtro))); }
 document.querySelectorAll(".filtri button").forEach((b) => b.onclick = () => { filtro = b.dataset.f; aggiornaFiltri(); disegna(); });
 $("tuttiOk").onclick = () => { tetti.forEach((t) => { if (candidato(t) && t.esito.confidenza >= 0.8 && t.indirizzo) t[okK()] = true; }); disegna(); };
@@ -560,53 +586,89 @@ fetch(FUNZ, { method: "POST", headers: { "Content-Type": "application/json" }, b
 // --- lettere in PDF -------------------------------------------------------------------------------------
 // --- anteprima: la foto aerea del tetto con i pannelli disegnati sopra (solo indicativa) -------------------
 const W_MOD = 0.43; // kWp di un modulo (430 W), 1,72 × 1,13 m
+const N_ANT = 640;
+async function fotoDi(t) {
+  if (t.foto) return t.foto;
+  const { img } = await chiama({ azione: "foto", livello: $("livello").value, bbox: t.bbox });
+  t.foto = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = img; });
+  return t.foto;
+}
+// geometria comune: inquadratura della foto (come la funzione) e metri ↔ pixel
+function geoAnt(t) {
+  const [o, s, e, n] = t.bbox, mx = (e - o) * 0.25 + 0.00004, my = (n - s) * 0.25 + 0.00003;
+  const L0 = o - mx, L1 = e + mx, A0 = s - my, A1 = n + my, c0 = t.centro, kx = 111320 * Math.cos(c0[0] * Math.PI / 180), ky = 110540;
+  return { px: ([lat, lon]) => [(lon - L0) / (L1 - L0) * N_ANT, (A1 - lat) / (A1 - A0) * N_ANT], mPerPx: [(L1 - L0) * kx / N_ANT, (A1 - A0) * ky / N_ANT], c0, kx, ky };
+}
+// dispone i moduli e li disegna sul canvas; t.reg = { dx, dy (m verso est/nord), rot (gradi), flip, n } dall'editor
+function disegnaAnteprima(t, cv) {
+  const x = cv.getContext("2d"), N = N_ANT, g = geoAnt(t), R = t.reg || {};
+  cv.width = cv.height = N; x.drawImage(t.foto, 0, 0, N, N);
+  const { c0, kx, ky } = g;
+  const m = t.coords.map(([lat, lon]) => [(lon - c0[1]) * kx, (lat - c0[0]) * ky]);
+  let best = 0, ang = 0;
+  for (let i = 0; i < m.length - 1; i++) { const dx = m[i + 1][0] - m[i][0], dy = m[i + 1][1] - m[i][1], l = Math.hypot(dx, dy); if (l > best) { best = l; ang = Math.atan2(dy, dx); } }
+  ang += (R.rot || 0) * Math.PI / 180;
+  const cs = Math.cos(-ang), sn = Math.sin(-ang), rot = ([a, b]) => [a * cs - b * sn, a * sn + b * cs], torna = ([a, b]) => [a * Math.cos(ang) - b * Math.sin(ang), a * Math.sin(ang) + b * Math.cos(ang)];
+  const r = m.map(rot), xs = r.map((p) => p[0]), ys = r.map((p) => p[1]);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  // casa: solo la metà del tetto rivolta più a sud (o l'altra, se si cambia falda); capannone: tutto il tetto
+  if (!t.azienda) { const meta = (y0 + y1) / 2, giu = (rot([0, -1])[1] < 0) !== !!R.flip; if (giu) y1 = meta - 0.2; else y0 = meta + 0.2; }
+  const dentro = (p) => { let ok = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) ok = !ok; } return ok; };
+  const LW = 1.72, LH = 1.13, G = 0.04, BORDO = 0.6, quanti = R.n || Math.max(1, Math.round(kwpBase(t) / W_MOD));
+  const libere = [], cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  for (let yy = y0 + BORDO; yy + LH <= y1 - BORDO && libere.length < 4000; yy += LH + G)
+    for (let xx = x0 + BORDO; xx + LW <= x1 - BORDO && libere.length < 4000; xx += LW + G) {
+      const ang4 = [[xx, yy], [xx + LW, yy], [xx + LW, yy + LH], [xx, yy + LH]];
+      if (ang4.every((p) => dentro(p) && dentro([p[0] + (p[0] < cx ? -BORDO : BORDO), p[1]]) && dentro([p[0], p[1] + (p[1] < cy ? -BORDO : BORDO)]))) libere.push(ang4);
+    }
+  // se servono più moduli di quelli che stanno nel tetto (aggiunti a mano), la griglia continua oltre: li vedi e li sposti tu
+  if (libere.length < quanti) for (let yy = y0 + BORDO; libere.length < quanti && yy < y1 + 40; yy += LH + G) for (let xx = x0 + BORDO; libere.length < quanti && xx + LW <= x1 - BORDO; xx += LW + G) { const q = [[xx, yy], [xx + LW, yy], [xx + LW, yy + LH], [xx, yy + LH]]; if (!libere.some((l) => l[0][0] === xx && l[0][1] === yy)) libere.push(q); }
+  const dist = (q) => { const mx2 = Math.abs((q[0][0] + q[2][0]) / 2 - cx) / Math.max(1, x1 - x0), my2 = Math.abs((q[0][1] + q[2][1]) / 2 - cy) / Math.max(1, y1 - y0); return Math.max(mx2, my2) * 1000 + mx2 + my2; };
+  const moduli = libere.sort((a2, b2) => dist(a2) - dist(b2)).slice(0, quanti);
+  const aPx = ([a, b]) => { const [ex, no] = torna([a, b]); return g.px([c0[0] + (no + (R.dy || 0)) / ky, c0[1] + (ex + (R.dx || 0)) / kx]); };
+  x.lineWidth = 2; x.setLineDash([8, 6]); x.strokeStyle = "rgba(255,255,255,.85)"; x.beginPath(); t.coords.forEach((p, i) => { const [a, b] = g.px(p); i ? x.lineTo(a, b) : x.moveTo(a, b); }); x.closePath(); x.stroke(); x.setLineDash([]);
+  moduli.forEach((q) => { const P = q.map(aPx); x.beginPath(); P.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fillStyle = "rgba(20,40,84,.93)"; x.fill(); x.strokeStyle = "rgba(160,190,240,.9)"; x.lineWidth = 1.2; x.stroke();
+    x.strokeStyle = "rgba(160,190,240,.35)"; x.lineWidth = 0.8; for (let k = 1; k < 3; k++) { const u = k / 3, A = [P[0][0] + (P[1][0] - P[0][0]) * u, P[0][1] + (P[1][1] - P[0][1]) * u], B = [P[3][0] + (P[2][0] - P[3][0]) * u, P[3][1] + (P[2][1] - P[3][1]) * u]; x.beginPath(); x.moveTo(...A); x.lineTo(...B); x.stroke(); } });
+  if (moduli.length) {
+    const testo = `${moduli.length} moduli · ${kwpIt(Math.round(moduli.length * W_MOD * 10) / 10)} kWp`; x.font = "bold 26px system-ui,sans-serif"; const tw = x.measureText(testo).width;
+    x.fillStyle = "rgba(247,181,0,.95)"; x.fillRect(14, N - 54, tw + 28, 40); x.fillStyle = "#1b1300"; x.fillText(testo, 28, N - 25);
+  }
+  return moduli.length;
+}
 async function anteprimaTetto(t) {
   if (t.anteprima !== undefined) return t.anteprima;
   t.anteprima = null;
-  try {
-    const { img } = await chiama({ azione: "foto", livello: $("livello").value, bbox: t.bbox });
-    const foto = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = img; });
-    const N = 640, cv = document.createElement("canvas"); cv.width = cv.height = N; const x = cv.getContext("2d");
-    x.drawImage(foto, 0, 0, N, N);
-    // stessa inquadratura della funzione: margine del 25% più un poco
-    const [o, s, e, n] = t.bbox, mx = (e - o) * 0.25 + 0.00004, my = (n - s) * 0.25 + 0.00003;
-    const L0 = o - mx, L1 = e + mx, A0 = s - my, A1 = n + my;
-    const px = ([lat, lon]) => [(lon - L0) / (L1 - L0) * N, (A1 - lat) / (A1 - A0) * N];
-    // il tetto in metri (x verso est, y verso nord), ruotato sul lato più lungo
-    const c0 = t.centro, kx = 111320 * Math.cos(c0[0] * Math.PI / 180), ky = 110540;
-    const m = t.coords.map(([lat, lon]) => [(lon - c0[1]) * kx, (lat - c0[0]) * ky]);
-    let best = 0, ang = 0;
-    for (let i = 0; i < m.length - 1; i++) { const dx = m[i + 1][0] - m[i][0], dy = m[i + 1][1] - m[i][1], l = Math.hypot(dx, dy); if (l > best) { best = l; ang = Math.atan2(dy, dx); } }
-    const cs = Math.cos(-ang), sn = Math.sin(-ang), rot = ([a, b]) => [a * cs - b * sn, a * sn + b * cs], torna = ([a, b]) => [a * Math.cos(ang) - b * Math.sin(ang), a * Math.sin(ang) + b * Math.cos(ang)];
-    const r = m.map(rot), xs = r.map((p) => p[0]), ys = r.map((p) => p[1]);
-    let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    // casa: solo la metà del tetto rivolta più a sud (la falda al sole); capannone: tutto il tetto
-    if (!t.azienda) { const meta = (y0 + y1) / 2; if (rot([0, -1])[1] < 0) y1 = meta - 0.2; else y0 = meta + 0.2; }
-    const dentro = (p) => { let ok = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) ok = !ok; } return ok; };
-    const LW = 1.72, LH = 1.13, G = 0.04, BORDO = 0.6, quanti = Math.max(1, Math.round(kwpNuovo(t) / W_MOD));
-    // tutte le posizioni possibili sulla griglia, poi il blocco più compatto al centro della falda
-    const libere = [], cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    for (let yy = y0 + BORDO; yy + LH <= y1 - BORDO && libere.length < 4000; yy += LH + G)
-      for (let xx = x0 + BORDO; xx + LW <= x1 - BORDO && libere.length < 4000; xx += LW + G) {
-        const ang4 = [[xx, yy], [xx + LW, yy], [xx + LW, yy + LH], [xx, yy + LH]];
-        if (ang4.every((p) => dentro(p) && dentro([p[0] + (p[0] < cx ? -BORDO : BORDO), p[1]]) && dentro([p[0], p[1] + (p[1] < cy ? -BORDO : BORDO)]))) libere.push(ang4);
-      }
-    // distanza «a rettangolo», proporzionata alla falda: il blocco cresce come un rettangolo, non come un ovale
-    const dist = (q) => { const mx2 = Math.abs((q[0][0] + q[2][0]) / 2 - cx) / Math.max(1, x1 - x0), my2 = Math.abs((q[0][1] + q[2][1]) / 2 - cy) / Math.max(1, y1 - y0); return Math.max(mx2, my2) * 1000 + mx2 + my2; };
-    const moduli = libere.sort((a2, b2) => dist(a2) - dist(b2)).slice(0, quanti);
-    const aPx = ([a, b]) => { const [ex, no] = torna([a, b]); return px([c0[0] + no / ky, c0[1] + ex / kx]); };
-    // contorno del tetto e moduli
-    x.lineWidth = 2; x.setLineDash([8, 6]); x.strokeStyle = "rgba(255,255,255,.85)"; x.beginPath(); t.coords.forEach((p, i) => { const [a, b] = px(p); i ? x.lineTo(a, b) : x.moveTo(a, b); }); x.closePath(); x.stroke(); x.setLineDash([]);
-    moduli.forEach((q) => { const P = q.map(aPx); x.beginPath(); P.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fillStyle = "rgba(20,40,84,.93)"; x.fill(); x.strokeStyle = "rgba(160,190,240,.9)"; x.lineWidth = 1.2; x.stroke();
-      x.strokeStyle = "rgba(160,190,240,.35)"; x.lineWidth = 0.8; for (let k = 1; k < 3; k++) { const u = k / 3, A = [P[0][0] + (P[1][0] - P[0][0]) * u, P[0][1] + (P[1][1] - P[0][1]) * u], B = [P[3][0] + (P[2][0] - P[3][0]) * u, P[3][1] + (P[2][1] - P[3][1]) * u]; x.beginPath(); x.moveTo(...A); x.lineTo(...B); x.stroke(); } });
-    if (!moduli.length) return t.anteprima = null;
-    // targhetta
-    const testo = `${moduli.length} moduli · ${kwpIt(Math.round(moduli.length * W_MOD * 10) / 10)} kWp`; x.font = "bold 26px system-ui,sans-serif"; const tw = x.measureText(testo).width;
-    x.fillStyle = "rgba(247,181,0,.95)"; x.fillRect(14, N - 54, tw + 28, 40); x.fillStyle = "#1b1300"; x.fillText(testo, 28, N - 25);
-    t.anteprima = { img: cv.toDataURL("image/jpeg", 0.86), moduli: moduli.length };
-  } catch (err) { console.warn("anteprima", err); t.anteprima = null; }
+  try { await fotoDi(t); const cv = document.createElement("canvas"), n = disegnaAnteprima(t, cv); t.anteprima = n ? { img: cv.toDataURL("image/jpeg", 0.86), moduli: n } : null; }
+  catch (err) { console.warn("anteprima", err); t.anteprima = null; }
   return t.anteprima;
 }
+// --- editor dell'anteprima: sposta, ruota, più/meno moduli, cambia falda ---
+let inModifica = null;
+async function apriEditor(t) {
+  inModifica = t; t.reg = t.reg || { dx: 0, dy: 0, rot: 0, flip: false, n: null };
+  $("editor").hidden = false; $("edTitolo").textContent = t.indirizzo || "Tetto"; $("edStato").textContent = "Carico la foto aerea…";
+  try { await fotoDi(t); $("edStato").textContent = "Trascina i pannelli col dito o usa i comandi."; ridisegnaEditor(); }
+  catch { $("edStato").textContent = "Foto aerea non disponibile per questo tetto."; }
+}
+function ridisegnaEditor() { const t = inModifica; if (!t || !t.foto) return; const n = disegnaAnteprima(t, $("edCanvas")); $("edNum").textContent = `${n} moduli · ${kwpIt(Math.round(n * W_MOD * 10) / 10)} kWp · ~${euroIt(kwhNuovo(t))} kWh/anno`; }
+function cambiaReg(fn) { const t = inModifica; if (!t) return; fn(t.reg); t.anteprima = undefined; ridisegnaEditor(); }
+document.querySelectorAll("[data-ed]").forEach((b) => b.onclick = () => {
+  const k = b.dataset.ed, t = inModifica; if (!t) return;
+  const base = Math.max(1, Math.round(kwpBase(t) / W_MOD));
+  if (k === "su") cambiaReg((r) => r.dy += 0.5); if (k === "giu") cambiaReg((r) => r.dy -= 0.5);
+  if (k === "sx") cambiaReg((r) => r.dx -= 0.5); if (k === "dx") cambiaReg((r) => r.dx += 0.5);
+  if (k === "rotSx") cambiaReg((r) => r.rot += 5); if (k === "rotDx") cambiaReg((r) => r.rot -= 5);
+  if (k === "piu") cambiaReg((r) => r.n = (r.n || base) + 1); if (k === "meno") cambiaReg((r) => r.n = Math.max(1, (r.n || base) - 1));
+  if (k === "falda") cambiaReg((r) => r.flip = !r.flip);
+  if (k === "rifai") cambiaReg((r) => Object.assign(r, { dx: 0, dy: 0, rot: 0, flip: false, n: null }));
+  if (k === "fatto") { const n = disegnaAnteprima(t, $("edCanvas")); t.anteprima = n ? { img: $("edCanvas").toDataURL("image/jpeg", 0.86), moduli: n } : null; t.sistemata = true; $("editor").hidden = true; inModifica = null; disegna(); }
+});
+// trascinare con il dito o il mouse: i pixel diventano metri
+(() => { const cv = $("edCanvas"); let da = null;
+  cv.addEventListener("pointerdown", (e) => { if (!inModifica) return; da = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", (e) => { if (!da || !inModifica) return; const sc = N_ANT / cv.clientWidth, g = geoAnt(inModifica), ddx = (e.clientX - da[0]) * sc * g.mPerPx[0], ddy = -(e.clientY - da[1]) * sc * g.mPerPx[1]; da = [e.clientX, e.clientY]; cambiaReg((r) => { r.dx += ddx; r.dy += ddy; }); });
+  ["pointerup", "pointercancel"].forEach((ev) => cv.addEventListener(ev, () => { da = null; }));
+})();
 function codiceTetto(t) { let h = 2166136261; for (const c of chiaveInd(t)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).toUpperCase(); }
 function qrDataUrl(testo) { const q = qrcode(0, "M"); q.addData(testo); q.make(); return q.createDataURL(6, 2); }
 $("pdf").onclick = async () => {
