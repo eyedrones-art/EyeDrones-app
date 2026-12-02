@@ -10,76 +10,116 @@
 <!-- tutto ospitato qui: nessuna libreria o carattere caricato da servizi esterni (niente CDN, niente Google Fonts) -->
 <link rel="stylesheet" href="/tetti/lib/leaflet.css">
 <style>
-:root{--bg:#ffffff;--pan:#f2f5f7;--ink:#111820;--tenue:#566270;--linea:#dde3e8;--blu:#1f4fa3;--giallo:#ffc21a;--verde:#178a4c;--rosso:#c2362f;--su-giallo:#111820;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101418;--pan:#1a2027;--ink:#e9eef2;--tenue:#9fabb6;--linea:#2c353f;--blu:#6f9bff;--verde:#4fd08a;--rosso:#ff7b73;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#101418;--pan:#1a2027;--ink:#e9eef2;--tenue:#9fabb6;--linea:#2c353f;--blu:#6f9bff;--verde:#4fd08a;--rosso:#ff7b73;color-scheme:dark}
+/* Tetti solari · identità: il pannello fotovoltaico (blu notte con la griglia delle celle) e il sole (giallo ambra) */
+:root{--bg:#f6f4ee;--carta:#ffffff;--pan:#eef1f5;--ink:#132033;--tenue:#5a6676;--linea:#e1e5ea;--notte:#0e2440;--notte2:#16365e;--sole:#f7b500;--sole2:#ff8a00;--su-sole:#1b1300;--blu:#1f55b8;--verde:#14894a;--rosso:#c2362f;--ombra:0 1px 2px rgba(19,32,51,.06),0 8px 24px -12px rgba(19,32,51,.18);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1118;--carta:#121a24;--pan:#1a2430;--ink:#e8edf3;--tenue:#9aa7b5;--linea:#26313e;--blu:#79a4ff;--verde:#4fd08a;--rosso:#ff7b73;--ombra:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.7);color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c1118;--carta:#121a24;--pan:#1a2430;--ink:#e8edf3;--tenue:#9aa7b5;--linea:#26313e;--blu:#79a4ff;--verde:#4fd08a;--rosso:#ff7b73;--ombra:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.7);color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-.band{padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.band{padding-block:0 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .dentro{max-width:1280px;margin:0 auto}
-h1{font:800 clamp(26px,4vw,40px)/1.08 "Avenir Next","Segoe UI",system-ui,sans-serif;margin:0 0 6px;letter-spacing:-.02em}
-h2{font:800 19px/1.2 "Avenir Next","Segoe UI",system-ui,sans-serif;margin:0 0 10px}
+h1{font:800 clamp(28px,4.4vw,44px)/1.04 "Avenir Next","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;margin:0;letter-spacing:-.025em;text-wrap:balance}
+h2{font:800 18px/1.2 "Avenir Next","Segoe UI",system-ui,sans-serif;margin:0 0 12px;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
+h2 .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--sole);color:var(--su-sole);display:grid;place-items:center;font-size:14px}
 .tenue{color:var(--tenue)}.piccolo{font-size:13px}
-.passi{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
-.passi span{background:var(--pan);border-radius:99px;padding:5px 11px;font-size:13px;font-weight:600}
-.passi span.attivo{background:var(--ink);color:var(--bg)}
-.griglia{display:grid;gap:16px;margin-top:16px}
-@media(min-width:980px){.griglia{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
-.scheda{border:1px solid var(--linea);border-radius:14px;padding:14px;background:var(--bg)}
-#mappa{height:min(62vh,560px);border-radius:12px;border:1px solid var(--linea);z-index:0}
+
+/* l'intestazione: un pannello solare */
+.eroe{position:relative;overflow:hidden;color:#eef4ff;background:var(--notte);border-radius:0 0 26px 26px;margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0;padding:22px max(16px,env(safe-area-inset-left,0px)) 26px;
+  background-image:radial-gradient(420px 260px at 92% -10%,rgba(247,181,0,.55),transparent 70%),linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(160deg,var(--notte2),var(--notte));background-size:auto,34px 34px,34px 34px,auto}
+.eroe .dentro{position:relative}
+.marchio{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em;font-size:13px;text-transform:uppercase;color:#cfe0ff}
+.marchio svg{width:30px;height:30px;flex:none}
+.eroe h1{margin-top:16px;color:#fff}
+.di-chi{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:700 13px system-ui,sans-serif;letter-spacing:.02em;color:var(--su-sole);background:var(--sole);border-radius:99px;padding:4px 12px}
+.di-chi::before{content:"☀";font-size:13px}
+.eroe p{color:#c8d6ea;max-width:68ch;margin:10px 0 0;font-size:15.5px}
+.passi{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;counter-reset:p}
+.passi span{display:inline-flex;align-items:center;gap:7px;border-radius:99px;padding:5px 12px 5px 5px;font-size:13px;font-weight:700;background:rgba(255,255,255,.08);color:#c8d6ea;border:1px solid rgba(255,255,255,.12)}
+.passi span::before{counter-increment:p;content:counter(p);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);font-size:12px}
+.passi span.attivo{background:#fff;color:var(--notte);border-color:#fff}
+.passi span.attivo::before{background:var(--sole);color:var(--su-sole)}
+
+/* schede */
+.griglia{display:grid;gap:16px;margin-top:18px}
+@media(min-width:980px){.griglia{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}}
+.scheda{border:1px solid var(--linea);border-radius:20px;padding:16px;background:var(--carta);box-shadow:var(--ombra)}
+#mappa{height:min(60vh,560px);border-radius:14px;border:1px solid var(--linea);z-index:0}
 .riga{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-button{font:600 14px system-ui,sans-serif;border-radius:10px;padding:10px 14px;cursor:pointer;border:1px solid var(--linea);background:var(--bg);color:var(--ink);min-height:42px}
-button.primo{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-button:disabled{opacity:.5;cursor:default}
-input,select,textarea{font:15px system-ui,sans-serif;border:1px solid var(--linea);border-radius:10px;padding:9px 11px;background:var(--bg);color:var(--ink);width:100%}
-label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--tenue)}
-.campi{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-.stato{font-size:13.5px;color:var(--tenue);margin-top:8px;min-height:20px}
+button{font:700 14px system-ui,sans-serif;border-radius:12px;padding:10px 15px;cursor:pointer;border:1px solid var(--linea);background:var(--carta);color:var(--ink);min-height:44px;transition:transform .12s,box-shadow .12s,background .12s}
+button:hover:not(:disabled){box-shadow:0 4px 14px -6px rgba(19,32,51,.35)}
+button:active:not(:disabled){transform:translateY(1px)}
+button.primo{background:linear-gradient(135deg,var(--sole),var(--sole2));color:var(--su-sole);border-color:transparent}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--sole) 70%,transparent);outline-offset:2px}
+input,select,textarea{font:15px system-ui,sans-serif;border:1px solid var(--linea);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink);width:100%}
+label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:var(--tenue)}
+.campi{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.stato{font-size:13.5px;color:var(--tenue);margin-top:10px;min-height:20px}
 .stato.errore{color:var(--rosso)}
-.barra{height:8px;border-radius:99px;background:var(--pan);overflow:hidden;margin-top:8px}.barra i{display:block;height:100%;width:0;background:var(--giallo);transition:width .3s}
-.numeri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-.numeri div{background:var(--pan);border-radius:10px;padding:8px 10px}.numeri b{display:block;font:800 22px "Avenir Next","Segoe UI",system-ui,sans-serif}
-.filtri{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.filtri button{min-height:34px;padding:6px 11px;font-size:13px}.filtri button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.elenco{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow:auto;padding-right:2px}
-.tetto{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;border:1px solid var(--linea);border-radius:12px;padding:8px;align-items:start}
-.tetto.sel{outline:2px solid var(--giallo)}
-.tetto img{width:72px;height:72px;object-fit:cover;border-radius:8px;background:var(--pan)}
+.barra{height:10px;border-radius:99px;background:var(--pan);overflow:hidden;margin-top:10px}.barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sole),var(--sole2));transition:width .3s}
+.numeri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+.numeri div{background:var(--notte);color:#c8d6ea;border-radius:14px;padding:10px 12px;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:16px 16px}
+.numeri b{display:block;font:800 26px/1.1 "Avenir Next","Segoe UI",system-ui,sans-serif;color:var(--sole)}
+.numeri .piccolo{color:#c8d6ea}
+.filtri{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.filtri button{min-height:34px;padding:6px 12px;font-size:13px;border-radius:99px}.filtri button[aria-pressed=true]{background:var(--ink);color:var(--carta);border-color:var(--ink)}
+.elenco{display:flex;flex-direction:column;gap:8px;max-height:540px;overflow:auto;padding:2px}
+.tetto{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;border:1px solid var(--linea);border-radius:14px;padding:8px;align-items:start;background:var(--carta);transition:border-color .15s}
+.tetto:hover{border-color:color-mix(in srgb,var(--sole) 55%,var(--linea))}
+.tetto.sel{outline:2px solid var(--sole);outline-offset:1px}
+.tetto img{width:76px;height:76px;object-fit:cover;border-radius:10px;background:var(--pan)}
 .tetto .ind{font-weight:700;font-size:14px}
 .tetto input.ind{font-weight:600;padding:5px 8px;font-size:13.5px}
-.pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:99px;padding:1px 8px;margin-right:4px}
-.pill.si{background:#ffc21a33;color:#8a6200}.pill.osm{background:#1f4fa322;color:var(--blu)}.pill.no{background:var(--pan);color:var(--tenue)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pill.si{color:var(--giallo)}}
+.pill{display:inline-block;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;margin-right:4px}
+.pill.si{background:color-mix(in srgb,var(--sole) 25%,transparent);color:#8a5a00}.pill.osm{background:color-mix(in srgb,var(--blu) 15%,transparent);color:var(--blu)}.pill.no{background:var(--pan);color:var(--tenue)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pill.si{color:var(--sole)}}
+:root[data-theme=dark] .pill.si{color:var(--sole)}
 .tetto .azioni{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;font-size:13px}
-.tetto .azioni label{flex-direction:row;align-items:center;gap:5px;color:var(--ink)}
+.tetto .azioni label{flex-direction:row;align-items:center;gap:5px;color:var(--ink);font-weight:500}
 .tetto .azioni input{width:auto}
-.avviso{background:var(--pan);border-radius:12px;padding:10px 12px;font-size:13.5px}
-.accesso{max-width:460px;margin:8vh auto}
+.avviso{background:color-mix(in srgb,var(--blu) 8%,var(--carta));border:1px solid color-mix(in srgb,var(--blu) 20%,var(--linea));border-radius:14px;padding:12px 14px;font-size:13.5px}
+details{border-top:1px dashed var(--linea);padding-top:10px}
 details summary{cursor:pointer;font-weight:700}
-.chk{display:flex;flex-wrap:wrap;gap:8px 16px}.chk label{flex-direction:row;gap:6px;color:var(--ink);font-size:14px}.chk input{width:auto}
-.di-chi{display:block;font-size:.55em;font-weight:600;opacity:.75;margin-top:4px}
+.chk{display:flex;flex-wrap:wrap;gap:8px}.chk label{flex-direction:row;align-items:center;gap:7px;color:var(--ink);font-size:14px;font-weight:600;border:1px solid var(--linea);border-radius:99px;padding:7px 12px;background:var(--bg);cursor:pointer}
+.chk label:has(input:checked){border-color:var(--sole);background:color-mix(in srgb,var(--sole) 14%,var(--carta))}
+.chk input{width:auto;accent-color:var(--sole2)}
+.piede{margin-top:18px;display:flex;gap:10px;align-items:flex-start}
+
+/* accesso */
+.accesso{max-width:440px;margin:10vh auto 0;padding:0;overflow:hidden}
+.accesso .alto{background:var(--notte);color:#fff;padding:22px 20px 20px;background-image:radial-gradient(260px 180px at 100% 0,rgba(247,181,0,.6),transparent 70%),linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:auto,26px 26px,26px 26px}
+.accesso .alto h1{font-size:30px;margin-top:14px;color:#fff}
+.accesso .basso{padding:18px 20px 20px}
+.accesso .basso p{margin:0 0 12px}
 </style>
 </head>
 <body>
 <div class="band"><div class="dentro">
 
 <section id="accesso" class="accesso scheda">
-  <h1>Tetti solari in zona<span class="di-chi" hidden></span></h1>
+  <div class="alto"><div class="marchio"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="24" cy="8" r="5" fill="#f7b500"/><g stroke="#f7b500" stroke-width="1.6" stroke-linecap="round"><path d="M24 0.8v1.6M30.6 8h1.6M28.7 3.3l1.1-1.1"/></g><path d="M3 27l5-13h17l-5 13z" fill="#2e6fd6" stroke="#cfe0ff" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.6 20.5h14M6.3 24h14M13.5 14l-3.6 13M19.3 14l-3.6 13" stroke="#cfe0ff" stroke-width="1" opacity=".8"/></svg>Tetti solari</div>
+  <h1>Tetti solari in zona</h1><span class="di-chi" hidden></span></div>
+  <div class="basso">
   <p class="tenue">Pagina riservata. Scrivi il codice d'accesso che ti è stato dato.</p>
   <form id="formAccesso" class="riga" style="margin-top:10px">
     <input id="codice" type="password" autocomplete="current-password" placeholder="Codice d'accesso" style="flex:1 1 220px" aria-label="Codice d'accesso">
     <button class="primo" type="submit">Entra</button>
   </form>
   <div id="statoAccesso" class="stato"></div>
+  </div>
 </section>
 
 <main id="app" hidden>
-  <h1>Tetti solari in zona<span class="di-chi" hidden></span></h1>
-  <p class="tenue" style="max-width:70ch;margin:0">L'AI guarda le foto aeree pubbliche della zona, trova i tetti con i pannelli, ricava l'indirizzo e prepara le lettere per proporre la manutenzione. Una persona controlla l'elenco prima di spedire.</p>
-  <div class="passi" id="passi"><span data-p="1" class="attivo">1 · La zona</span><span data-p="2">2 · Edifici</span><span data-p="3">3 · L'AI cerca</span><span data-p="4">4 · Controllo</span><span data-p="5">5 · Lettere</span></div>
+  <header class="eroe"><div class="dentro">
+  <div class="marchio"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="24" cy="8" r="5" fill="#f7b500"/><g stroke="#f7b500" stroke-width="1.6" stroke-linecap="round"><path d="M24 0.8v1.6M30.6 8h1.6M28.7 3.3l1.1-1.1"/></g><path d="M3 27l5-13h17l-5 13z" fill="#2e6fd6" stroke="#cfe0ff" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.6 20.5h14M6.3 24h14M13.5 14l-3.6 13M19.3 14l-3.6 13" stroke="#cfe0ff" stroke-width="1" opacity=".8"/></svg>Tetti solari</div>
+  <h1>Tetti solari in zona</h1><span class="di-chi" hidden></span>
+  <p>L'AI guarda le foto aeree pubbliche della zona, trova i tetti con i pannelli, ricava l'indirizzo e prepara le lettere per proporre la manutenzione. Una persona controlla l'elenco prima di spedire.</p>
+  <div class="passi" id="passi"><span data-p="1" class="attivo">La zona</span><span data-p="2">Edifici</span><span data-p="3">L'AI cerca</span><span data-p="4">Controllo</span><span data-p="5">Lettere</span></div>
+  </div></header>
 
   <div class="griglia">
     <div class="scheda">
+      <h2><span class="n">1</span>Scegli la zona</h2>
       <div class="riga" style="margin-bottom:10px">
         <input id="cerca" placeholder="Cerca comune o via (es. Pinerolo)" style="flex:1 1 220px" aria-label="Cerca un posto">
         <button id="vai" type="button">🔎 Vai</button>
@@ -108,7 +148,7 @@ details summary{cursor:pointer;font-weight:700}
     </div>
 
     <div class="scheda">
-      <h2>Tetti con i pannelli</h2>
+      <h2><span class="n">2</span>Tetti con i pannelli</h2>
       <div class="numeri"><div><b id="nTrovati">0</b><span class="piccolo tenue">tetti con pannelli</span></div><div><b id="nKwp">0</b><span class="piccolo tenue">kWp stimati</span></div><div><b id="nLettere">0</b><span class="piccolo tenue">lettere pronte</span></div></div>
       <div class="filtri" role="group" aria-label="Filtro"><button type="button" data-f="pannelli" aria-pressed="true">Con pannelli</button><button type="button" data-f="tutti" aria-pressed="false">Tutti</button><button type="button" data-f="case" aria-pressed="false">Case</button><button type="button" data-f="aziende" aria-pressed="false">Aziende</button></div>
       <div id="elenco" class="elenco"><p class="tenue piccolo">Qui compare l'elenco dopo la ricerca.</p></div>
@@ -120,7 +160,7 @@ details summary{cursor:pointer;font-weight:700}
   </div>
 
   <section class="scheda" style="margin-top:16px">
-    <h2>La lettera</h2>
+    <h2><span class="n">3</span>La lettera</h2>
     <div class="campi">
       <label>Azienda<input id="azNome" placeholder="es. Rossi Impianti srl"></label>
       <label>Indirizzo dell'azienda<input id="azIndirizzo" placeholder="via, CAP, comune"></label>
