@@ -24,7 +24,7 @@ function comePagare(o, b) {
   let link = grezzo && (HOST[o.metodo] || HOST.vecchio).test(grezzo) ? grezzo : null;
   // PayPal.me: l'importo si scrive nel link
   try { const u = new URL(link); if (/(^|\.)paypal\.me$/i.test(u.hostname) && u.pathname.split("/").filter(Boolean).length === 1) link = link.replace(/\/$/, "") + "/" + Number(o.totale).toFixed(2) + "EUR"; } catch {}
-  const poi = o.metodo ? " Poi tocca «Ho pagato» nella pagina dell'ordine." : "";
+  const poi = o.metodo ? " Poi tocca «Ho pagato» nella pagina dell'ordine: il produttore controlla e conferma." : "";
   if (o.metodo === "satispay") {
     const chi = b.satispay_chi ? ` cerca «${b.satispay_chi}»,` : "";
     return { testo: `Ora puoi pagare ${euro(o.totale)} € con Satispay:${chi} scrivi l'importo e nel messaggio il codice ${o.codice}.${poi}`, link };

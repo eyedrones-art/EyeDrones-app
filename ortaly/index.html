@@ -235,6 +235,8 @@ form.nuovo input,form.nuovo select{border:1px solid var(--bordo);border-radius:1
 .da-consegnare h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}.da-consegnare h3 span{background:var(--foglia);color:var(--bianco);border-radius:99px;padding:1px 9px;font-size:14px}
 .dc-riga{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--bordo);padding-top:8px}
 .dc-riga>div{min-width:0;display:grid}.dc-riga small{color:var(--tenue);font-size:12.5px}
+.dc-controlla,.controlla{background:color-mix(in srgb,var(--foglia) 9%,var(--bianco));border:1.5px solid color-mix(in srgb,var(--foglia) 40%,transparent);border-radius:12px;padding:10px 12px;font-size:14px;display:grid;gap:6px}
+.dc-controlla[hidden]{display:none!important}.dc-controlla .azioni .si,.controlla .azioni .si{min-height:44px;padding:0 14px;font-size:14.5px}
 .dc-riga .si{flex:0 0 auto;min-height:48px;padding:0 16px;font-size:15px;font-weight:800;border:0;border-radius:12px;background:var(--foglia);color:var(--bianco)}
 form.nuovo label.scelta{display:flex;font-weight:600}
 form.nuovo .scelta input{width:18px;height:18px;flex:none;padding:0}
@@ -1172,19 +1174,21 @@ function boxPagaCliente(o,segreto){if(["annullato","non_ritirato"].includes(o.st
   if(o.pagamento!=="online")return `<p class="nota">${M?M[0]+" Paghi "+M[2]:"💶 Paghi"} al produttore alla consegna o al ritiro.${o.pagato?" ✅ Pagato.":""}</p>`;
   if(o.indicativo&&!(o.pesato&&o.peso_ok==="ok")&&!o.pagato)return "";
   const con=M?M[2]:"online";
-  if(o.pagato)return `<div class="rec" style="margin-top:10px">✅ <b>${o.pagato_da==="cliente"?"Hai segnato «Ho pagato»":"Pagamento ricevuto dal produttore"}</b>${o.pagato_da==="cliente"?`<div class="nota" style="margin:0">Se al produttore non arriva, te lo diciamo qui.</div>`:""}</div>`;
+  if(o.pagato)return `<div class="rec" style="margin-top:10px">✅ <b>Pagamento arrivato al produttore</b></div>`;
+  if(o.segnalato)return `<div class="rec" style="margin-top:10px">⏳ <b>Hai segnalato il pagamento di ${euro(o.totale)}</b><div class="nota" style="margin:0">${o.contestato?"Il produttore aveva detto che non era arrivato: ora lo ricontrolla.":"Il produttore lo controlla nella sua app e lo conferma."}</div></div>`;
   if(o.stato==="nuovo")return `<div class="rec" style="margin-top:10px"><b>Da pagare ${con}: ${euro(o.totale)}</b><div class="nota" style="margin:0">Potrai pagare quando il produttore accetta l'ordine: ti avvisiamo.</div></div>`;
   const imp=Number(o.totale).toFixed(2).replace(".",","),b=o.bottega,link=linkPaga(b.link_pagamento,o.totale);
   let come;
   if(o.metodo==="satispay")come=`<ol class="passi-paga"><li><span>${link?`<a class="piu" href="${esc(link)}" target="_blank" rel="noopener">📱 Apri Satispay</a>`:"Apri l'app Satispay"}${b.satispay_chi?` e cerca <b>${esc(b.satispay_chi)}</b>`:""}</span>${b.satispay_chi?copiaBtn(b.satispay_chi):""}</li><li><span>Scrivi l'importo <b>${imp} €</b></span>${copiaBtn(imp)}</li><li><span>Nel messaggio scrivi <b>${esc(o.codice)}</b></span>${copiaBtn(o.codice)}</li></ol>`;
   else if(link)come=`<a class="piu" style="text-decoration:none;justify-self:start" href="${esc(link)}" target="_blank" rel="noopener">${M?M[0]:"💳"} Paga ora ${euro(o.totale)}</a><ol class="passi-paga"><li><span>Nella causale scrivi <b>${esc(o.codice)}</b></span>${copiaBtn(o.codice)}</li></ol>`;
   else come=`<p class="nota" style="margin:0">Il produttore ti scrive nella chat come pagare.</p>`;
-  return `<div class="rec paga-box" style="margin-top:10px">${o.contestato?`<div class="segn">⚠️ Il produttore dice che il pagamento non gli è arrivato: controlla e scrivigli nella chat.</div>`:""}<div class="paga-testa"><span>Da pagare ${con}</span><b>${euro(o.totale)}</b></div>${come}<p class="nota" style="margin:0">Paghi direttamente al produttore.</p>${o.metodo?`<button class="grande" style="margin-top:2px" data-hopagato="${esc(segreto)}">✅ Ho pagato</button>`:""}</div>`}
+  return `<div class="rec paga-box" style="margin-top:10px">${o.contestato?`<div class="segn">⚠️ Il produttore dice che il pagamento non gli è arrivato: controlla e scrivigli nella chat. Finché non arriva conta come un ordine non pagato.</div>`:""}<div class="paga-testa"><span>Da pagare ${con}</span><b>${euro(o.totale)}</b></div>${come}<p class="nota" style="margin:0">Paghi direttamente al produttore.</p>${o.metodo?`<button class="grande" style="margin-top:2px" data-hopagato="${esc(segreto)}">✅ Ho pagato</button><p class="nota" style="margin:0">Toccalo dopo aver pagato: il produttore controlla nella sua app e conferma.</p>`:""}</div>`}
 // ordini del produttore: come pagano e se è pagato
 function rigaIncasso(o){const M=METODI[o.metodo];
   if(o.pagamento!=="online")return `<div style="font-size:13.5px">${M?M[0]+" "+M[1]:"💶 Alla consegna"}${o.pagato?" · <b>✅ pagato</b>":o.metodo&&["nuovo","accettato","pronto"].includes(o.stato)?` <small style="color:var(--tenue)">· con «Consegnato» è anche pagato</small>`:""}</div>`;
   const nome=M?M[0]+" "+M[1]:"💳 Online";
-  if(o.pagato)return `<div style="font-size:13.5px">${nome} · <b>✅ pagato</b>${o.pagato_da==="cliente"?` <small style="color:var(--tenue)">(lo dice il cliente)</small> · <button class="link" data-nonarrivato="${o.id}">Non mi è arrivato</button>`:""}</div>`;
+  if(o.pagato)return `<div style="font-size:13.5px">${nome} · <b>✅ pagato</b></div>`;
+  if(o.segnalato)return `<div class="controlla"><div>${nome} · <b>⏳ da controllare</b>: il cliente dice di aver pagato ${euro(o.totale)}${o.metodo==="satispay"||o.metodo==="paypal"?` con il codice <b>${esc(o.codice)}</b>. Guarda nella tua app ${METODI[o.metodo][1]}`:""}</div><div class="azioni"><button class="si" data-arrivato="${o.id}">✓ Arrivato</button><button data-nonarrivato="${o.id}">Non mi è arrivato</button></div></div>`;
   return `<div style="font-size:13.5px">${nome} · <b style="color:var(--pomodoro)">da pagare</b>${o.contestato?` <small style="color:var(--tenue)">(hai segnato «non arrivato»)</small>`:""} · <button class="link" data-pagato="${o.id}">Segna pagato</button></div>`}
 // metodi già scelti dalla bottega, o ricavati da «come ti pagano» di prima
 function metodiBottega(b){if(Array.isArray(b.metodi)&&b.metodi.length)return b.metodi;const m=[];if((b.pagamento||"consegna")!=="online")m.push("contanti");
@@ -1517,7 +1521,7 @@ function mostraVendo(){
       :`<div class="cliente"><span>Prima metti i tuoi prodotti con la foto, una volta sola. Poi ogni giorno qui tocchi quelli che hai al banco. <button class="link" data-scheda="prodotti">Metti il primo prodotto ›</button></span></div>`;
   }else if(vendoScheda==="ordini"){
     const daCons=mieiOrd.filter(o=>["accettato","pronto"].includes(o.stato)&&o.modo!=="spedizione");
-    const testaCons=daCons.length?`<div class="da-consegnare"><h3>Da consegnare <span>${daCons.length}</span></h3>${daCons.map(o=>`<div class="dc-riga"><div><b>${esc(o.cliente_nome)}</b><small>${esc(o.codice)} · ${euro(o.totale)} · ${METODI[o.metodo]?METODI[o.metodo][0]+" "+METODI[o.metodo][1]:o.pagamento==="online"?"💳 online":"💶 alla consegna"}${o.pagato?" ✅":o.pagamento==="online"?" · da pagare":""}</small></div><button class="si" data-stato="consegnato" data-o="${o.id}">✓ Consegnato</button></div>`).join("")}<p class="nota" style="margin:0">Un tocco quando lo consegni${daCons.some(o=>AL_BANCO.includes(o.metodo))?": con contanti o POS è anche pagato":""}. Se te ne dimentichi, si chiude da solo dopo 3 giorni.</p></div>`:"";
+    const testaCons=daCons.length?`<div class="da-consegnare"><h3>Da consegnare <span>${daCons.length}</span></h3>${daCons.map(o=>`<div class="dc-riga"><div><b>${esc(o.cliente_nome)}</b><small>${esc(o.codice)} · ${euro(o.totale)} · ${METODI[o.metodo]?METODI[o.metodo][0]+" "+METODI[o.metodo][1]:o.pagamento==="online"?"💳 online":"💶 alla consegna"}${o.pagato?" ✅":o.pagamento==="online"?(o.segnalato?" · ⏳ da controllare":" · da pagare"):""}</small></div>${o.pagamento==="online"&&!o.pagato&&o.segnalato?`<button class="si" data-controlla="${o.id}">✓ Consegnato</button></div><div class="dc-controlla" id="ctl-${o.id}" hidden><div>${METODI[o.metodo]?METODI[o.metodo][0]+" Controlla su "+METODI[o.metodo][1]:"💳 Controlla"}: <b>${euro(o.totale)}</b> con il codice <b>${esc(o.codice)}</b></div><div class="azioni"><button class="si" data-arrivato="${o.id}" data-consegna="1">✓ Arrivato, consegnato</button><button data-nonarrivato="${o.id}">Non mi è arrivato</button></div></div>`:`<button class="si" data-stato="consegnato" data-o="${o.id}">✓ Consegnato</button></div>`}`).join("")}<p class="nota" style="margin:0">Un tocco quando lo consegni${daCons.some(o=>AL_BANCO.includes(o.metodo))?": con contanti o POS è anche pagato":""}. Se te ne dimentichi, si chiude da solo dopo 3 giorni.</p></div>`:"";
     c.innerHTML=mieiOrd.length?testaCons+mieiOrd.map(o=>`<div class="ordine"><div class="su"><b>${esc(o.cliente_nome)}</b><span class="stato s-${o.stato}">${nomeStato(o)}</span></div>
       <ul class="righe">${(o.righe||[]).map(r=>`<li>${rigaTesto(r)}</li>`).join("")}</ul>
       ${o.indicativo&&["nuovo","accettato","pronto"].includes(o.stato)&&!o.pagato?boxPesata(o):""}
@@ -1628,7 +1632,7 @@ async function salvaProdotto(e){e.preventDefault();const err=$("nErr"),btn=e.tar
 const COL_ORDINI="id,codice,bottega,cliente_nome,modo,indirizzo,nota,righe,totale,stato,creato,annullato_da,motivo_annullo,mancati_precedenti,pagamento,pagato,spese,rimborsato,corriere,tracking";
 let pesiAttivi=true;const COL_PESI=",indicativo,totale_stimato,pesato,peso_ok";
 // gli ordini del produttore: con le colonne dei pesi (ortaly-pesi.sql); se mancano, come prima
-let incassiAttivi=true,chiusiIl=0;const COL_INCASSI=",metodo,pagato_da,contestato,chiuso_auto,cambiato";
+let incassiAttivi=true,chiusiIl=0;const COL_INCASSI=",metodo,pagato_da,contestato,chiuso_auto,cambiato,segnalato";
 async function leggiOrdiniMiei(){
   // ordini accettati o pronti da più di 3 giorni: si chiudono da soli (al massimo una volta ogni 10 minuti)
   if(incassiAttivi&&Date.now()-chiusiIl>6e5){chiusiIl=Date.now();try{await sb.rpc("chiudi_ordini_miei")}catch(x){}}
@@ -2070,14 +2074,22 @@ document.addEventListener("click",async e=>{
     toast(data.peso_ok==="attesa"?"Totale aggiornato: il cliente deve dare l'ok":"✓ Totale aggiornato: "+euro(data.totale));return}
   const hp=e.target.closest("[data-hopagato]");
   if(hp){hp.disabled=true;const {error}=await sb.rpc("ho_pagato",{p_segreto:hp.dataset.hopagato});if(error){hp.disabled=false;toast(erroreDi(error));return}
-    toast("✅ Grazie! Il produttore vede che hai pagato");apriOrdineCliente(hp.dataset.hopagato,true,true);return}
+    toast("✓ Segnalato: il produttore controlla e conferma");apriOrdineCliente(hp.dataset.hopagato,true,true);return}
   const na=e.target.closest("[data-nonarrivato]");
   if(na){if(na.dataset.sicuro!=="1"){na.dataset.sicuro="1";na.textContent="Sicuro? Tocca ancora";setTimeout(()=>{if(na.isConnected){na.dataset.sicuro="";na.textContent="Non mi è arrivato"}},5000);return}
-    na.disabled=true;const id=na.dataset.nonarrivato,{error}=await sb.from("ordini").update({pagato:false}).eq("id",id);if(error){na.disabled=false;toast(erroreDi(error));return}
-    const x=mieiOrd.find(o=>o.id===id);if(x){x.pagato=false;x.pagato_da=null;x.contestato=true}
+    na.disabled=true;const id=na.dataset.nonarrivato,{error}=await sb.rpc("pagamento_non_arrivato",{p_ordine:id});if(error){na.disabled=false;toast(erroreDi(error));return}
+    const x=mieiOrd.find(o=>o.id===id);if(x){x.pagato=false;x.pagato_da=null;x.segnalato=null;x.contestato=true}
     const m=await sb.from("messaggi").insert({ordine:id,da:"produttore",testo:`💳 Non mi risulta arrivato il pagamento di ${x?euro(x.totale):"questo ordine"}${x?` (ordine ${x.codice})`:""}. Puoi controllare?`}).select("id,ordine,da,testo,letto,creato").single();
     if(!m.error){mieiMsg.push(m.data);fetch("/.netlify/functions/ortaly-messaggio",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:m.data.id}),keepalive:true}).catch(()=>{})}
     mostraVendo();toast("Segnato: il cliente lo legge nella chat");return}
+  const ck=e.target.closest("[data-controlla]");
+  if(ck){const box=$("ctl-"+ck.dataset.controlla);if(box){box.hidden=!box.hidden;if(!box.hidden)box.scrollIntoView({block:"nearest",behavior:"smooth"})}return}
+  const ar=e.target.closest("[data-arrivato]");
+  if(ar){ar.disabled=true;const id=ar.dataset.arrivato,cons=!!ar.dataset.consegna,w=cons?{pagato:true,stato:"consegnato"}:{pagato:true};
+    const {error}=await sb.from("ordini").update(w).eq("id",id);if(error){ar.disabled=false;toast(erroreDi(error));return}
+    const x=mieiOrd.find(o=>o.id===id);if(x){x.pagato=true;x.pagato_da="produttore";x.segnalato=null;x.contestato=false;if(cons){x.stato="consegnato";x.chiuso_auto=false}}
+    if(cons)fetch("/.netlify/functions/ortaly-stato",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id}),keepalive:true}).catch(()=>{});
+    mostraVendo();toast(cons?"✓ Pagato e consegnato":"✓ Segnato come pagato");return}
   const ct=e.target.closest("[data-copiatesto]");
   if(ct){const v=ct.dataset.copiatesto;try{await navigator.clipboard.writeText(v);ct.textContent="✓ Copiato";setTimeout(()=>{if(ct.isConnected)ct.textContent="Copia"},1800)}catch(x){toast(v)}return}
   const cp=e.target.closest("[data-confpeso]");

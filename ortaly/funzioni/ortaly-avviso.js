@@ -89,7 +89,7 @@ exports.handler = async (event) => {
   // pagamento online: il link per pagare arriva al cliente quando il produttore accetta (vedi ortaly-stato)
   const nomeMetodo = NOMI[o.metodo], gia = o.stato === "accettato";
   const pagaTesto = o.pagamento === "online" ? `Pagamento: online${nomeMetodo ? " " + nomeMetodo : ""}, prima della consegna` : `Pagamento: ${nomeMetodo ? nomeMetodo + ", " : ""}alla consegna o al ritiro`;
-  const pagaNota = o.pagamento !== "online" ? "" : o.metodo ? " (quando paga, il cliente tocca «Ho pagato»: se non ti arriva, nell'app tocca «Non mi è arrivato»)" : " (il cliente paga dopo che accetti: controlla di averlo ricevuto e segnalo come pagato nell'app)";
+  const pagaNota = o.pagamento !== "online" ? "" : o.metodo ? " (quando paga, il cliente tocca «Ho pagato»; tu controlli nella tua app e tocchi «Arrivato» o «Non mi è arrivato»)" : " (il cliente paga dopo che accetti: controlla di averlo ricevuto e segnalo come pagato nell'app)";
   const pagaCliente = comePagare(o, b);
   // iscritto alle novità? allora nell'email metto il link per togliersi
   const iscr = emailValida(o.cliente_email) ? await fetch(`${ORTALY_SUPABASE_URL}/rest/v1/novita?email=eq.${encodeURIComponent(String(o.cliente_email).trim().toLowerCase())}&disiscritto=is.null&select=token`, { headers: intestazioni(chiave) })

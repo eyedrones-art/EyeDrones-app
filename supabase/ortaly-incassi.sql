@@ -3,7 +3,8 @@
 -- • il produttore spunta i metodi che accetta: contanti, POS, Satispay, PayPal, link carta (Stripe, SumUp, Revolut) — più di uno insieme
 -- • il cliente sceglie il metodo quando ordina; chi non ha ritirato un ordine in passato paga online, se il produttore lo accetta
 -- • «Accetta gli ordini da solo»: l'ordine parte già accettato, il produttore deve solo prepararlo
--- • il cliente che paga online tocca «Ho pagato»: il produttore non deve confermare; se i soldi non arrivano tocca «Non mi è arrivato»
+-- • il cliente che paga online tocca «Ho pagato»: l'ordine diventa «da controllare» (non pagato); il produttore controlla nella sua app
+--   quando consegna e tocca «Arrivato» o «Non mi è arrivato». Un pagamento non arrivato conta come un ordine non ritirato
 -- • «Consegnato» con contanti o POS segna anche pagato
 -- • gli ordini accettati o pronti (non spediti) si chiudono da soli dopo 3 giorni; «Non si è presentato» resta possibile per 7 giorni
 -- Da incollare nel progetto Supabase DI ORTALY, SQL Editor → Run, DOPO ortaly-pesi.sql. Si può rieseguire.
@@ -61,9 +62,10 @@ alter table public.ordini add column if not exists metodo text check (metodo is 
 alter table public.ordini add column if not exists pagato_da text check (pagato_da is null or pagato_da in ('cliente', 'produttore', 'consegna'));
 alter table public.ordini add column if not exists pagato_il timestamptz;
 alter table public.ordini add column if not exists contestato boolean not null default false;
+alter table public.ordini add column if not exists segnalato timestamptz;
 alter table public.ordini add column if not exists chiuso_auto boolean not null default false;
 alter table public.ordini add column if not exists cambiato timestamptz not null default now();
-grant select (metodo, pagato_da, pagato_il, contestato, chiuso_auto, cambiato) on public.ordini to authenticated;
+grant select (metodo, pagato_da, pagato_il, contestato, chiuso_auto, cambiato, segnalato) on public.ordini to authenticated;
 
 -- regole automatiche su ogni cambio dell'ordine
 create or replace function public.ordini_incasso() returns trigger language plpgsql set search_path = public as $$
@@ -84,6 +86,7 @@ begin
     if new.pagato_da is not distinct from old.pagato_da or new.pagato_da is null then new.pagato_da := 'produttore'; end if;
     new.pagato_il := now();
     if new.pagato_da = 'produttore' then new.contestato := false; end if;
+    new.segnalato := null;
   elsif old.pagato and not new.pagato then
     -- il produttore toglie il pagato segnato dal cliente: «non mi è arrivato»
     if old.pagato_da = 'cliente' then new.contestato := true; end if;
@@ -109,9 +112,9 @@ begin
   if jsonb_typeof(p_righe) <> 'array' or jsonb_array_length(p_righe) = 0 or jsonb_array_length(p_righe) > 40 then raise exception 'Il cestino è vuoto'; end if;
   if coalesce(btrim(p_email), '') !~* '^[^@\s]+@[^@\s]+\.[^@\s]+$' or char_length(btrim(p_email)) > 120 then raise exception 'Scrivi la tua email: ti avvisiamo lì quando il produttore risponde'; end if;
   select count(*), count(distinct bottega) into mancati, botteghe_mancati from public.ordini
-   where stato = 'non_ritirato' and lower(cliente_email) = lower(btrim(p_email)) and creato > now() - interval '12 months';
+   where (stato = 'non_ritirato' or contestato) and lower(cliente_email) = lower(btrim(p_email)) and creato > now() - interval '12 months';
   if mancati >= 3 or (mancati >= 2 and botteghe_mancati >= 2) then
-    raise exception 'Non puoi ordinare: risultano ordini non ritirati. Se è un errore scrivi a info@ortaly.it'; end if;
+    raise exception 'Non puoi ordinare: risultano ordini non ritirati o non pagati. Se è un errore scrivi a info@ortaly.it'; end if;
   -- come si paga: il cliente sceglie tra i metodi della bottega; con la spedizione niente contanti né POS
   met := coalesce(b.metodi, array['contanti']);
   if p_modo = 'spedizione' and exists (select 1 from unnest(met) m where m not in ('contanti', 'pos')) then
@@ -167,7 +170,7 @@ end $$;
 revoke all on function public.ordina(uuid, jsonb, text, text, text, text, text, boolean, text, text) from public;
 grant execute on function public.ordina(uuid, jsonb, text, text, text, text, text, boolean, text, text) to anon, authenticated;
 
--- ── il cliente tocca «Ho pagato» (dal link segreto dell'ordine) ──
+-- ── il cliente tocca «Ho pagato» (dal link segreto dell'ordine): l'ordine diventa «da controllare», non pagato ──
 create or replace function public.ho_pagato(p_segreto text)
 returns json language plpgsql security definer set search_path = public as $$
 declare o record;
@@ -179,11 +182,27 @@ begin
   if o.pagato then return json_build_object('pagato', true); end if;
   if o.stato not in ('accettato', 'pronto', 'consegnato') then raise exception 'Aspetta che il produttore accetti l''ordine'; end if;
   if o.indicativo and not (o.pesato and o.peso_ok = 'ok') then raise exception 'Aspetta il totale esatto dopo la pesata'; end if;
-  update public.ordini set pagato = true, pagato_da = 'cliente' where id = o.id;
-  return json_build_object('pagato', true);
+  update public.ordini set segnalato = now() where id = o.id;
+  return json_build_object('segnalato', true);
 end $$;
 revoke all on function public.ho_pagato(text) from public;
 grant execute on function public.ho_pagato(text) to anon, authenticated;
+
+-- ── il produttore controlla nella sua app: i soldi non sono arrivati ──
+-- (se sono arrivati basta segnare pagato: lo fa il tocco «Arrivato»)
+create or replace function public.pagamento_non_arrivato(p_ordine uuid)
+returns json language plpgsql security definer set search_path = public as $$
+declare o record;
+begin
+  select ord.* into o from public.ordini ord join public.botteghe bo on bo.id = ord.bottega
+   where ord.id = p_ordine and bo.utente = auth.uid();
+  if o.id is null then raise exception 'Ordine non trovato'; end if;
+  if o.pagamento <> 'online' then raise exception 'Questo ordine si paga alla consegna'; end if;
+  update public.ordini set pagato = false, segnalato = null, contestato = true where id = o.id;
+  return json_build_object('contestato', true);
+end $$;
+revoke all on function public.pagamento_non_arrivato(uuid) from public;
+grant execute on function public.pagamento_non_arrivato(uuid) to authenticated;
 
 -- ── chiusura automatica: la chiama la pagina del produttore quando carica gli ordini ──
 -- accettati o pronti da più di 3 giorni (non spediti) diventano consegnati; con contanti o POS anche pagati
@@ -226,7 +245,7 @@ begin
     'indirizzo', o.indirizzo, 'nota', o.nota, 'creato', o.creato, 'cliente', o.cliente_nome,
     'annullato_da', o.annullato_da, 'motivo_annullo', o.motivo_annullo, 'pagamento', o.pagamento, 'pagato', o.pagato, 'spese', o.spese, 'rimborsato', o.rimborsato, 'corriere', o.corriere, 'tracking', o.tracking,
     'indicativo', o.indicativo, 'totale_stimato', o.totale_stimato, 'pesato', o.pesato, 'peso_ok', o.peso_ok,
-    'metodo', o.metodo, 'pagato_da', o.pagato_da, 'contestato', o.contestato, 'chiuso_auto', o.chiuso_auto,
+    'metodo', o.metodo, 'pagato_da', o.pagato_da, 'contestato', o.contestato, 'chiuso_auto', o.chiuso_auto, 'segnalato', o.segnalato,
     'bottega', json_build_object('id', o.bottega, 'nome', b.nome, 'paese', b.paese, 'provincia', b.provincia,
       'consegna_casa', b.consegna_casa, 'ritiro', b.ritiro, 'spedizione', b.spedizione,
       'indirizzo_ritiro', case when o.modo = 'ritiro' and o.stato <> 'annullato' then b.indirizzo_ritiro end,
