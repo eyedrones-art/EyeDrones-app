@@ -67,10 +67,10 @@ async function livelli(wms) {
 }
 
 // una foto del tetto (con un po' di margine intorno) dal servizio WMS, in JPEG
-async function fotoTetto(wms, livello, [o, s, e, n]) {
+async function fotoTetto(wms, livello, [o, s, e, n], lato = 320) {
   const mx = (e - o) * 0.25 + 0.00004, my = (n - s) * 0.25 + 0.00003;
   const bbox = [s - my, o - mx, n + my, e + mx].map((x) => x.toFixed(7)).join(","); // WMS 1.3.0 con EPSG:4326: lat,lon
-  const url = `${wms}?service=WMS&version=1.3.0&request=GetMap&layers=${encodeURIComponent(livello)}&styles=&crs=EPSG:4326&bbox=${bbox}&width=320&height=320&format=image/jpeg`;
+  const url = `${wms}?service=WMS&version=1.3.0&request=GetMap&layers=${encodeURIComponent(livello)}&styles=&crs=EPSG:4326&bbox=${bbox}&width=${lato}&height=${lato}&format=image/jpeg`;
   const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
   const tipo = r.headers.get("content-type") || "";
   if (!r.ok || !/image\//.test(tipo)) throw new Error("foto non disponibile");
@@ -142,6 +142,13 @@ exports.handler = async (event) => {
   try {
     if (d.azione === "livelli") return json(200, await livelli(wms));
     if (d.azione === "resa") return json(200, await resaPvgis(d.lat, d.lon));
+    // la foto di un tetto (per l'anteprima con i pannelli nella lettera): stessa inquadratura dell'analisi, più grande
+    if (d.azione === "foto") {
+      const livello = String(d.livello || "").slice(0, 120), b = Array.isArray(d.bbox) ? d.bbox.map(Number) : [];
+      if (!livello || b.length !== 4 || !b.every(Number.isFinite) || !(b[2] > b[0] && b[3] > b[1] && b[2] - b[0] < 0.01 && b[3] - b[1] < 0.01)) return json(400, { errore: "Tetto non valido." });
+      if (troppi("foto", 600)) return json(429, { errore: "Troppe foto in poco tempo: riprova tra qualche minuto." });
+      try { return json(200, { img: await fotoTetto(wms, livello, b, 640) }); } catch { return json(502, { errore: "Foto aerea non disponibile." }); }
+    }
     if (d.azione === "analizza") {
       if (!process.env.MISTRAL_API_KEY) return json(503, { errore: "Manca la chiave dell'AI (MISTRAL_API_KEY) su Netlify." });
       if (troppi("analisi", 300)) return json(429, { errore: "Troppe analisi in poco tempo: riprova tra qualche minuto." });
