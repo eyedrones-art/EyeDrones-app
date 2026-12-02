@@ -83,7 +83,12 @@ details summary{cursor:pointer;font-weight:700}
 .chk{display:flex;flex-wrap:wrap;gap:8px}.chk label{flex-direction:row;align-items:center;gap:7px;color:var(--ink);font-size:14px;font-weight:600;border:1px solid var(--linea);border-radius:99px;padding:7px 12px;background:var(--bg);cursor:pointer}
 .chk label:has(input:checked){border-color:var(--sole);background:color-mix(in srgb,var(--sole) 14%,var(--carta))}
 .chk input{width:auto;accent-color:var(--sole2)}
-.scopo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.scopo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 12px}
+.grandine{background:color-mix(in srgb,var(--blu) 7%,var(--carta));border:1px solid color-mix(in srgb,var(--blu) 22%,var(--linea));border-radius:14px;padding:12px;margin:0 0 12px}
+.giorni{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.giorni button{min-height:36px;padding:6px 11px;font-size:13px;border-radius:99px}
+.giorni button.g{border-color:color-mix(in srgb,var(--blu) 55%,var(--linea))}
+.giorni button[aria-pressed=true]{background:var(--ink);color:var(--carta);border-color:var(--ink)}
 .scopo button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:14px}
 .scopo button small{font-weight:500;font-size:12px;color:var(--tenue)}
 .scopo button[aria-pressed=true]{border-color:var(--sole);background:color-mix(in srgb,var(--sole) 16%,var(--carta));box-shadow:inset 0 0 0 1px var(--sole)}
@@ -157,6 +162,13 @@ details summary{cursor:pointer;font-weight:700}
       <div class="scopo" role="radiogroup" aria-label="Cosa cerchi">
         <button type="button" data-scopo="manutenzione" aria-pressed="true"><b>🔧 Manutenzione</b><small>tetti che hanno già i pannelli</small></button>
         <button type="button" data-scopo="nuovo" aria-pressed="false"><b>☀️ Nuovo impianto</b><small>tetti adatti, senza pannelli</small></button>
+        <button type="button" data-scopo="grandine" aria-pressed="false"><b>🌩️ Dopo la grandinata</b><small>pannelli da controllare</small></button>
+      </div>
+      <div class="grandine" id="boxGrandine" hidden>
+        <div class="riga"><button type="button" id="cercaTemporali">🔎 Temporali degli ultimi 3 mesi in questa zona</button></div>
+        <div id="giorniTemporali" class="giorni"></div>
+        <label style="margin-top:8px">Data della grandinata (scegli sopra o scrivila tu)<input id="dataGrandine" type="date"></label>
+        <p class="piccolo tenue" style="margin:6px 0 0">Dati meteo: Open-Meteo (modelli meteorologici). La grandine indicata è <b>possibile</b>, non misurata sul posto: prima di spedire conferma con notizie o testimoni.</p>
       </div>
       <div class="numeri"><div><b id="nTrovati">0</b><span class="piccolo tenue" id="lTrovati">tetti con pannelli</span></div><div><b id="nKwp">0</b><span class="piccolo tenue" id="lKwp">kWp stimati</span></div><div><b id="nLettere">0</b><span class="piccolo tenue">lettere pronte</span></div></div>
       <div class="filtri" role="group" aria-label="Filtro"><button type="button" data-f="pannelli" aria-pressed="true" id="fPrimo">Con pannelli</button><button type="button" data-f="tutti" aria-pressed="false">Tutti</button><button type="button" data-f="case" aria-pressed="false">Case</button><button type="button" data-f="aziende" aria-pressed="false">Aziende</button></div>
@@ -189,6 +201,13 @@ details summary{cursor:pointer;font-weight:700}
       <label><input type="checkbox" value="Valutazione di una batteria di accumulo"> Batteria di accumulo</label>
       <label><input type="checkbox" value="Primo sopralluogo senza costi" checked> Primo sopralluogo senza costi</label>
     </div>
+    <div class="chk" id="serviziGrandine" hidden>
+      <label><input type="checkbox" value="Controllo con drone e termocamera, senza salire sul tetto" checked> Drone e termocamera</label>
+      <label><input type="checkbox" value="Verifica dei moduli e dell'inverter, per trovare microcrepe e cali di produzione" checked> Moduli e inverter</label>
+      <label><input type="checkbox" value="Foto e relazione tecnica da presentare all'assicurazione, se c'è un danno" checked> Relazione per l'assicurazione</label>
+      <label><input type="checkbox" value="Sostituzione dei moduli danneggiati" checked> Sostituzione moduli</label>
+      <label><input type="checkbox" value="Primo controllo senza costi"> Primo controllo senza costi</label>
+    </div>
     <div class="chk" id="serviziNuovo" hidden>
       <label><input type="checkbox" value="Sopralluogo e progetto dell'impianto senza costi" checked> Sopralluogo e progetto senza costi</label>
       <label><input type="checkbox" value="Impianto fotovoltaico con batteria di accumulo, per usare l'energia anche la sera" checked> Fotovoltaico con batteria</label>
@@ -220,7 +239,7 @@ const salva = (k, v) => { try { localStorage.setItem("tetti_" + k, JSON.stringif
 const leggi = (k, d) => { try { const v = localStorage.getItem("tetti_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
 let codice = ""; try { codice = sessionStorage.getItem("tetti_codice") || ""; } catch {}
 let tetti = [], filtro = "pannelli", fermato = false, selezionato = null;
-let scopo = leggi("scopo", "manutenzione") === "nuovo" ? "nuovo" : "manutenzione"; // «manutenzione»: hanno i pannelli · «nuovo»: tetti adatti senza pannelli
+let scopo = ["nuovo", "grandine"].includes(leggi("scopo", "")) ? leggi("scopo", "") : "manutenzione"; // «manutenzione»: hanno i pannelli · «nuovo»: tetti adatti senza pannelli · «grandine»: pannelli da controllare dopo un temporale
 let resa = null; // kWh prodotti in un anno da 1 kWp in questa zona (PVGIS, Commissione europea); null finché non arriva
 const RESA_RISERVA = 1250; // kWh/kWp in un anno: valore prudente per il Nord Italia, se PVGIS non risponde
 let nonScrivere = new Set(leggi("non_scrivere", []));
@@ -381,7 +400,8 @@ const kwhNuovo = (t) => Math.round(kwpNuovo(t) * (resa || RESA_RISERVA) / 100) *
 const euroNuovo = (t) => { const k = kwhNuovo(t), auto = t.azienda ? 0.6 : 0.35; return Math.round((k * auto * 0.27 + k * (1 - auto) * 0.09) / 50) * 50; };
 const candidato = (t) => scopo === "nuovo" ? adatto(t) : conPannelli(t);
 const kwp = (t) => scopo === "nuovo" ? kwpNuovo(t) : kwpPannelli(t);
-const okK = () => scopo === "nuovo" ? "okN" : "ok";
+const okK = () => scopo === "nuovo" ? "okN" : scopo === "grandine" ? "okG" : "ok";
+const dataIt = (iso) => iso ? new Date(iso + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "long" }) : "";
 const euroIt = (n) => n.toLocaleString("it-IT");
 const fotoUrl = (t) => { const [o, s, e, n] = t.bbox, mx = (e - o) * 0.25 + 0.00004, my = (n - s) * 0.25 + 0.00003; return `${$("wms").value.trim()}?service=WMS&version=1.3.0&request=GetMap&layers=${encodeURIComponent($("livello").value)}&styles=&crs=EPSG:4326&bbox=${[s - my, o - mx, n + my, e + mx].map((x) => x.toFixed(7)).join(",")}&width=160&height=160&format=image/jpeg`; };
 function visibili() {
@@ -421,17 +441,36 @@ function disegna() {
 const daScrivere = () => tetti.filter((t) => candidato(t) && t[okK()] && t.indirizzo && !nonScrivere.has(chiaveInd(t)));
 // cosa cerchi: manutenzione o nuovo impianto (cambia elenco, numeri, servizi e lettera)
 function mostraScopo() {
-  const nuovo = scopo === "nuovo";
+  const nuovo = scopo === "nuovo", gr = scopo === "grandine";
   document.querySelectorAll("[data-scopo]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.scopo === scopo)));
-  $("titoloElenco").textContent = nuovo ? "Tetti adatti a un impianto" : "Tetti con i pannelli";
+  $("titoloElenco").textContent = nuovo ? "Tetti adatti a un impianto" : gr ? "Pannelli da controllare" : "Tetti con i pannelli";
+  $("boxGrandine").hidden = !gr; $("serviziGrandine").hidden = !gr;
   $("lTrovati").textContent = nuovo ? "tetti adatti" : "tetti con pannelli";
   $("lKwp").textContent = nuovo ? "kWp installabili" : "kWp stimati";
   $("fPrimo").textContent = nuovo ? "Adatti" : "Con pannelli";
-  $("servizi").hidden = nuovo; $("serviziNuovo").hidden = !nuovo;
-  $("pdf").textContent = nuovo ? "📄 Crea le lettere «nuovo impianto»" : "📄 Crea le lettere in PDF";
+  $("servizi").hidden = nuovo || gr; $("serviziNuovo").hidden = !nuovo;
+  $("pdf").textContent = nuovo ? "📄 Crea le lettere «nuovo impianto»" : gr ? "📄 Crea le lettere «dopo la grandinata»" : "📄 Crea le lettere in PDF";
   if (strato) disegna();
 }
 document.querySelectorAll("[data-scopo]").forEach((b) => b.onclick = () => { scopo = b.dataset.scopo; salva("scopo", scopo); filtro = "pannelli"; aggiornaFiltri(); mostraScopo(); if (scopo === "nuovo") caricaResa(); });
+// temporali degli ultimi 3 mesi al centro della mappa (Open-Meteo, codici WMO: 95 temporale, 96/99 temporale con grandine)
+$("dataGrandine").value = leggi("data_grandine", "");
+$("dataGrandine").addEventListener("input", () => { salva("data_grandine", $("dataGrandine").value); segnaGiorno(); });
+function segnaGiorno() { document.querySelectorAll("#giorniTemporali [data-giorno]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.giorno === $("dataGrandine").value))); }
+$("cercaTemporali").onclick = async () => {
+  const c = mappa ? mappa.getCenter() : { lat: 45.07, lng: 7.69 }, box = $("giorniTemporali");
+  box.innerHTML = '<span class="piccolo tenue">Controllo il meteo…</span>';
+  try {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat.toFixed(3)}&longitude=${c.lng.toFixed(3)}&daily=weather_code,precipitation_sum,wind_gusts_10m_max&past_days=92&forecast_days=1&timezone=Europe%2FRome`);
+    if (!r.ok) throw new Error();
+    const d = (await r.json()).daily, oggi = new Date().toISOString().slice(0, 10);
+    const giorni = d.time.map((t, i) => ({ t, c: d.weather_code[i], mm: d.precipitation_sum[i], raf: d.wind_gusts_10m_max[i] })).filter((g) => g.t < oggi && g.c >= 95).reverse();
+    box.innerHTML = giorni.length ? giorni.map((g) => `<button type="button" class="${g.c >= 96 ? "g" : ""}" data-giorno="${g.t}" aria-pressed="false">${g.c >= 96 ? "🧊" : "⛈️"} ${dataIt(g.t)}${g.c >= 96 ? " · grandine possibile" : " · temporale"}${g.raf ? ` · raffiche ${Math.round(g.raf)} km/h` : ""}</button>`).join("")
+      : '<span class="piccolo tenue">Nessun temporale forte qui negli ultimi 3 mesi. Se sai di una grandinata, scrivi la data qui sotto.</span>';
+    segnaGiorno();
+  } catch { box.innerHTML = '<span class="piccolo tenue">Il servizio meteo non risponde: scrivi la data qui sotto.</span>'; }
+};
+$("giorniTemporali").addEventListener("click", (e) => { const b = e.target.closest("[data-giorno]"); if (!b) return; $("dataGrandine").value = b.dataset.giorno; salva("data_grandine", b.dataset.giorno); segnaGiorno(); });
 // produzione di 1 kWp nella zona (PVGIS): una sola richiesta per zona
 let resaPer = "";
 async function caricaResa() {
@@ -445,7 +484,7 @@ $("elenco").addEventListener("change", (e) => {
   if (!t) return;
   if (x.dataset.ok) t[okK()] = x.checked;
   if (x.dataset.forza && x.checked && scopo === "nuovo") { t.esito = { ...(t.esito || {}), pannelli: true, confidenza: 1, copertura: 0.25, nota: "segnato a mano: ha già i pannelli" }; }
-  else if (x.dataset.forza && x.checked) { t.esito = { ...(t.esito || {}), pannelli: true, confidenza: 1, copertura: 0.25, nota: "segnato a mano" }; t.ok = true; }
+  else if (x.dataset.forza && x.checked) { t.esito = { ...(t.esito || {}), pannelli: true, confidenza: 1, copertura: 0.25, nota: "segnato a mano" }; t[okK()] = true; }
   if (x.dataset.ind) t.indirizzo = x.value.trim();
   if (x.dataset.nome) t.nome = x.value.trim();
   if (x.dataset.no && x.checked) { nonScrivere.add(chiaveInd(t)); salva("non_scrivere", [...nonScrivere]); }
@@ -459,8 +498,8 @@ $("csv").onclick = () => {
   const nuovo = scopo === "nuovo";
   const righe = (nuovo ? [["indirizzo", "tipo", "ragione_sociale", "m2", "kwp_installabili", "kwh_anno_stimati", "risparmio_euro_anno_indicativo", "confidenza", "confermato", "lat", "lon"]] : [["indirizzo", "tipo", "ragione_sociale", "m2", "kwp_stimati", "pannelli", "confidenza", "confermato", "lat", "lon"]])
     .concat(tetti.filter(candidato).map((t) => nuovo ? [t.indirizzo, t.azienda ? "azienda" : "casa", t.nome, t.m2, kwp(t), kwhNuovo(t), euroNuovo(t), t.esito.confidenza, t.okN ? "si" : "no", t.centro[0].toFixed(6), t.centro[1].toFixed(6)]
-      : [t.indirizzo, t.azienda ? "azienda" : "casa", t.nome, t.m2, kwp(t), "si", t.esito.confidenza, t.ok ? "si" : "no", t.centro[0].toFixed(6), t.centro[1].toFixed(6)]));
-  scarica(new Blob(["﻿" + righe.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\n")], { type: "text/csv" }), nuovo ? "tetti-adatti-nuovo-impianto.csv" : "tetti-con-pannelli.csv");
+      : [t.indirizzo, t.azienda ? "azienda" : "casa", t.nome, t.m2, kwp(t), "si", t.esito.confidenza, t[okK()] ? "si" : "no", t.centro[0].toFixed(6), t.centro[1].toFixed(6)]));
+  scarica(new Blob(["﻿" + righe.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\n")], { type: "text/csv" }), nuovo ? "tetti-adatti-nuovo-impianto.csv" : scopo === "grandine" ? "tetti-dopo-la-grandinata.csv" : "tetti-con-pannelli.csv");
 };
 function scarica(blob, nome) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 $("nonScrivere").onclick = () => {
@@ -487,8 +526,8 @@ $("pdf").onclick = () => {
   const az = Object.fromEntries(CAMPI.map((k) => [k, $(k).value.trim()]));
   if (!az.azNome || !az.azIndirizzo || !(az.azTel || az.azEmail)) { $("statoLettere").textContent = "Scrivi almeno nome e indirizzo dell'azienda, e telefono o email: servono anche per l'informativa privacy."; $("statoLettere").classList.add("errore"); return; }
   $("statoLettere").classList.remove("errore");
-  const nuovo = scopo === "nuovo";
-  const servizi = [...document.querySelectorAll(nuovo ? "#serviziNuovo input:checked" : "#servizi input:checked")].map((x) => x.value);
+  const nuovo = scopo === "nuovo", gr = scopo === "grandine", quando = $("dataGrandine").value;
+  const servizi = [...document.querySelectorAll(nuovo ? "#serviziNuovo input:checked" : gr ? "#serviziGrandine input:checked" : "#servizi input:checked")].map((x) => x.value);
   const lista = daScrivere();
   const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: "mm", format: "a4" });
   const W = 210, M = 20; const oggi = new Date().toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
@@ -501,7 +540,7 @@ $("pdf").onclick = () => {
     doc.setTextColor(0); doc.setFontSize(11);
     const dest = t.azienda ? [t.nome || "Spett.le Azienda", t.indirizzo] : ["Al proprietario dell'immobile", t.indirizzo];
     doc.text(dest, 120, 48); doc.setFontSize(10); doc.text(oggi, M, 66);
-    doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.text(nuovo ? doc.splitTextToSize(`Il suo tetto potrebbe produrre circa ${euroIt(kwhNuovo(t))} kWh di energia all'anno`, W - 2 * M) : "Il suo impianto fotovoltaico rende ancora come il primo giorno?", M, 76);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.text(nuovo ? doc.splitTextToSize(`Il suo tetto potrebbe produrre circa ${euroIt(kwhNuovo(t))} kWh di energia all'anno`, W - 2 * M) : gr ? (quando ? `Dopo il temporale del ${dataIt(quando)}: i suoi pannelli sono a posto?` : "Dopo i temporali delle ultime settimane: i suoi pannelli sono a posto?") : "Il suo impianto fotovoltaico rende ancora come il primo giorno?", M, 76);
     doc.setFont("helvetica", "normal"); doc.setFontSize(10.5);
     let y = 84;
     const par = (txt) => { const r = doc.splitTextToSize(txt, W - 2 * M); doc.text(r, M, y); y += r.length * 5 + 2.5; };
@@ -514,6 +553,9 @@ $("pdf").onclick = () => {
         : "una buona parte del consumo di una famiglia";
       par(`${fonte}, in questa zona un impianto così produrrebbe circa ${euroIt(kwhNuovo(t))} kWh all'anno: ${uso}. Il risparmio indicativo sulle bollette è di circa ${euroIt(euroNuovo(t))} € all'anno. È una stima: orientamento, ombre e consumi reali si verificano con un sopralluogo.`);
       par("Le proponiamo:");
+    } else if (gr) {
+      par(`${t.azienda ? "Gentili responsabili" : "Gentile proprietario"}, ${quando ? `il ${dataIt(quando)} nella sua zona c'è stato un forte temporale, con possibile grandine` : "nelle ultime settimane nella sua zona ci sono stati forti temporali, con possibile grandine"}. Osservando le foto aeree pubbliche abbiamo notato che sull'edificio di ${t.indirizzo} è presente un impianto a pannelli solari.`);
+      par("La grandine può lasciare sui moduli piccole crepe che da terra non si vedono, ma che fanno perdere produzione e con il tempo possono peggiorare. Se l'immobile è assicurato, un danno ben documentato può essere coperto dalla polizza. Per questo le proponiamo:");
     } else {
       par(`${t.azienda ? "Gentili responsabili" : "Gentile proprietario"}, osservando le foto aeree pubbliche della zona abbiamo notato che sull'edificio di ${t.indirizzo} è presente un impianto a pannelli solari.`);
       par("Con gli anni polvere, sporco e piccoli guasti possono far perdere una parte della produzione senza che ce ne si accorga. Per questo le proponiamo:");
@@ -530,11 +572,11 @@ $("pdf").onclick = () => {
     doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(60); doc.text("Informativa privacy (art. 14 Regolamento UE 2016/679)", M, yI);
     doc.setFont("helvetica", "normal"); doc.setFontSize(7.4);
     const mesi = Number(az.azMesi) || 6;
-    const info = `Titolare del trattamento: ${az.azNome}, ${az.azIndirizzo}${az.azPiva ? `, P. IVA ${az.azPiva}` : ""}. Dati trattati: solo l'indirizzo dell'immobile e le caratteristiche del tetto (presenza di pannelli solari, superficie), ricavati da foto aeree pubbliche e da dati cartografici aperti (OpenStreetMap). Non trattiamo nomi né altri dati personali. Finalità e base giuridica: proporre ${nuovo ? "l'installazione di impianti fotovoltaici e di climatizzazione" : "servizi di manutenzione di impianti fotovoltaici"}, sulla base del legittimo interesse (art. 6.1.f). Conservazione: l'indirizzo viene cancellato dopo ${mesi} mesi se non riceviamo risposta. I dati non sono ceduti a terzi né trasferiti fuori dall'Unione Europea. Diritti: può chiedere accesso, cancellazione o opporsi in ogni momento scrivendo a ${az.azEmail || az.azTel || "i contatti indicati"}; il suo indirizzo verrà inserito nell'elenco di chi non vuole essere contattato e non riceverà più comunicazioni. Può anche presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).`;
+    const info = `Titolare del trattamento: ${az.azNome}, ${az.azIndirizzo}${az.azPiva ? `, P. IVA ${az.azPiva}` : ""}. Dati trattati: solo l'indirizzo dell'immobile e le caratteristiche del tetto (presenza di pannelli solari, superficie), ricavati da foto aeree pubbliche e da dati cartografici aperti (OpenStreetMap). Non trattiamo nomi né altri dati personali. Finalità e base giuridica: proporre ${nuovo ? "l'installazione di impianti fotovoltaici e di climatizzazione" : gr ? "controlli e riparazioni di impianti fotovoltaici dopo eventi meteo" : "servizi di manutenzione di impianti fotovoltaici"}, sulla base del legittimo interesse (art. 6.1.f). Conservazione: l'indirizzo viene cancellato dopo ${mesi} mesi se non riceviamo risposta. I dati non sono ceduti a terzi né trasferiti fuori dall'Unione Europea. Diritti: può chiedere accesso, cancellazione o opporsi in ogni momento scrivendo a ${az.azEmail || az.azTel || "i contatti indicati"}; il suo indirizzo verrà inserito nell'elenco di chi non vuole essere contattato e non riceverà più comunicazioni. Può anche presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).`;
     doc.text(doc.splitTextToSize(info, W - 2 * M), M, yI + 4);
     doc.setTextColor(0);
   });
-  doc.save(`lettere-${nuovo ? "nuovo-impianto" : "manutenzione"}-${new Date().toISOString().slice(0, 10)}.pdf`);
+  doc.save(`lettere-${nuovo ? "nuovo-impianto" : gr ? "dopo-la-grandinata" : "manutenzione"}-${new Date().toISOString().slice(0, 10)}.pdf`);
   $("statoLettere").textContent = `Pronte ${lista.length} lettere in PDF. Ogni lettera ha il suo codice e il suo QR, così vedi chi risponde.`;
 };
 
