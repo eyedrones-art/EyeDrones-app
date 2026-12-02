@@ -225,6 +225,16 @@ form.nuovo input,form.nuovo select{border:1px solid var(--bordo);border-radius:1
 .spunte{display:grid;gap:6px}
 .met-campi{display:grid;gap:6px;padding:2px 0 6px 14px;border-left:3px solid var(--bordo);margin-left:10px}.met-campi[hidden]{display:none!important}
 .scelte-tit{font-size:13px}
+.due.cap-citta{grid-template-columns:minmax(0,7.5em) minmax(0,1fr)}
+.luoghi{display:grid;gap:8px}
+.luogo{display:grid;gap:6px;border:1.5px solid var(--bordo);border-radius:14px;padding:10px 12px;background:var(--carta)}
+.luogo-su{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.giorni{display:grid;gap:4px;font-size:13px;font-weight:600}.giorni>div{display:flex;flex-wrap:wrap;gap:6px}
+.giorno{position:relative;display:inline-flex}.giorno input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.giorno span{display:inline-block;min-width:44px;text-align:center;padding:9px 6px;border-radius:10px;border:1.5px solid var(--bordo);background:var(--bianco);font-weight:700;font-size:13px}
+.giorno input:checked+span{background:var(--foglia);border-color:var(--foglia);color:var(--bianco)}.giorno input:focus-visible+span{outline:2px solid var(--foglia);outline-offset:2px}
+.piu.vai{text-decoration:none;justify-self:start;display:inline-block}
+.dc-vai{flex:0 0 auto;display:grid;place-items:center;width:48px;height:48px;border-radius:12px;border:1.5px solid var(--bordo);background:var(--bianco);text-decoration:none;font-size:22px}
 .paga-box{gap:8px}.paga-testa{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.paga-testa b{font-size:30px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .passi-paga{margin:0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:pp}
 .passi-paga li{display:flex;align-items:center;justify-content:space-between;gap:10px;counter-increment:pp;background:var(--carta);border-radius:10px;padding:8px 10px;font-size:14px}
@@ -1165,7 +1175,16 @@ function boxPesata(o){const righe=o.righe||[],var_=righe.map((r,i)=>[r,i]).filte
     ${var_.map(([r,i])=>`<label class="peso-riga"><span>${esc(r.nome)} <small>${r.vendita==="peso"?`chiesti ${fmtG(r.g)}`:`${r.qta} ${r.qta===1?"pezzo":"pezzi"}, circa ${kgT(r.g)} kg`}</small></span><input inputmode="decimal" data-peso-i="${i}" data-peso-modo="${r.vendita}" placeholder="${r.vendita==="peso"?r.g:kgT(r.g)}" value="${r.g_vero?(r.vendita==="peso"?r.g_vero:kgT(r.g_vero)):""}" aria-label="Peso vero di ${esc(r.nome)}"><em>${r.vendita==="peso"?"g":"kg"}</em></label>`).join("")}
     <div class="azioni"><button class="si" data-pesa="${o.id}">✓ ${o.pesato?"Correggi i pesi":"Conferma i pesi"}</button></div></div>`}
 function bottonePaga(link,totale,codice){const l=linkPaga(link,totale);return l?`<a class="piu" style="text-decoration:none;display:inline-block" href="${esc(l)}" target="_blank" rel="noopener">💳 Paga ora ${euro(totale)}</a><p class="nota" style="margin-top:4px">Paghi direttamente al produttore. Nella causale scrivi il codice <b>${esc(codice)}</b>.</p>`:""}
-let pagScelte={},metScelte={};
+let pagScelte={},metScelte={},luogoScelte={};
+// posti di ritiro (ortaly-luoghi.sql): la cascina, il mercato del martedì… con via, CAP, città, giorni e orari
+const GIORNI=["lun","mar","mer","gio","ven","sab","dom"];
+const giorniTesto=g=>Array.isArray(g)&&g.length?g.map(Number).sort((a,b)=>a-b).map(x=>GIORNI[x-1]).join(", "):"";
+const luogoTesto=l=>[giorniTesto(l.giorni),l.orari].filter(Boolean).join(" ");
+const indLuogo=l=>[l.via,[l.cap,l.citta].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+const linkVai=ind=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(ind);
+const luoghiDi=b=>Array.isArray(b.luoghi)&&b.luoghi.length?b.luoghi:null;
+function luogoScelto(b,bid){const l=luoghiDi(b);return l?(l.find(x=>x.id===luogoScelte[bid])||l[0]):null}
+function notaRitiro(b,bid){const l=luogoScelto(b,bid);return `🏡 Ritiri tu${l?`: <b>${esc(l.nome)}</b>, ${esc(l.citta)}${luogoTesto(l)?` (${esc(luogoTesto(l))})`:""}`:` da ${esc(b.nome)}, a ${esc(b.paese)}`}. Dopo l'ordine trovi l'indirizzo e il tasto «🧭 Vai».`}
 // metodi di pagamento della bottega (ortaly-incassi.sql); senza la colonna «metodi» resta il pagamento di prima
 const METODI={contanti:["💶","Contanti","in contanti","alla consegna o al ritiro"],pos:["💳","Bancomat o carta","con bancomat o carta (POS)","alla consegna o al ritiro"],satispay:["📱","Satispay","con Satispay","dopo che il produttore accetta"],paypal:["🅿️","PayPal","con PayPal","dopo che il produttore accetta"],carta:["💳","Carta online","con carta online","con il link, dopo che il produttore accetta"]};
 const AL_BANCO=["contanti","pos"];
@@ -1200,6 +1219,21 @@ function rigaIncasso(o){const M=METODI[o.metodo];
   if(o.pagato)return `<div style="font-size:13.5px">${nome} · <b>✅ pagato</b></div>`;
   if(o.segnalato)return `<div class="controlla"><div>${nome} · <b>⏳ da controllare</b>: il cliente dice di aver pagato ${euro(o.totale)}${o.metodo==="satispay"||o.metodo==="paypal"?` con il codice <b>${esc(o.codice)}</b>. Guarda nella tua app ${METODI[o.metodo][1]}`:""}</div><div class="azioni"><button class="si" data-arrivato="${o.id}">✓ Arrivato</button><button data-nonarrivato="${o.id}">Non mi è arrivato</button></div></div>`;
   return `<div style="font-size:13.5px">${nome} · <b style="color:var(--pomodoro)">da pagare</b>${o.contestato?` <small style="color:var(--tenue)">(hai segnato «non arrivato»)</small>`:""} · <button class="link" data-pagato="${o.id}">Segna pagato</button></div>`}
+// posti di ritiro nel modulo bottega
+let luoghiForm=[];const nuovoId=()=>Math.random().toString(36).slice(2,8)||"l1";
+function luoghiIniziali(b){if(Array.isArray(b.luoghi)&&b.luoghi.length)return b.luoghi.map(x=>({...x}));
+  const m=String(b.indirizzo_ritiro||"").match(/^\s*(.+?)[,\s]+(\d{5})\s+(.+?)\s*$/);
+  return [m?{id:"l1",nome:"In azienda",via:m[1],cap:m[2],citta:m[3],giorni:[]}:{id:"l1",nome:"In azienda",via:b.indirizzo_ritiro||"",cap:"",citta:b.paese||"",giorni:[]}]}
+function luoghiHtml(l){return `<b style="font-size:13px">📍 Dove ritirano <span class="aiuto">(via, CAP e città: la via la vede solo chi ha ordinato, con il tasto «Vai»)</span></b>${l.map((x,i)=>`<div class="luogo">
+    <div class="luogo-su"><b>Posto ${i+1}</b>${l.length>1?`<button type="button" class="link" data-togliluogo="${i}">Togli</button>`:""}</div>
+    <label>Nome del posto<input data-k="nome" maxlength="60" placeholder="${i?"Es. Mercato di Piazza Vittorio":"Es. In cascina"}" value="${esc(x.nome||"")}"></label>
+    <label>Via e numero civico<input data-k="via" maxlength="100" placeholder="${i?"Es. Piazza Vittorio Veneto":"Es. Strada dei Noci 12"}" value="${esc(x.via||"")}"></label>
+    <div class="due cap-citta"><label>CAP<input data-k="cap" inputmode="numeric" maxlength="5" placeholder="10064" value="${esc(x.cap||"")}"></label><label>Città<input data-k="citta" maxlength="60" placeholder="Es. Pinerolo" value="${esc(x.citta||"")}"></label></div>
+    <div class="giorni" role="group" aria-label="Giorni del posto ${i+1}"><span>Giorni <span class="aiuto">(nessuno = su appuntamento)</span></span><div>${GIORNI.map((g,k)=>`<label class="giorno"><input type="checkbox" data-g="${k+1}" ${(x.giorni||[]).map(Number).includes(k+1)?"checked":""}><span>${g}</span></label>`).join("")}</div></div>
+    <label>Orari <span class="aiuto">(facoltativo)</span><input data-k="orari" maxlength="60" placeholder="Es. 8-13" value="${esc(x.orari||"")}"></label></div>`).join("")}
+  ${l.length<8?`<button type="button" class="piu" data-aggiungiluogo="1" style="justify-self:start">＋ Aggiungi un altro posto (es. un mercato)</button>`:""}`}
+function leggiLuoghi(){return [...document.querySelectorAll("#luoghiBox .luogo")].map((el,i)=>{const v=k=>el.querySelector(`[data-k="${k}"]`).value.trim();
+  return {id:(luoghiForm[i]&&luoghiForm[i].id)||nuovoId(),nome:v("nome"),via:v("via"),cap:v("cap").replace(/\s/g,""),citta:v("citta"),giorni:[...el.querySelectorAll("[data-g]:checked")].map(c=>Number(c.dataset.g)),orari:v("orari")}})}
 // metodi già scelti dalla bottega, o ricavati da «come ti pagano» di prima
 function metodiBottega(b){if(Array.isArray(b.metodi)&&b.metodi.length)return b.metodi;const m=[];if((b.pagamento||"consegna")!=="online")m.push("contanti");
   const l=b.link_pagamento||"";if(b.pagamento&&b.pagamento!=="consegna"&&l)m.push(/satispay\.com/i.test(l)?"satispay":/paypal\./i.test(l)?"paypal":"carta");return m.length?m:["contanti"]}
@@ -1280,8 +1314,8 @@ function apriCarrello(){
     const sp=speseDi(b,scelte[bid],sub);tot+=sp;
     return `<div class="gruppo"><h3><span>${esc(b.nome)}</span><span style="font-variant-numeric:tabular-nums">${euro(sub+sp)}</span></h3>
     ${arts.map(a=>`<div class="riga"><span>${esc(a.nome)}<br><small style="color:var(--tenue)">${vend(a)==="confezione"?prezzoTesto(a)+(aPeso(a.unita)?" · a peso":""):esc(dettaglioVendita(a))+" · ~"+euro(Math.round(prezzoQ(a,carrello[a.id])*100)/100)}</small></span>${qtaHtml(a.id)}</div>`).join("")}
-    <div class="scelte" role="radiogroup" aria-label="Come ricevi da ${esc(b.nome)}">${opz.map(([k,m])=>`<label class="scelta"><input type="radio" name="c-${esc(bid)}" value="${k}" data-scelta="${esc(bid)}" ${scelte[bid]===k?"checked":""}><span><b>${m[0]} ${m[2]}</b><small>${esc(b[m[3]])}${speseTesto(b,k)}</small></span></label>`).join("")}</div>
-    ${scelte[bid]!=="ritiro"?`<div class="riga" style="border:0"><span>${scelte[bid]==="spedizione"?"Spedizione":"Consegna"}</span><b>${sp?euro(sp):"inclusa"}</b></div>`:`<p class="nota" style="margin:2px 0 0">🏡 Ritiri tu da ${esc(b.nome)}, a ${esc(b.paese)}: dopo l'ordine trovi l'indirizzo e il tasto «🧭 Vai».</p>`}
+    <div class="scelte" role="radiogroup" aria-label="Come ricevi da ${esc(b.nome)}">${opz.map(([k,m])=>`<label class="scelta"><input type="radio" name="c-${esc(bid)}" value="${k}" data-scelta="${esc(bid)}" ${scelte[bid]===k?"checked":""}><span><b>${m[0]} ${k==="ritiro"&&(luoghiDi(b)||[]).length>1?"Ritiro":m[2]}</b><small>${esc(b[m[3]])}${speseTesto(b,k)}</small></span></label>`).join("")}</div>
+    ${scelte[bid]!=="ritiro"?`<div class="riga" style="border:0"><span>${scelte[bid]==="spedizione"?"Spedizione":"Consegna"}</span><b>${sp?euro(sp):"inclusa"}</b></div>`:`${(luoghiDi(b)||[]).length>1?`<div class="scelte" role="radiogroup" aria-label="Dove ritiri da ${esc(b.nome)}"><b class="scelte-tit">Dove ritiri?</b>${luoghiDi(b).map(l=>`<label class="scelta"><input type="radio" name="l-${esc(bid)}" value="${esc(l.id)}" data-luogoscelta="${esc(bid)}" ${luogoScelto(b,bid).id===l.id?"checked":""}><span><b>📍 ${esc(l.nome)}</b><small>${esc(l.citta)}${luogoTesto(l)?" · "+esc(luogoTesto(l)):""}</small></span></label>`).join("")}</div>`:""}<p class="nota" style="margin:2px 0 0" id="rit-${esc(bid)}">${notaRitiro(b,bid)}</p>`}
     ${metodiDi(b,scelte[bid])?metodiHtml(b,bid):b.pagamento==="entrambi"?`<div class="scelte" role="radiogroup" aria-label="Come paghi ${esc(b.nome)}">${[["consegna","💶 Pago alla consegna o al ritiro"],["online","💳 Pago online (dopo che il produttore accetta)"]].map(([k,t])=>`<label class="scelta"><input type="radio" name="p-${esc(bid)}" value="${k}" data-pagscelta="${esc(bid)}" ${(pagScelte[bid]||"consegna")===k?"checked":""}><span><b>${t}</b></span></label>`).join("")}</div>`
       :b.pagamento==="online"?`<p class="nota">💳 Questo produttore accetta solo il pagamento online: quando accetta l'ordine ti mandiamo il link per pagare.</p>`:`<p class="nota">💶 Paghi al produttore alla consegna o al ritiro.</p>`}</div>`}).join("");
   const n=Object.keys(g).length;
@@ -1290,7 +1324,10 @@ function apriCarrello(){
   <form class="nuovo" id="formOrdine">
     <label for="oNome">Nome e cognome<input id="oNome" required minlength="2" maxlength="60" autocomplete="name" value="${esc(cliente.nome||"")}"></label>
     <label for="oEmail">Email <span class="aiuto">(ti avvisiamo qui quando il produttore risponde; lui non la vede)</span><input id="oEmail" type="email" required maxlength="120" autocomplete="email" value="${esc(cliente.email||"")}"></label>
-    ${serveIndirizzo?`<label for="oInd">Indirizzo di consegna<input id="oInd" required minlength="8" maxlength="200" autocomplete="street-address" placeholder="Via, numero, città" value="${esc(cliente.ind||"")}"></label>`:""}
+    ${serveIndirizzo?`<fieldset class="quando"><legend>📍 Indirizzo di consegna</legend>
+      <label for="oVia">Via e numero civico<input id="oVia" required minlength="3" maxlength="100" autocomplete="address-line1" placeholder="Es. Via Roma 12" value="${esc(cliente.via||"")}"></label>
+      <div class="due cap-citta"><label for="oCap">CAP<input id="oCap" required inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="10064" value="${esc(cliente.cap||"")}"></label>
+      <label for="oCitta">Città<input id="oCitta" required minlength="2" maxlength="60" autocomplete="address-level2" placeholder="Es. Pinerolo" value="${esc(cliente.citta||"")}"></label></div></fieldset>`:""}
     <fieldset class="quando"><legend>📅 Quando ti va bene? <span class="aiuto">(facoltativo)</span></legend>
       <div class="due"><label for="oGiorno">Giorno<input id="oGiorno" type="date" min="${oggiISO(0)}" max="${oggiISO(30)}"></label>
       <label for="oFascia">Orario<select id="oFascia"><option value="">Qualsiasi ora</option><option>Mattina (8-12)</option><option>Pranzo (12-14)</option><option>Pomeriggio (14-18)</option><option>Sera (18-21)</option></select></label></div>
@@ -1310,13 +1347,15 @@ function quandoTesto(){const g=$("oGiorno")&&$("oGiorno").value,f=$("oFascia")&&
   const giorno=g?new Date(g+"T12:00:00").toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}):"";
   return "📅 Preferisce: "+[giorno,f?f.toLowerCase():""].filter(Boolean).join(", ")}
 async function mandaOrdini(e){e.preventDefault();const btn=$("oInvia"),err=$("oErr");err.hidden=true;
-  const dati={nome:$("oNome").value.trim(),email:$("oEmail").value.trim(),novita:$("oNovita").checked,ind:$("oInd")?$("oInd").value.trim():(cliente.ind||""),nota:[quandoTesto(),$("oNota").value.trim()].filter(Boolean).join(" · ")};
-  cliente={nome:dati.nome,email:dati.email,ind:dati.ind};salva("cliente",cliente);
+  const ind=$("oVia")?{via:$("oVia").value.trim(),cap:$("oCap").value.trim(),citta:$("oCitta").value.trim()}:null;
+  if(ind&&!/^\d{5}$/.test(ind.cap)){err.textContent="Il CAP ha 5 cifre";err.hidden=false;$("oCap").focus();return}
+  const dati={nome:$("oNome").value.trim(),email:$("oEmail").value.trim(),novita:$("oNovita").checked,ind:ind?`${ind.via}, ${ind.cap} ${ind.citta}`:(cliente.ind||""),nota:[quandoTesto(),$("oNota").value.trim()].filter(Boolean).join(" · ")};
+  cliente={...cliente,nome:dati.nome,email:dati.email,...(ind?{...ind,ind:dati.ind}:{})};salva("cliente",cliente);
   const permesso=$("oAvvisi")&&$("oAvvisi").checked?Notification.requestPermission().catch(()=>"default"):null;
   btn.disabled=true;btn.textContent="Invio…";
   const fatti=[],errori=[];
   for(const [bid,arts] of Object.entries(gruppiCarrello())){const b=bot(bid);
-    const {data,error}=await sb.rpc("ordina",{p_bottega:bid,p_righe:arts.map(a=>({id:a.id,qta:carrello[a.id]})),p_nome:dati.nome,p_email:dati.email,p_novita:dati.novita,p_modo:scelte[bid],p_indirizzo:scelte[bid]==="ritiro"?null:dati.ind,p_nota:dati.nota||null,p_pagamento:pagScelte[bid]||"consegna",...(metodoScelto(b,bid)?{p_metodo:metodoScelto(b,bid)}:{})});
+    const {data,error}=await sb.rpc("ordina",{p_bottega:bid,p_righe:arts.map(a=>({id:a.id,qta:carrello[a.id]})),p_nome:dati.nome,p_email:dati.email,p_novita:dati.novita,p_modo:scelte[bid],p_indirizzo:scelte[bid]==="ritiro"?null:dati.ind,p_nota:dati.nota||null,p_pagamento:pagScelte[bid]||"consegna",...(metodoScelto(b,bid)?{p_metodo:metodoScelto(b,bid)}:{}),...(scelte[bid]==="ritiro"&&luogoScelto(b,bid)?{p_luogo:luogoScelto(b,bid).id}:{})});
     if(error){errori.push(`${b.nome}: ${erroreDi(error)}`);continue}
     const righeMie=arts.map(a=>({id:a.id,qta:carrello[a.id],nome:a.nome}));
     fatti.push({b,o:data});arts.forEach(a=>delete carrello[a.id]);
@@ -1395,7 +1434,7 @@ function formBottega(b){b=b||{};const pv=b.provincia||prov;
     <div class="spunte" role="group" aria-label="Come consegni"><b style="font-size:13px">Come consegni <span class="aiuto">(almeno uno; scrivi giorni e costi)</span></b>
       ${Object.entries(MODI).map(([k,m])=>`<label class="scelta"><input type="checkbox" id="k_${k}" ${b[m[3]]||(!b.id&&k!=="spedizione")?"checked":""}><span><b>${m[0]} ${m[2]}</b></span></label>
       <input id="t_${k}" maxlength="120" placeholder="${k==="casa"?"Es. Il giovedì in zona Chieri":k==="ritiro"?"Es. Sabato 9–12 in cascina":"Es. Corriere in 48 ore"}" value="${esc(b[m[3]]||"")}">
-      ${k==="ritiro"?`<label for="bIndRit">Indirizzo per il ritiro <span class="aiuto">(via, numero e paese: lo vede solo chi ha ordinato, con il tasto «Vai»)</span><input id="bIndRit" maxlength="150" autocomplete="street-address" placeholder="Es. Strada dei Noci 12, Chieri" value="${esc(b.indirizzo_ritiro||"")}"></label>`:`<div class="due"><label for="c_${k}">Costo (€) <span class="aiuto">0 = inclusa</span><input id="c_${k}" inputmode="decimal" placeholder="${k==="casa"?"4":"9"}" value="${b["costo_"+k]!=null?String(b["costo_"+k]).replace(".",","):""}"></label>
+      ${k==="ritiro"?`<div class="luoghi" id="luoghiBox">${luoghiHtml(luoghiForm=luoghiIniziali(b))}</div>`:`<div class="due"><label for="c_${k}">Costo (€) <span class="aiuto">0 = inclusa</span><input id="c_${k}" inputmode="decimal" placeholder="${k==="casa"?"4":"9"}" value="${b["costo_"+k]!=null?String(b["costo_"+k]).replace(".",","):""}"></label>
       <label for="g_${k}">Gratis sopra (€) <span class="aiuto">facoltativo</span><input id="g_${k}" inputmode="decimal" placeholder="${k==="casa"?"40":"49"}" value="${b["gratis_"+k]!=null?String(b["gratis_"+k]).replace(".",","):""}"></label></div>`}`).join("")}
     </div>
     <label class="scelta"><input type="checkbox" id="bBio" ${b.bio?"checked":""}><span><b>🌱 Ho la certificazione biologica</b></span></label>
@@ -1434,7 +1473,11 @@ async function salvaBottega(e){e.preventDefault();const err=$("bErr"),btn=e.targ
     if((c!=null&&!(c>=0&&c<100))||(g!=null&&!(g>0&&g<10000))){err.textContent="Controlla costo e «gratis sopra» di "+(k==="casa"?"consegna a casa":"spedizione");err.hidden=false;return}
     v["costo_"+k]=v[k==="casa"?"consegna_casa":"spedizione"]?c:null;v["gratis_"+k]=v[k==="casa"?"consegna_casa":"spedizione"]?g:null}
   if(!v.consegna_casa&&!v.ritiro&&!v.spedizione){err.textContent="Scegli almeno un modo di consegna";err.hidden=false;return}
-  {const ir=$("bIndRit")?$("bIndRit").value.trim():"";if(v.ritiro&&ir.length<5){err.textContent="Scrivi l'indirizzo per il ritiro (via, numero e paese): serve al cliente per arrivare con il tasto «Vai»";err.hidden=false;return}v.indirizzo_ritiro=v.ritiro?ir:null}
+  {const ll=v.ritiro&&$("luoghiBox")?leggiLuoghi():[];
+    for(const [i,x] of ll.entries()){if(!x.nome)x.nome=i?"Posto "+(i+1):"In azienda";if(!x.orari)delete x.orari;
+      if(x.via.length<3||!/^\d{5}$/.test(x.cap)||x.citta.length<2){err.textContent=`Ritiro, «${x.nome}»: scrivi via e numero, CAP (5 cifre) e città. Servono al cliente per arrivare giusto con il tasto «Vai»`;err.hidden=false;return}}
+    if(new Set(ll.map(x=>x.id)).size<ll.length)ll.forEach((x,i)=>{x.id="l"+(i+1)});
+    v.luoghi=v.ritiro?ll:null;v.indirizzo_ritiro=v.ritiro&&ll[0]?indLuogo(ll[0]):null}
   {const met=[...document.querySelectorAll('input[name="bMet"]:checked')].map(x=>x.value),lk=id=>$(id)&&$(id).value.trim()||null,no=t=>{err.textContent=t;err.hidden=false;return true};
     if(!met.length&&no("Scegli almeno un modo in cui ti pagano"))return;
     v.metodi=met;v.satispay_chi=lk("bSatChi");v.link_satispay=lk("bSatLink");v.link_paypal=lk("bPpLink");v.link_carta=lk("bCartaLink");v.auto_accetta=$("bAuto").checked;
@@ -1454,9 +1497,9 @@ async function salvaBottega(e){e.preventDefault();const err=$("bErr"),btn=e.targ
     const salvaB=w=>mia?sb.from("botteghe").update(w).eq("id",mia.id):sb.from("botteghe").insert(w).select("id").single();
     let r=await salvaB(v);
     // se il database non ha ancora la colonna dell'indirizzo per il ritiro (ortaly-pesi.sql), salvo il resto
-    if(r.error&&/indirizzo_ritiro/.test(String(r.error.message))){const {indirizzo_ritiro,...resto}=v;r=await salvaB(resto)}
-    // database senza ortaly-incassi.sql: salvo con «come ti pagano» di prima
-    if(r.error&&/metodi|satispay|link_paypal|link_carta|auto_accetta/.test(String(r.error.message))){const {metodi,satispay_chi,link_satispay,link_paypal,link_carta,auto_accetta,indirizzo_ritiro,...resto}=v;r=await salvaB(resto)}
+    // database senza gli ultimi script (ortaly-luoghi, ortaly-incassi, ortaly-pesi): salvo senza le colonne che mancano
+    const gruppi=[[/luoghi/,["luoghi"]],[/indirizzo_ritiro/,["indirizzo_ritiro","luoghi"]],[/metodi|satispay|link_paypal|link_carta|auto_accetta/,["metodi","satispay_chi","link_satispay","link_paypal","link_carta","auto_accetta","luoghi"]]];
+    {const w={...v};for(let n=0;n<3&&r.error;n++){const g=gruppi.find(([re])=>re.test(String(r.error.message)));if(!g)break;g[1].forEach(k=>delete w[k]);r=await salvaB(w)}}
     if(r.error)throw r.error;
     if(!mia&&r.data)fetch("/.netlify/functions/ortaly-iscrizione",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:r.data.id}),keepalive:true}).catch(()=>{});
     toast(mia?"Bottega salvata":"Benvenuto! Ora metti il tuo primo prodotto");vendoScheda=mia?"bottega":"prodotti";await caricaMia();caricaBanco();
@@ -1531,11 +1574,12 @@ function mostraVendo(){
       :`<div class="cliente"><span>Prima metti i tuoi prodotti con la foto, una volta sola. Poi ogni giorno qui tocchi quelli che hai al banco. <button class="link" data-scheda="prodotti">Metti il primo prodotto ›</button></span></div>`;
   }else if(vendoScheda==="ordini"){
     const daCons=mieiOrd.filter(o=>["accettato","pronto"].includes(o.stato)&&o.modo!=="spedizione");
-    const testaCons=daCons.length?`<div class="da-consegnare"><h3>Da consegnare <span>${daCons.length}</span></h3>${daCons.map(o=>`<div class="dc-riga"><div><b>${esc(o.cliente_nome)}</b><small>${esc(o.codice)} · ${euro(o.totale)} · ${METODI[o.metodo]?METODI[o.metodo][0]+" "+METODI[o.metodo][1]:o.pagamento==="online"?"💳 online":"💶 alla consegna"}${o.pagato?" ✅":o.pagamento==="online"?(o.segnalato?" · ⏳ da controllare":" · da pagare"):""}</small></div>${o.pagamento==="online"&&!o.pagato&&o.segnalato?`<button class="si" data-controlla="${o.id}">✓ Consegnato</button></div><div class="dc-controlla" id="ctl-${o.id}" hidden><div>${METODI[o.metodo]?METODI[o.metodo][0]+" Controlla su "+METODI[o.metodo][1]:"💳 Controlla"}: <b>${euro(o.totale)}</b> con il codice <b>${esc(o.codice)}</b></div><div class="azioni"><button class="si" data-arrivato="${o.id}" data-consegna="1">✓ Arrivato, consegnato</button><button data-nonarrivato="${o.id}">Non mi è arrivato</button></div></div>`:`<button class="si" data-stato="consegnato" data-o="${o.id}">✓ Consegnato</button></div>`}`).join("")}<p class="nota" style="margin:0">Un tocco quando lo consegni${daCons.some(o=>AL_BANCO.includes(o.metodo))?": con contanti o POS è anche pagato":""}. Se te ne dimentichi, si chiude da solo dopo 3 giorni.</p></div>`:"";
+    const testaCons=daCons.length?`<div class="da-consegnare"><h3>Da consegnare <span>${daCons.length}</span></h3>${daCons.map(o=>`<div class="dc-riga"><div><b>${esc(o.cliente_nome)}</b><small>${esc(o.codice)} · ${euro(o.totale)} · ${METODI[o.metodo]?METODI[o.metodo][0]+" "+METODI[o.metodo][1]:o.pagamento==="online"?"💳 online":"💶 alla consegna"}${o.pagato?" ✅":o.pagamento==="online"?(o.segnalato?" · ⏳ da controllare":" · da pagare"):""}${o.modo==="ritiro"&&o.luogo?` · 📍 ${esc(o.luogo.nome)}`:o.modo==="casa"?" · 🚚 a casa":""}</small></div>${o.modo==="casa"&&o.indirizzo?`<a class="dc-vai" href="${linkVai(o.indirizzo)}" target="_blank" rel="noopener" aria-label="Vai da ${esc(o.cliente_nome)}">🧭</a>`:""}${o.pagamento==="online"&&!o.pagato&&o.segnalato?`<button class="si" data-controlla="${o.id}">✓ Consegnato</button></div><div class="dc-controlla" id="ctl-${o.id}" hidden><div>${METODI[o.metodo]?METODI[o.metodo][0]+" Controlla su "+METODI[o.metodo][1]:"💳 Controlla"}: <b>${euro(o.totale)}</b> con il codice <b>${esc(o.codice)}</b></div><div class="azioni"><button class="si" data-arrivato="${o.id}" data-consegna="1">✓ Arrivato, consegnato</button><button data-nonarrivato="${o.id}">Non mi è arrivato</button></div></div>`:`<button class="si" data-stato="consegnato" data-o="${o.id}">✓ Consegnato</button></div>`}`).join("")}<p class="nota" style="margin:0">Un tocco quando lo consegni${daCons.some(o=>AL_BANCO.includes(o.metodo))?": con contanti o POS è anche pagato":""}. Se te ne dimentichi, si chiude da solo dopo 3 giorni.</p></div>`:"";
     c.innerHTML=mieiOrd.length?testaCons+mieiOrd.map(o=>`<div class="ordine"><div class="su"><b>${esc(o.cliente_nome)}</b><span class="stato s-${o.stato}">${nomeStato(o)}</span></div>
       <ul class="righe">${(o.righe||[]).map(r=>`<li>${rigaTesto(r)}</li>`).join("")}</ul>
       ${o.indicativo&&["nuovo","accettato","pronto"].includes(o.stato)&&!o.pagato?boxPesata(o):""}
-      <div style="font-size:13px;color:var(--tenue)">${MODI[o.modo][0]} ${MODI[o.modo][2]}${o.indirizzo?" · "+esc(o.indirizzo):""} · <b style="color:var(--inchiostro)">${euro(o.totale)}${o.indicativo&&!o.pesato?" (indicativo)":""}</b> · ${new Date(o.creato).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · ${esc(o.codice)}</div>
+      <div style="font-size:13px;color:var(--tenue)">${MODI[o.modo][0]} ${o.modo==="ritiro"&&o.luogo?`Ritiro: <b style="color:var(--inchiostro)">${esc(o.luogo.nome)}</b>${giorniTesto(o.luogo.giorni)?" ("+giorniTesto(o.luogo.giorni)+")":""}`:MODI[o.modo][2]}${o.indirizzo?" · "+esc(o.indirizzo):""} · <b style="color:var(--inchiostro)">${euro(o.totale)}${o.indicativo&&!o.pesato?" (indicativo)":""}</b> · ${new Date(o.creato).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · ${esc(o.codice)}</div>
+      ${o.modo==="casa"&&o.indirizzo&&["nuovo","accettato","pronto"].includes(o.stato)?`<a class="piu vai" href="${linkVai(o.indirizzo)}" target="_blank" rel="noopener">🧭 Vai da ${esc(String(o.cliente_nome).split(" ")[0])}</a>`:""}
       ${o.nota?(()=>{const m=String(o.nota).match(/^📅 Preferisce: ([^·]+)(?: · (.*))?$/);return m?`<div class="pref-quando">📅 Il cliente preferisce: <b>${esc(m[1].trim())}</b> <small>· confermalo nella chat, o proponi un altro momento</small></div>${m[2]?`<div style="font-size:13.5px">📝 ${esc(m[2])}</div>`:""}`:`<div style="font-size:13.5px">📝 ${esc(o.nota)}</div>`})():""}
       ${o.stato==="annullato"&&o.pagato?`<div class="segn${o.rimborsato?" ok":""}">${o.rimborsato?`✅ Rimborsato al cliente`:`<div>⚠️ <b>Devi restituire ${euro(o.totale)} al cliente</b>: aveva già pagato.</div><div class="azioni"><button class="si" data-rimborsato="${o.id}">✓ Rimborsato</button></div>`}</div>`:""}
       ${Number(o.spese)?`<div style="font-size:13px;color:var(--tenue)">di cui ${o.modo==="spedizione"?"spedizione":"consegna"} ${euro(o.spese)}</div>`:""}
@@ -1642,12 +1686,13 @@ async function salvaProdotto(e){e.preventDefault();const err=$("nErr"),btn=e.tar
 const COL_ORDINI="id,codice,bottega,cliente_nome,modo,indirizzo,nota,righe,totale,stato,creato,annullato_da,motivo_annullo,mancati_precedenti,pagamento,pagato,spese,rimborsato,corriere,tracking";
 let pesiAttivi=true;const COL_PESI=",indicativo,totale_stimato,pesato,peso_ok";
 // gli ordini del produttore: con le colonne dei pesi (ortaly-pesi.sql); se mancano, come prima
-let incassiAttivi=true,chiusiIl=0;const COL_INCASSI=",metodo,pagato_da,contestato,chiuso_auto,cambiato,segnalato";
+let incassiAttivi=true,luoghiAttivi=true,chiusiIl=0;const COL_INCASSI=",metodo,pagato_da,contestato,chiuso_auto,cambiato,segnalato";
 async function leggiOrdiniMiei(){
   // ordini accettati o pronti da più di 3 giorni: si chiudono da soli (al massimo una volta ogni 10 minuti)
   if(incassiAttivi&&Date.now()-chiusiIl>6e5){chiusiIl=Date.now();try{await sb.rpc("chiudi_ordini_miei")}catch(x){}}
-  const leggi=()=>sb.from("ordini").select(COL_ORDINI+(pesiAttivi?COL_PESI:"")+(incassiAttivi?COL_INCASSI:"")).eq("bottega",mia.id).order("creato",{ascending:false}).limit(200);
+  const leggi=()=>sb.from("ordini").select(COL_ORDINI+(pesiAttivi?COL_PESI:"")+(incassiAttivi?COL_INCASSI:"")+(luoghiAttivi?",luogo":"")).eq("bottega",mia.id).order("creato",{ascending:false}).limit(200);
   let r=await leggi();
+  if(r.error&&luoghiAttivi){luoghiAttivi=false;r=await leggi()}
   if(r.error&&incassiAttivi){incassiAttivi=false;r=await leggi()}
   if(r.error&&pesiAttivi){pesiAttivi=false;r=await leggi()}return r}
 function ricordaOrdine(o){const prima=leggi("ordini",[]).find(x=>x.segreto===o.segreto);if(prima)o={...prima,...o};const l=leggi("ordini",[]).filter(x=>x.segreto!==o.segreto);l.unshift(o);salva("ordini",l.slice(0,15));mostraMieiOrdini()}
@@ -1711,7 +1756,7 @@ async function apriOrdineCliente(segreto,aggiorna,forza){
   const passi=o.stato==="non_ritirato"?`<div class="passi"><span class="no">Segnato come non ritirato</span></div><p class="nota">Se è un errore scrivi al produttore qui sotto o a info@ortaly.it.</p>`:o.stato==="annullato"?`<div class="passi"><span class="no">${o.annullato_da==="cliente"?"Annullato da te":"Annullato dal produttore"}</span></div>`:`<div class="passi">${["Inviato","Accettato",o.modo==="spedizione"?"Spedito":"Pronto",o.modo==="spedizione"?"Arrivato":"Consegnato"].map((t,k)=>`<span class="${k<=i?"ok":""}">${t}</span>`).join("")}</div>`;
   apriSheet(`<div class="corpo"><h2>${esc(o.bottega.nome)}</h2><div class="meta" style="color:var(--tenue);margin-top:4px">Ordine ${esc(o.codice)} · ${euro(o.totale)}${o.indicativo&&!o.pesato?" (indicativo)":""} · ${MODI[o.modo][2]}${o.indirizzo?" · "+esc(o.indirizzo):""}</div>
   ${passi}
-  ${o.modo==="ritiro"&&o.bottega.indirizzo_ritiro?`<div class="rec ritiro-vai" style="margin-top:10px"><div>🏡 <b>Ritiro da ${esc(o.bottega.nome)}</b></div><div>${esc(o.bottega.indirizzo_ritiro)}</div>${o.bottega.ritiro?`<div class="nota" style="margin:0">${esc(o.bottega.ritiro)}</div>`:""}<a class="piu" style="text-decoration:none;justify-self:start" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.bottega.indirizzo_ritiro)}" target="_blank" rel="noopener">🧭 Vai</a></div>`:""}
+  ${o.modo==="ritiro"&&o.bottega.indirizzo_ritiro?`<div class="rec ritiro-vai" style="margin-top:10px"><div>🏡 <b>${o.luogo?`Ritiro: ${esc(o.luogo.nome)}`:`Ritiro da ${esc(o.bottega.nome)}`}</b></div><div>${esc(o.bottega.indirizzo_ritiro)}</div>${o.luogo&&luogoTesto(o.luogo)?`<div class="nota" style="margin:0">📅 ${esc(luogoTesto(o.luogo))}</div>`:o.bottega.ritiro?`<div class="nota" style="margin:0">${esc(o.bottega.ritiro)}</div>`:""}<a class="piu" style="text-decoration:none;justify-self:start" href="${linkVai(o.bottega.indirizzo_ritiro)}" target="_blank" rel="noopener">🧭 Vai</a></div>`:""}
   ${o.tracking&&o.stato!=="annullato"?`<div class="rec" style="margin-top:10px"><b>📦 Spedito con ${esc(o.corriere||"corriere")}</b><div>Numero di spedizione: <b>${esc(o.tracking)}</b></div><a class="piu" style="text-decoration:none;justify-self:start" href="${linkPacco(o.tracking)}" target="_blank" rel="noopener">Segui il pacco ›</a></div>`:""}
   ${Number(o.spese)?`<p class="nota" style="margin-top:6px">Il totale comprende ${o.modo==="spedizione"?"la spedizione":"la consegna"}: ${euro(o.spese)}</p>`:""}
   ${o.stato==="annullato"&&o.pagato?`<div class="segn${o.rimborsato?" ok":""}" style="margin-top:10px">${o.rimborsato?`✅ <b>Il produttore ti ha restituito ${euro(o.totale)}</b>`:`<b>Il produttore deve restituirti ${euro(o.totale)}</b><div>Se non li ricevi entro qualche giorno usa «Qualcosa non è andato bene?» o scrivi a info@ortaly.it.</div>`}</div>`:""}
@@ -1926,7 +1971,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-gioc
     const {error}=await sb.from("prodotti").delete().eq("id",a.id);if(error){toast(erroreDi(error));return}mieiProd=mieiProd.filter(x=>x.id!==a.id);mostraVendo();caricaBanco();toast("Prodotto eliminato")}
   else if(t.dataset.copia){const l=$("linkB").textContent;try{await navigator.clipboard.writeText(l);toast("Link copiato")}catch(x){const r=document.createRange();r.selectNodeContents($("linkB"));getSelection().removeAllRanges();getSelection().addRange(r);toast("Tieni premuto per copiare")}}
 });
-document.addEventListener("change",e=>{if(e.target.dataset.scelta){scelte[e.target.dataset.scelta]=e.target.value;apriCarrello()}if(e.target.dataset.pagscelta){pagScelte[e.target.dataset.pagscelta]=e.target.value}if(e.target.dataset.metscelta){metScelte[e.target.dataset.metscelta]=e.target.value}if(e.target.name==="bMet"){const d=document.querySelector(`.met-campi[data-met="${e.target.value}"]`);if(d)d.hidden=!e.target.checked}});
+document.addEventListener("change",e=>{if(e.target.dataset.scelta){scelte[e.target.dataset.scelta]=e.target.value;apriCarrello()}if(e.target.dataset.pagscelta){pagScelte[e.target.dataset.pagscelta]=e.target.value}if(e.target.dataset.metscelta){metScelte[e.target.dataset.metscelta]=e.target.value}if(e.target.dataset.luogoscelta){const bid=e.target.dataset.luogoscelta;luogoScelte[bid]=e.target.value;const n=$("rit-"+bid);if(n)n.innerHTML=notaRitiro(bot(bid),bid)}if(e.target.name==="bMet"){const d=document.querySelector(`.met-campi[data-met="${e.target.value}"]`);if(d)d.hidden=!e.target.checked}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")chiudiSheet()});
 // cercando: il bottone dice quanti prodotti ha trovato; «Cerca» (o Invio) chiude la tastiera e porta ai risultati
 function etichettaCerca(){const n=parseInt($("conta").textContent,10)||0,b=$("vaiCerca");if(!b)return;b.textContent=testo.trim()?(n?`🔎 Vedi ${n}`:"🔎 Cerca"):"🔎 Cerca"}
@@ -2092,6 +2137,9 @@ document.addEventListener("click",async e=>{
     const m=await sb.from("messaggi").insert({ordine:id,da:"produttore",testo:`💳 Non mi risulta arrivato il pagamento di ${x?euro(x.totale):"questo ordine"}${x?` (ordine ${x.codice})`:""}. Puoi controllare?`}).select("id,ordine,da,testo,letto,creato").single();
     if(!m.error){mieiMsg.push(m.data);fetch("/.netlify/functions/ortaly-messaggio",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:m.data.id}),keepalive:true}).catch(()=>{})}
     mostraVendo();toast("Segnato: il cliente lo legge nella chat");return}
+  const al=e.target.closest("[data-aggiungiluogo],[data-togliluogo]");
+  if(al){luoghiForm=leggiLuoghi();if(al.dataset.aggiungiluogo)luoghiForm.push({id:nuovoId(),nome:"",via:"",cap:"",citta:"",giorni:[]});else luoghiForm.splice(Number(al.dataset.togliluogo),1);
+    $("luoghiBox").innerHTML=luoghiHtml(luoghiForm);if(al.dataset.aggiungiluogo){const u=[...document.querySelectorAll("#luoghiBox .luogo")].pop();u.querySelector("input").focus();u.scrollIntoView({block:"center",behavior:"smooth"})}return}
   const ck=e.target.closest("[data-controlla]");
   if(ck){const box=$("ctl-"+ck.dataset.controlla);if(box){box.hidden=!box.hidden;if(!box.hidden)box.scrollIntoView({block:"nearest",behavior:"smooth"})}return}
   const ar=e.target.closest("[data-arrivato]");

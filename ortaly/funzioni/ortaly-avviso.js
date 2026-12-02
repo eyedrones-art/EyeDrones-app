@@ -82,7 +82,10 @@ exports.handler = async (event) => {
   const emailProduttore = u && u.email;
 
   const { righe, tot, html: lista } = riepilogo(o);
-  const consegna = `${MODI[o.modo] || o.modo}${o.indirizzo ? ` — ${o.indirizzo}` : ""}`;
+  // ritiro in un posto scelto (ortaly-luoghi.sql): nome del posto, indirizzo, giorni e orari
+  const GG = ["lun", "mar", "mer", "gio", "ven", "sab", "dom"], l = o.modo === "ritiro" && o.luogo && typeof o.luogo === "object" ? o.luogo : null;
+  const posto = l ? ` — ${l.nome}: ${[l.via, [l.cap, l.citta].filter(Boolean).join(" ")].filter(Boolean).join(", ")}${Array.isArray(l.giorni) && l.giorni.length ? ` (${l.giorni.map((g) => GG[g - 1]).join(", ")}${l.orari ? " " + l.orari : ""})` : l.orari ? ` (${l.orari})` : ""}` : "";
+  const consegna = `${MODI[o.modo] || o.modo}${posto}${o.indirizzo ? ` — ${o.indirizzo}` : ""}`;
   let inviate = 0;
 
   const linkCliente = `${SITO}/#ordine-${o.segreto}`;
