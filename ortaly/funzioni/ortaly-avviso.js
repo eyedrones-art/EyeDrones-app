@@ -44,6 +44,8 @@ const gTesto = (g) => (g >= 1000 ? `${String(+(g / 1000).toFixed(2)).replace("."
 function rigaEmail(r) {
   if (r.vendita === "peso") return `${gTesto(r.g)} di ${r.nome} (${euro(r.prezzo)}/kg) — circa ${euro(r.importo)}`;
   if (r.vendita === "pezzo") return `${r.qta} × ${r.nome} (${euro(r.prezzo)}/kg, circa ${gTesto(r.g)}) — circa ${euro(r.importo)}`;
+  // vecchi prodotti «al kg»: «1 kg di Pomodori», non «1 × Pomodori (kg)» che sembra un pezzo
+  if (/^\s*(kg|chil|g\b|gr|grammi|hg|ett)/i.test(String(r.unita || ""))) return `${r.qta} ${String(r.unita).trim().split(/\s/)[0]} di ${r.nome} — ${euro(r.prezzo * r.qta)}`;
   return `${r.qta} × ${r.nome} (${r.unita}) — ${euro(r.prezzo * r.qta)}`;
 }
 function riepilogo(o) {

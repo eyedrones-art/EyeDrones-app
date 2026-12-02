@@ -1,8 +1,12 @@
--- ORTALY — prodotti a peso e a pezzo con peso indicativo.
+-- ORTALY — prodotti a peso e a pezzo con peso indicativo, e indirizzo per il ritiro in azienda (con il tasto «Vai»).
 -- • il produttore sceglie come vende: «confezione» (come prima), «peso» (€/kg, minimo e passo in grammi), «pezzo» (€/kg, peso indicativo di un pezzo)
 -- • il cliente ordina a passi (es. 500 g, 750 g…) o a pezzi; il totale è indicativo finché il produttore non pesa
 -- • il produttore scrive il peso vero; se il totale sale più del 15% il cliente deve dare l'ok prima di pagare
 -- Da incollare nel progetto Supabase DI ORTALY, SQL Editor → Run, DOPO ortaly-corriere.sql. Si può rieseguire.
+
+-- ── indirizzo per il ritiro: lo vede solo chi ha ordinato con ritiro (pagina dell'ordine, tasto «Vai») ──
+alter table public.botteghe add column if not exists indirizzo_ritiro text check (indirizzo_ritiro is null or char_length(btrim(indirizzo_ritiro)) between 5 and 150);
+grant update (indirizzo_ritiro) on public.botteghe to authenticated;
 
 -- ── come si vende un prodotto ──────────────────────────────────────────────
 alter table public.prodotti add column if not exists vendita text not null default 'confezione';
@@ -149,13 +153,14 @@ begin
   if p_segreto is null or p_segreto !~ '^[0-9a-f]{64}$' then raise exception 'Ordine non trovato'; end if;
   select * into o from public.ordini where segreto = p_segreto;
   if o.id is null then raise exception 'Ordine non trovato'; end if;
-  select nome, paese, provincia, consegna_casa, ritiro, spedizione, link_pagamento into b from public.botteghe where id = o.bottega;
+  select nome, paese, provincia, consegna_casa, ritiro, spedizione, link_pagamento, indirizzo_ritiro into b from public.botteghe where id = o.bottega;
   return json_build_object('codice', o.codice, 'stato', o.stato, 'righe', o.righe, 'totale', o.totale, 'modo', o.modo,
     'indirizzo', o.indirizzo, 'nota', o.nota, 'creato', o.creato, 'cliente', o.cliente_nome,
     'annullato_da', o.annullato_da, 'motivo_annullo', o.motivo_annullo, 'pagamento', o.pagamento, 'pagato', o.pagato, 'spese', o.spese, 'rimborsato', o.rimborsato, 'corriere', o.corriere, 'tracking', o.tracking,
     'indicativo', o.indicativo, 'totale_stimato', o.totale_stimato, 'pesato', o.pesato, 'peso_ok', o.peso_ok,
     'bottega', json_build_object('id', o.bottega, 'nome', b.nome, 'paese', b.paese, 'provincia', b.provincia,
       'consegna_casa', b.consegna_casa, 'ritiro', b.ritiro, 'spedizione', b.spedizione,
+      'indirizzo_ritiro', case when o.modo = 'ritiro' and o.stato <> 'annullato' then b.indirizzo_ritiro end,
       'link_pagamento', case when o.pagamento = 'online' and o.stato in ('accettato', 'pronto', 'consegnato')
                               and (not o.indicativo or (o.pesato and o.peso_ok = 'ok')) then b.link_pagamento end),
     'messaggi', coalesce((select json_agg(json_build_object('id', m.id, 'da', m.da, 'testo', m.testo, 'creato', m.creato) order by m.creato)

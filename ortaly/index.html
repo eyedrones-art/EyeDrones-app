@@ -1068,6 +1068,7 @@ const qtaTestoA=(q,a)=>vend(a)==="peso"?fmtG(q*a.passo_g):vend(a)==="pezzo"?q+(q
 const rigaImporto=r=>Number(r.importo_vero!=null?r.importo_vero:r.importo!=null?r.importo:r.prezzo*r.qta);
 const rigaTesto=r=>r.vendita==="peso"?`${fmtG(r.g)} di ${esc(r.nome)} <span style="color:var(--tenue)">(${euro(r.prezzo)}/kg)</span>${r.g_vero?` · <b>pesati ${fmtG(r.g_vero)}</b>`:""}`
   :r.vendita==="pezzo"?`${r.qta} × ${esc(r.nome)} <span style="color:var(--tenue)">(${euro(r.prezzo)}/kg, circa ${kgT(r.g)} kg)</span>${r.g_vero?` · <b>pesati ${kgT(r.g_vero)} kg</b>`:""}`
+  :aPeso(r.unita)?`${r.qta} ${esc(String(r.unita).trim().split(/\s/)[0])} di ${esc(r.nome)}`
   :`${r.qta} × ${esc(r.nome)} <span style="color:var(--tenue)">(${esc(r.unita)})</span>`;
 function qtaHtml(id){const q=carrello[id]||0;const a=ART.find(x=>x.id===id);return q?`<div class="qta"><button data-meno="${esc(id)}" aria-label="Togli uno">−</button><span>${qtaTestoA(q,a)}</span><button data-piu="${esc(id)}" aria-label="Aggiungi uno">+</button></div>`:`<button class="piu" data-piu="${esc(id)}">Aggiungi</button>`}
 // ricerca: più parole insieme, senza badare ad accenti e maiuscole
@@ -1218,7 +1219,7 @@ function apriCarrello(){
     return `<div class="gruppo"><h3><span>${esc(b.nome)}</span><span style="font-variant-numeric:tabular-nums">${euro(sub+sp)}</span></h3>
     ${arts.map(a=>`<div class="riga"><span>${esc(a.nome)}<br><small style="color:var(--tenue)">${vend(a)==="confezione"?prezzoTesto(a)+(aPeso(a.unita)?" · a peso":""):esc(dettaglioVendita(a))+" · ~"+euro(Math.round(prezzoQ(a,carrello[a.id])*100)/100)}</small></span>${qtaHtml(a.id)}</div>`).join("")}
     <div class="scelte" role="radiogroup" aria-label="Come ricevi da ${esc(b.nome)}">${opz.map(([k,m])=>`<label class="scelta"><input type="radio" name="c-${esc(bid)}" value="${k}" data-scelta="${esc(bid)}" ${scelte[bid]===k?"checked":""}><span><b>${m[0]} ${m[2]}</b><small>${esc(b[m[3]])}${speseTesto(b,k)}</small></span></label>`).join("")}</div>
-    ${scelte[bid]!=="ritiro"?`<div class="riga" style="border:0"><span>${scelte[bid]==="spedizione"?"Spedizione":"Consegna"}</span><b>${sp?euro(sp):"inclusa"}</b></div>`:""}
+    ${scelte[bid]!=="ritiro"?`<div class="riga" style="border:0"><span>${scelte[bid]==="spedizione"?"Spedizione":"Consegna"}</span><b>${sp?euro(sp):"inclusa"}</b></div>`:`<p class="nota" style="margin:2px 0 0">🏡 Ritiri tu da ${esc(b.nome)}, a ${esc(b.paese)}: dopo l'ordine trovi l'indirizzo e il tasto «🧭 Vai».</p>`}
     ${b.pagamento==="entrambi"?`<div class="scelte" role="radiogroup" aria-label="Come paghi ${esc(b.nome)}">${[["consegna","💶 Pago alla consegna o al ritiro"],["online","💳 Pago online (dopo che il produttore accetta)"]].map(([k,t])=>`<label class="scelta"><input type="radio" name="p-${esc(bid)}" value="${k}" data-pagscelta="${esc(bid)}" ${(pagScelte[bid]||"consegna")===k?"checked":""}><span><b>${t}</b></span></label>`).join("")}</div>`
       :b.pagamento==="online"?`<p class="nota">💳 Questo produttore accetta solo il pagamento online: quando accetta l'ordine ti mandiamo il link per pagare.</p>`:`<p class="nota">💶 Paghi al produttore alla consegna o al ritiro.</p>`}</div>`}).join("");
   const n=Object.keys(g).length;
@@ -1232,7 +1233,7 @@ function apriCarrello(){
       <div class="due"><label for="oGiorno">Giorno<input id="oGiorno" type="date" min="${oggiISO(0)}" max="${oggiISO(30)}"></label>
       <label for="oFascia">Orario<select id="oFascia"><option value="">Qualsiasi ora</option><option>Mattina (8-12)</option><option>Pranzo (12-14)</option><option>Pomeriggio (14-18)</option><option>Sera (18-21)</option></select></label></div>
       <p class="nota" style="margin:4px 0 0">Il produttore ti conferma nella chat dell'ordine se riesce, oppure ti propone un altro momento.</p></fieldset>
-    <label for="oNota">Nota per il produttore <span class="aiuto">(facoltativa)</span><textarea id="oNota" maxlength="220" placeholder="Es. citofono Rossi"></textarea></label>
+    <label for="oNota">Nota per il produttore <span class="aiuto">(facoltativa)</span><textarea id="oNota" maxlength="220" placeholder="${serveIndirizzo?"Es. citofono Rossi":"Es. passo verso le 10"}"></textarea></label>
     ${pushOk()&&Notification.permission!=="denied"?`<label class="scelta"><input type="checkbox" id="oAvvisi" checked><span><b>🔔 Avvisami su questo telefono</b><small>Quando il produttore accetta, ti scrive o l'ordine è pronto</small></span></label>`:iPhone()&&!installata()?`<p class="nota" style="margin:0">🔔 Per gli avvisi sul telefono aggiungi Ortaly alla schermata Home (Safari → Condividi → Aggiungi alla schermata Home). Intanto ti avvisiamo via email.</p>`:""}
     <label class="scelta"><input type="checkbox" id="oNovita"><span><b>🍅 Mandami ricette, promozioni e cosa c'è di stagione</b><small>Facoltativo · al massimo un paio di email al mese · ti togli quando vuoi</small></span></label>
     <p class="errore" id="oErr" hidden></p>
@@ -1332,7 +1333,7 @@ function formBottega(b){b=b||{};const pv=b.provincia||prov;
     <div class="spunte" role="group" aria-label="Come consegni"><b style="font-size:13px">Come consegni <span class="aiuto">(almeno uno; scrivi giorni e costi)</span></b>
       ${Object.entries(MODI).map(([k,m])=>`<label class="scelta"><input type="checkbox" id="k_${k}" ${b[m[3]]||(!b.id&&k!=="spedizione")?"checked":""}><span><b>${m[0]} ${m[2]}</b></span></label>
       <input id="t_${k}" maxlength="120" placeholder="${k==="casa"?"Es. Il giovedì in zona Chieri":k==="ritiro"?"Es. Sabato 9–12 in cascina":"Es. Corriere in 48 ore"}" value="${esc(b[m[3]]||"")}">
-      ${k==="ritiro"?"":`<div class="due"><label for="c_${k}">Costo (€) <span class="aiuto">0 = inclusa</span><input id="c_${k}" inputmode="decimal" placeholder="${k==="casa"?"4":"9"}" value="${b["costo_"+k]!=null?String(b["costo_"+k]).replace(".",","):""}"></label>
+      ${k==="ritiro"?`<label for="bIndRit">Indirizzo per il ritiro <span class="aiuto">(via, numero e paese: lo vede solo chi ha ordinato, con il tasto «Vai»)</span><input id="bIndRit" maxlength="150" autocomplete="street-address" placeholder="Es. Strada dei Noci 12, Chieri" value="${esc(b.indirizzo_ritiro||"")}"></label>`:`<div class="due"><label for="c_${k}">Costo (€) <span class="aiuto">0 = inclusa</span><input id="c_${k}" inputmode="decimal" placeholder="${k==="casa"?"4":"9"}" value="${b["costo_"+k]!=null?String(b["costo_"+k]).replace(".",","):""}"></label>
       <label for="g_${k}">Gratis sopra (€) <span class="aiuto">facoltativo</span><input id="g_${k}" inputmode="decimal" placeholder="${k==="casa"?"40":"49"}" value="${b["gratis_"+k]!=null?String(b["gratis_"+k]).replace(".",","):""}"></label></div>`}`).join("")}
     </div>
     <label class="scelta"><input type="checkbox" id="bBio" ${b.bio?"checked":""}><span><b>🌱 Ho la certificazione biologica</b></span></label>
@@ -1368,6 +1369,7 @@ async function salvaBottega(e){e.preventDefault();const err=$("bErr"),btn=e.targ
     if((c!=null&&!(c>=0&&c<100))||(g!=null&&!(g>0&&g<10000))){err.textContent="Controlla costo e «gratis sopra» di "+(k==="casa"?"consegna a casa":"spedizione");err.hidden=false;return}
     v["costo_"+k]=v[k==="casa"?"consegna_casa":"spedizione"]?c:null;v["gratis_"+k]=v[k==="casa"?"consegna_casa":"spedizione"]?g:null}
   if(!v.consegna_casa&&!v.ritiro&&!v.spedizione){err.textContent="Scegli almeno un modo di consegna";err.hidden=false;return}
+  {const ir=$("bIndRit")?$("bIndRit").value.trim():"";if(v.ritiro&&ir.length<5){err.textContent="Scrivi l'indirizzo per il ritiro (via, numero e paese): serve al cliente per arrivare con il tasto «Vai»";err.hidden=false;return}v.indirizzo_ritiro=v.ritiro?ir:null}
   v.pagamento=(document.querySelector('input[name="bPag"]:checked')||{}).value||"consegna";v.link_pagamento=$("bLink").value.trim()||null;
   if(v.link_pagamento&&!LINK_OK.test(v.link_pagamento)){err.textContent="Il link di pagamento deve essere di Stripe, PayPal.me, SumUp, Satispay o Revolut (inizia con https://)";err.hidden=false;return}
   if(v.pagamento!=="consegna"&&!v.link_pagamento){err.textContent="Per il pagamento online incolla il tuo link di pagamento";err.hidden=false;return}
@@ -1375,7 +1377,10 @@ async function salvaBottega(e){e.preventDefault();const err=$("bErr"),btn=e.targ
   v.piva=v.piva.replace(/^IT/i,"");
   btn.disabled=true;btn.textContent="Salvo…";
   try{const f=$("bFoto").files[0];if(f)v.foto=await caricaFoto(f,"bottega");
-    const r=mia?await sb.from("botteghe").update(v).eq("id",mia.id):await sb.from("botteghe").insert(v).select("id").single();
+    const salvaB=w=>mia?sb.from("botteghe").update(w).eq("id",mia.id):sb.from("botteghe").insert(w).select("id").single();
+    let r=await salvaB(v);
+    // se il database non ha ancora la colonna dell'indirizzo per il ritiro (ortaly-pesi.sql), salvo il resto
+    if(r.error&&/indirizzo_ritiro/.test(String(r.error.message))){const {indirizzo_ritiro,...resto}=v;r=await salvaB(resto)}
     if(r.error)throw r.error;
     if(!mia&&r.data)fetch("/.netlify/functions/ortaly-iscrizione",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:r.data.id}),keepalive:true}).catch(()=>{});
     toast(mia?"Bottega salvata":"Benvenuto! Ora metti il tuo primo prodotto");vendoScheda=mia?"bottega":"prodotti";await caricaMia();caricaBanco();
@@ -1621,6 +1626,7 @@ async function apriOrdineCliente(segreto,aggiorna,forza){
   const passi=o.stato==="non_ritirato"?`<div class="passi"><span class="no">Segnato come non ritirato</span></div><p class="nota">Se è un errore scrivi al produttore qui sotto o a info@ortaly.it.</p>`:o.stato==="annullato"?`<div class="passi"><span class="no">${o.annullato_da==="cliente"?"Annullato da te":"Annullato dal produttore"}</span></div>`:`<div class="passi">${["Inviato","Accettato",o.modo==="spedizione"?"Spedito":"Pronto",o.modo==="spedizione"?"Arrivato":"Consegnato"].map((t,k)=>`<span class="${k<=i?"ok":""}">${t}</span>`).join("")}</div>`;
   apriSheet(`<div class="corpo"><h2>${esc(o.bottega.nome)}</h2><div class="meta" style="color:var(--tenue);margin-top:4px">Ordine ${esc(o.codice)} · ${euro(o.totale)}${o.indicativo&&!o.pesato?" (indicativo)":""} · ${MODI[o.modo][2]}${o.indirizzo?" · "+esc(o.indirizzo):""}</div>
   ${passi}
+  ${o.modo==="ritiro"&&o.bottega.indirizzo_ritiro?`<div class="rec ritiro-vai" style="margin-top:10px"><div>🏡 <b>Ritiro da ${esc(o.bottega.nome)}</b></div><div>${esc(o.bottega.indirizzo_ritiro)}</div>${o.bottega.ritiro?`<div class="nota" style="margin:0">${esc(o.bottega.ritiro)}</div>`:""}<a class="piu" style="text-decoration:none;justify-self:start" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.bottega.indirizzo_ritiro)}" target="_blank" rel="noopener">🧭 Vai</a></div>`:""}
   ${o.tracking&&o.stato!=="annullato"?`<div class="rec" style="margin-top:10px"><b>📦 Spedito con ${esc(o.corriere||"corriere")}</b><div>Numero di spedizione: <b>${esc(o.tracking)}</b></div><a class="piu" style="text-decoration:none;justify-self:start" href="${linkPacco(o.tracking)}" target="_blank" rel="noopener">Segui il pacco ›</a></div>`:""}
   ${Number(o.spese)?`<p class="nota" style="margin-top:6px">Il totale comprende ${o.modo==="spedizione"?"la spedizione":"la consegna"}: ${euro(o.spese)}</p>`:""}
   ${o.stato==="annullato"&&o.pagato?`<div class="segn${o.rimborsato?" ok":""}" style="margin-top:10px">${o.rimborsato?`✅ <b>Il produttore ti ha restituito ${euro(o.totale)}</b>`:`<b>Il produttore deve restituirti ${euro(o.totale)}</b><div>Se non li ricevi entro qualche giorno usa «Qualcosa non è andato bene?» o scrivi a info@ortaly.it.</div>`}</div>`:""}
