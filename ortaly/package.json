@@ -1,0 +1,8 @@
+{
+  "name": "ortaly",
+  "private": true,
+  "description": "Ortaly: niente da costruire. Serve solo per le dipendenze delle funzioni Netlify (cartella funzioni).",
+  "dependencies": {
+    "@anthropic-ai/sdk": "0.128.0"
+  }
+}

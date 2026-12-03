@@ -216,6 +216,7 @@ h1,h2,h3{font-family:var(--titoli);margin:0;line-height:1.1;text-wrap:balance}
 .inter[aria-pressed="true"]{background:var(--foglia)}.inter[aria-pressed="true"]::after{transform:translateX(18px)}
 form.nuovo{background:var(--bianco);border-radius:18px;padding:14px;margin-top:12px;box-shadow:var(--ombra);display:grid;gap:10px}
 form.nuovo label{font-size:13px;font-weight:700;display:grid;gap:5px}
+.ai-box{display:grid;gap:6px;padding:12px;border-radius:14px;background:var(--foglia-chiara);border:1px dashed var(--foglia)}.ai-box small{color:var(--tenue);display:block}.ai-box .foto-btn.chiaro{background:var(--bianco);border:1px solid var(--bordo)}.ai-stato{margin:0;font-size:14px;font-weight:600}.ai-stato.ok{color:var(--foglia)}.ai-stato.no{color:var(--pomodoro)}
 .foto-scelta{display:flex;gap:8px;flex-wrap:wrap}.foto-btn{font:inherit;font-weight:700;font-size:14px;padding:11px 14px;border-radius:12px;border:0;background:var(--foglia);color:#fff;cursor:pointer}.foto-btn.chiaro{background:var(--foglia-chiara);color:var(--inchiostro)}.foto-ante{width:120px;height:120px;object-fit:cover;border-radius:12px;border:1px solid var(--bordo)}
 form.nuovo input,form.nuovo select{border:1px solid var(--bordo);border-radius:12px;padding:11px 12px;font:inherit;background:var(--carta);color:var(--inchiostro);min-width:0;width:100%}
 .due{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -1625,6 +1626,9 @@ function mostraVendo(){
   }else if(vendoScheda==="prodotti"){
     const inMod=modifico?mieiProd.find(x=>x.id===modifico):null;if(!inMod)modifico=null;
     c.innerHTML=`<form class="nuovo${inMod?" in-modifica":""}" id="formProdotto"><h3 style="font-size:18px">${inMod?"✏️ Modifica «"+esc(inMod.nome)+"»":"Metti un prodotto"}</h3>
+        ${inMod?"":`<div class="ai-box"><b>📸 Fotografa e vendi</b><small>Fai una foto al prodotto: nome, categoria e come si vende li scriviamo noi. Tu controlli e metti il prezzo.</small>
+          <div class="foto-scelta"><button type="button" class="foto-btn" data-foto-cam="nFoto" data-ai="1">📷 Scatta la foto</button><button type="button" class="foto-btn chiaro" data-foto-gal="nFoto" data-ai="1">🖼️ Dalla galleria</button></div>
+          <p class="ai-stato" id="aiStato" role="status" hidden></p></div>`}
         <label for="nNome">Prodotto<input id="nNome" required minlength="2" maxlength="50" placeholder="Es. Topinambur"></label>
         <div class="due"><label for="nCat">Categoria<select id="nCat">${CAT.map(x=>`<option>${x}</option>`).join("")}</select></label>
           <span></span></div>
@@ -2091,9 +2095,30 @@ window.addEventListener("hashchange",()=>{if(location.hash==="#tabelline"&&BOT.l
 // foto dei prodotti e della bottega: «Scatta foto» apre subito la fotocamera, «Dalla galleria» le foto del telefono
 document.addEventListener("click",e=>{const b=e.target.closest("[data-foto-cam],[data-foto-gal]");if(!b)return;e.preventDefault();
   const i=document.getElementById(b.dataset.fotoCam||b.dataset.fotoGal);if(!i)return;
+  aiProssima=!!b.dataset.ai;
   if(b.dataset.fotoCam)i.setAttribute("capture","environment");else i.removeAttribute("capture");i.click()});
 document.addEventListener("change",e=>{const i=e.target;if(i.id!=="nFoto"||!i.files||!i.files[0])return;
-  if(fotoProd.length<3)fotoProd.push({file:i.files[0],src:URL.createObjectURL(i.files[0])});i.value="";mostraFotoProd()});
+  const f=i.files[0];if(fotoProd.length<3)fotoProd.push({file:f,src:URL.createObjectURL(f)});i.value="";mostraFotoProd();
+  if(aiProssima){aiProssima=false;compilaConFoto(f)}});
+// «Fotografa e vendi»: la foto va all'AI (funzione ortaly-foto-ai), che propone nome, categoria e come si vende. Il prezzo lo scrive il produttore.
+let aiProssima=false;
+async function compilaConFoto(file){const st=$("aiStato");if(!st)return;const dici=(t,cl)=>{st.textContent=t;st.className="ai-stato"+(cl?" "+cl:"");st.hidden=false};
+  dici("✨ Guardo la foto…");document.querySelectorAll("[data-ai]").forEach(b=>b.disabled=true);
+  try{const img=await new Promise((ok,ko)=>{const u=URL.createObjectURL(file);const x=new Image();x.onload=()=>{URL.revokeObjectURL(u);ok(x)};x.onerror=ko;x.src=u});
+    const lato=1024,sc=Math.min(1,lato/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);const immagine=c.toDataURL("image/jpeg",.8);
+    const tok=sb?((await sb.auth.getSession()).data.session||{}).access_token:"";
+    const r=await fetch("/.netlify/functions/ortaly-foto-ai",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+(tok||"")},body:JSON.stringify({immagine})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok){dici(d.errore||"Non ci sono riuscito: compila a mano.","no");return}
+    if(!d.riconosciuto){dici(d.avviso||"Non riesco a capire cos'è: rifai la foto più da vicino, o compila a mano.","no");return}
+    if(d.nome)$("nNome").value=d.nome;if(CAT.includes(d.categoria))$("nCat").value=d.categoria;
+    const rv=document.querySelector(`input[name=nVend][value=${["confezione","peso","pezzo"].includes(d.vendita)?d.vendita:"confezione"}]`);if(rv){rv.checked=true;rv.dispatchEvent(new Event("change",{bubbles:true}))}
+    if(d.vendita==="confezione"&&d.unita)$("nUnita").value=d.unita;if(d.nota&&!$("nNota").value.trim())$("nNota").value=d.nota;
+    dici("✓ Fatto: controlla nome e categoria, poi scrivi il prezzo"+(d.vendita==="pezzo"?" e quanto pesa un pezzo":"")+".","ok");
+    const pz=$("nPrezzo");if(pz){pz.scrollIntoView({behavior:"smooth",block:"center"});pz.focus({preventScroll:true})}
+  }catch(x){dici("Non ci sono riuscito: controlla la connessione o compila a mano.","no")}
+  finally{document.querySelectorAll("[data-ai]").forEach(b=>b.disabled=false)}}
 document.addEventListener("change",e=>{const i=e.target;if(!i.matches||!i.matches('input[type=file][id$="Foto"]'))return;
   const a=document.getElementById(i.id+"Ante");const f=i.files&&i.files[0];if(!a)return;
   if(a.src&&a.src.startsWith("blob:"))URL.revokeObjectURL(a.src);if(f){a.src=URL.createObjectURL(f);a.hidden=false}else a.hidden=true});
