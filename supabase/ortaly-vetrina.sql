@@ -1,0 +1,125 @@
+-- ORTALY — vetrina più ricca: fino a 3 foto per prodotto, indirizzo dei posti di ritiro visibile a tutti (se il produttore vuole),
+-- telefono del cliente per la consegna a casa e la spedizione.
+-- • prodotti: «foto» resta la copertina; «altre_foto» fino a 2 in più
+-- • botteghe: «mostra_indirizzo» (acceso all'inizio): via e CAP dei posti di ritiro nella vetrina, con il tasto «Vai» nella pagina della bottega
+-- • ordini: il telefono del cliente è obbligatorio per consegna a casa e spedizione; lo vede solo il produttore di quell'ordine
+-- Da incollare nel progetto Supabase DI ORTALY, SQL Editor → Run, DOPO ortaly-luoghi.sql. Si può rieseguire.
+
+-- ── foto in più dei prodotti ──
+alter table public.prodotti add column if not exists altre_foto text[];
+create or replace function public.altre_foto_ok(a text[]) returns boolean language sql immutable as $$
+  select a is null or (cardinality(a) <= 2 and not exists (select 1 from unnest(a) u where u is null or char_length(u) > 400 or u !~ '^https://[^\s<>"]+$'))
+$$;
+alter table public.prodotti drop constraint if exists prodotti_altre_foto_ok;
+alter table public.prodotti add constraint prodotti_altre_foto_ok check (public.altre_foto_ok(altre_foto));
+
+-- ── indirizzo dei posti di ritiro visibile a tutti ──
+alter table public.botteghe add column if not exists mostra_indirizzo boolean not null default true;
+grant update (mostra_indirizzo) on public.botteghe to authenticated;
+
+-- la vetrina: come ortaly-luoghi.sql; via e CAP solo se il produttore vuole mostrarli
+create or replace view public.vetrina_botteghe with (security_invoker = false) as
+  select id, nome, paese, provincia, tipo, storia, foto, consegna_casa, ritiro, spedizione, bio, creata, pagamento,
+         costo_casa, gratis_casa, costo_spedizione, gratis_spedizione, banco_aggiornato, metodi, auto_accetta,
+         (select jsonb_agg(jsonb_build_object('id', x->>'id', 'nome', x->>'nome', 'citta', x->>'citta', 'giorni', x->'giorni', 'orari', x->>'orari')
+                           || case when mostra_indirizzo then jsonb_build_object('via', x->>'via', 'cap', x->>'cap') else '{}'::jsonb end)
+            from jsonb_array_elements(case when jsonb_typeof(luoghi) = 'array' then luoghi else '[]'::jsonb end) x) as luoghi
+  from public.botteghe
+  where visibile and (abbonamento = 'attivo' or (abbonamento = 'prova' and prova_fino >= current_date));
+grant select on public.vetrina_botteghe to anon, authenticated;
+
+create or replace view public.vetrina_prodotti with (security_invoker = false) as
+  select p.id, p.bottega, p.nome, p.categoria, p.unita, p.prezzo, p.nota, p.foto, p.creato,
+         p.vendita, p.passo_g, p.minimo_g, p.pezzo_min_g, p.pezzo_max_g, p.altre_foto
+  from public.prodotti p join public.vetrina_botteghe b on b.id = p.bottega
+  where p.disponibile;
+grant select on public.vetrina_prodotti to anon, authenticated;
+
+-- ── telefono del cliente: lo vede il produttore dell'ordine ──
+grant select (cliente_telefono) on public.ordini to authenticated;
+
+-- ── ordine del cliente: come ortaly-luoghi.sql, con il telefono per la consegna a casa e la spedizione ──
+drop function if exists public.ordina(uuid, jsonb, text, text, text, text, text, boolean, text, text, text);
+create or replace function public.ordina(p_bottega uuid, p_righe jsonb, p_nome text, p_email text, p_modo text, p_indirizzo text, p_nota text, p_novita boolean default false, p_pagamento text default 'consegna', p_metodo text default null, p_luogo text default null, p_telefono text default null)
+returns json language plpgsql security definer set search_path = public as $$
+declare b record; r jsonb; p record; righe jsonb := '[]'::jsonb; tot numeric := 0; q int; o record; recenti int; mancati int; botteghe_mancati int; pag text; bt record; spese numeric := 0;
+        g int; imp numeric; variabile boolean := false; met text[]; online text[]; metodo text; stato0 text; luoghi jsonb; luogo jsonb;
+begin
+  select * into b from public.vetrina_botteghe where id = p_bottega;
+  if b.id is null then raise exception 'Questa bottega non riceve ordini in questo momento'; end if;
+  if (p_modo = 'casa' and b.consegna_casa is null) or (p_modo = 'ritiro' and b.ritiro is null) or (p_modo = 'spedizione' and b.spedizione is null) or p_modo not in ('casa', 'ritiro', 'spedizione') then
+    raise exception 'Questo modo di consegna non è disponibile'; end if;
+  if p_modo in ('casa', 'spedizione') and char_length(btrim(coalesce(p_indirizzo, ''))) < 8 then raise exception 'Scrivi l''indirizzo completo'; end if;
+  if p_modo in ('casa', 'spedizione') and btrim(p_indirizzo) !~ '(^|\D)\d{5}(\D|$)' then raise exception 'Scrivi anche il CAP (5 cifre)'; end if;
+  if p_modo in ('casa', 'spedizione') and char_length(regexp_replace(coalesce(p_telefono, ''), '\D', '', 'g')) not between 6 and 15 then
+    raise exception 'Scrivi il tuo numero di telefono: serve a chi consegna'; end if;
+  -- ritiro: il posto scelto dal cliente tra quelli della bottega (il primo se non sceglie)
+  if p_modo = 'ritiro' then
+    select bo.luoghi into luoghi from public.botteghe bo where bo.id = p_bottega;
+    if jsonb_typeof(luoghi) = 'array' and jsonb_array_length(luoghi) > 0 then
+      select x into luogo from jsonb_array_elements(luoghi) x where x->>'id' = p_luogo limit 1;
+      if luogo is null then luogo := luoghi->0; end if;
+    end if;
+  end if;
+  if jsonb_typeof(p_righe) <> 'array' or jsonb_array_length(p_righe) = 0 or jsonb_array_length(p_righe) > 40 then raise exception 'Il cestino è vuoto'; end if;
+  if coalesce(btrim(p_email), '') !~* '^[^@\s]+@[^@\s]+\.[^@\s]+$' or char_length(btrim(p_email)) > 120 then raise exception 'Scrivi la tua email: ti avvisiamo lì quando il produttore risponde'; end if;
+  select count(*), count(distinct bottega) into mancati, botteghe_mancati from public.ordini
+   where (stato = 'non_ritirato' or contestato) and lower(cliente_email) = lower(btrim(p_email)) and creato > now() - interval '12 months';
+  if mancati >= 3 or (mancati >= 2 and botteghe_mancati >= 2) then
+    raise exception 'Non puoi ordinare: risultano ordini non ritirati o non pagati. Se è un errore scrivi a info@ortaly.it'; end if;
+  -- come si paga: il cliente sceglie tra i metodi della bottega; con la spedizione niente contanti né POS
+  met := coalesce(b.metodi, array['contanti']);
+  if p_modo = 'spedizione' and exists (select 1 from unnest(met) m where m not in ('contanti', 'pos')) then
+    met := array(select m from unnest(met) m where m not in ('contanti', 'pos')); end if;
+  online := array(select m from unnest(met) m where m in ('satispay', 'paypal', 'carta'));
+  metodo := case when p_metodo = any(met) then p_metodo
+                 when p_pagamento = 'online' and cardinality(online) > 0 then online[1]
+                 else met[1] end;
+  if mancati >= 1 and metodo in ('contanti', 'pos') and cardinality(online) > 0 then metodo := online[1]; end if;
+  pag := case when metodo in ('contanti', 'pos') then 'consegna' else 'online' end;
+  stato0 := case when coalesce(b.auto_accetta, false) then 'accettato' else 'nuovo' end;
+  select count(*) filter (where lower(btrim(cliente_nome)) = lower(btrim(p_nome))), count(*) into recenti, q
+    from public.ordini where bottega = p_bottega and creato > now() - interval '1 hour';
+  if recenti >= 5 or q >= 60 then raise exception 'Hai già mandato diversi ordini: aspetta la risposta del produttore'; end if;
+  for r in select * from jsonb_array_elements(p_righe) loop
+    q := (r->>'qta')::int;
+    if q is null or q < 1 or q > 99 then raise exception 'Quantità non valida'; end if;
+    select * into p from public.vetrina_prodotti where id = (r->>'id')::uuid and bottega = p_bottega;
+    if p.id is null then raise exception 'Un prodotto non è più disponibile: ricarica la pagina'; end if;
+    if p.vendita = 'peso' then
+      g := q * p.passo_g;
+      if g < p.minimo_g then raise exception 'Di «%» il minimo è % g', p.nome, p.minimo_g; end if;
+      imp := round(p.prezzo * g / 1000.0, 2); variabile := true;
+      righe := righe || jsonb_build_object('id', p.id, 'nome', p.nome, 'unita', 'kg', 'prezzo', p.prezzo, 'qta', q, 'vendita', 'peso', 'g', g, 'importo', imp);
+    elsif p.vendita = 'pezzo' then
+      g := q * ((p.pezzo_min_g + p.pezzo_max_g) / 2);
+      imp := round(p.prezzo * g / 1000.0, 2); variabile := true;
+      righe := righe || jsonb_build_object('id', p.id, 'nome', p.nome, 'unita', 'pezzo', 'prezzo', p.prezzo, 'qta', q, 'vendita', 'pezzo', 'g', g, 'importo', imp,
+                                           'pezzo_min_g', p.pezzo_min_g, 'pezzo_max_g', p.pezzo_max_g);
+    else
+      imp := p.prezzo * q;
+      righe := righe || jsonb_build_object('id', p.id, 'nome', p.nome, 'unita', p.unita, 'prezzo', p.prezzo, 'qta', q);
+    end if;
+    tot := tot + imp;
+  end loop;
+  select costo_casa, gratis_casa, costo_spedizione, gratis_spedizione into bt from public.botteghe where id = p_bottega;
+  spese := case p_modo
+    when 'casa' then case when bt.gratis_casa is not null and tot >= bt.gratis_casa then 0 else coalesce(bt.costo_casa, 0) end
+    when 'spedizione' then case when bt.gratis_spedizione is not null and tot >= bt.gratis_spedizione then 0 else coalesce(bt.costo_spedizione, 0) end
+    else 0 end;
+  insert into public.ordini (bottega, cliente_nome, cliente_email, modo, indirizzo, nota, righe, totale, mancati_precedenti, pagamento, spese, indicativo, totale_stimato, metodo, stato, luogo, cliente_telefono)
+  values (p_bottega, btrim(p_nome), nullif(btrim(coalesce(p_email, '')), ''), p_modo,
+          nullif(btrim(coalesce(p_indirizzo, '')), ''), nullif(btrim(coalesce(p_nota, '')), ''), righe, round(tot + spese, 2), mancati, pag, spese,
+          variabile, case when variabile then round(tot + spese, 2) end, metodo, stato0, luogo,
+          case when p_modo in ('casa', 'spedizione') then left(btrim(p_telefono), 20) end)
+  returning id, codice, totale, segreto into o;
+  if p_novita then
+    insert into public.novita (email, provincia) values (lower(btrim(p_email)), b.provincia)
+    on conflict (email) do update set disiscritto = null, consenso = now(), provincia = excluded.provincia;
+  end if;
+  return json_build_object('id', o.id, 'codice', o.codice, 'totale', o.totale, 'segreto', o.segreto, 'pagamento', pag, 'metodo', metodo,
+                           'stato', stato0, 'spese', spese, 'indicativo', variabile, 'luogo', luogo->>'nome');
+end $$;
+revoke all on function public.ordina(uuid, jsonb, text, text, text, text, text, boolean, text, text, text, text) from public;
+grant execute on function public.ordina(uuid, jsonb, text, text, text, text, text, boolean, text, text, text, text) to anon, authenticated;
+

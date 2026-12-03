@@ -99,11 +99,12 @@ exports.handler = async (event) => {
     .then((r) => (r.ok ? r.json() : [])).catch(() => []) : [];
   const linkVia = iscr[0] && /^[0-9a-f]{64}$/.test(iscr[0].token) ? `${SITO}/#disiscrivi-${iscr[0].token}` : null;
   if (emailValida(emailProduttore)) {
-    const testo = [`Nuovo ordine ${o.codice} da ${o.cliente_nome}`, "", ...righe, tot, "", `Come: ${consegna}`,
+    const testo = [`Nuovo ordine ${o.codice} da ${o.cliente_nome}`, "", ...righe, tot, "", `Come: ${consegna}`, o.cliente_telefono ? `Telefono del cliente: ${o.cliente_telefono}` : "",
       o.nota ? `Nota: ${o.nota}` : "", pagaTesto + pagaNota, "", gia ? `È già accettato (accetti gli ordini da solo): preparalo e scrivi al cliente dall'app: ${SITO}/#vendo` : `Accettalo e scrivi al cliente dall'app: ${SITO}/#vendo`].filter((x) => x !== "").join("\n");
     const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#1e2a1d;max-width:560px">
       <h2 style="margin:0 0 6px">Nuovo ordine da ${esc(o.cliente_nome)}</h2><p style="margin:0;color:#5d6a57">Ordine ${esc(o.codice)} · ${esc(b.nome)}</p>${lista}
       <p style="margin:4px 0"><b>Come:</b> ${esc(consegna)}</p>
+      ${o.cliente_telefono ? `<p style="margin:4px 0"><b>Telefono del cliente:</b> ${esc(o.cliente_telefono)}</p>` : ""}
       ${o.nota ? `<p style="margin:4px 0"><b>Nota:</b> ${esc(o.nota)}</p>` : ""}
       <p style="margin:4px 0"><b>${esc(pagaTesto)}</b>${esc(pagaNota)}</p>
       <p style="margin:18px 0"><a href="${SITO}/#vendo" style="background:#047857;color:#fff;padding:11px 18px;border-radius:12px;text-decoration:none;font-weight:700">Apri l'ordine</a></p>
