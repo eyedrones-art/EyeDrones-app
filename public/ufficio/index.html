@@ -210,6 +210,8 @@ textarea{min-height:84px;resize:vertical}
 .tazzina .fumetto{position:absolute;top:-34px;left:50%;transform:translateX(-50%);font-size:40px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
 .eroga .goccia{animation:goccia .5s linear 3}@keyframes goccia{from{transform:translateY(0);opacity:1}to{transform:translateY(16px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.tazzina,.eroga .goccia{animation:none}}
+/* nella stanza dell'ufficio niente intestazione: si naviga dagli oggetti */
+body.in-ufficio .testata{display:none}body.in-ufficio main{padding-top:max(14px,env(safe-area-inset-top,0px))}
 /* telefono in verticale: invito a girarlo */
 .gira{display:none;align-items:center;gap:12px;margin-bottom:10px;padding:10px 12px;border-radius:14px;background:var(--carta);border:1px solid var(--riga);font-size:14px}
 .gira .icona{font-size:24px;display:inline-block;animation:gira 2.4s ease-in-out infinite}
@@ -217,7 +219,7 @@ textarea{min-height:84px;resize:vertical}
 .gira p{margin:0;flex:1;min-width:0;line-height:1.3}
 .gira .x{border:0;background:none;color:var(--tenue);font-size:20px;cursor:pointer;padding:4px 6px}
 @media(max-width:700px) and (orientation:portrait){.gira{display:flex}.gira[hidden]{display:none}}
-@media(orientation:landscape) and (max-height:520px){.stanze{display:none!important}.stanza{border-radius:14px;display:grid;place-items:center}#scena{height:calc(100dvh - 16px);width:auto;max-width:100%}.cifre,.sotto{display:none!important}body.in-ufficio .testata{display:none}body.in-ufficio main{padding-top:8px}.testata{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}h1{font-size:20px}.logo{width:32px;height:32px;font-size:15px}}
+@media(orientation:landscape) and (max-height:520px){.stanze{display:none!important}.stanza{border-radius:14px;display:grid;place-items:center}#scena{height:calc(100dvh - 16px);width:auto;max-width:100%}.cifre,.sotto{display:none!important}.testata{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}h1{font-size:20px}.logo{width:32px;height:32px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){.gira .icona{animation:none}}
 /* ingresso: corridoio e porta automatica EYETEK */
 .ingresso{position:fixed;inset:0;z-index:50;overflow:hidden;background:#05080c;display:grid;place-items:center;transition:opacity .5s ease .25s}
