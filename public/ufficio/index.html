@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ufficio EyeDrones</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14202b">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- tutto ospitato qui: nessuna libreria o carattere da servizi esterni -->
+
+<style>
+/* Ufficio riservato: solo chi è in ufficio_membri (supabase/ufficio.sql) vede e scrive i dati.
+   IDEA la plancia di un ufficio commerciale: in alto la fascia scura con le cifre del giorno, sotto le schede di lavoro
+   COLOUR blu notte #111b25 in alto, fondo grigio chiaro, arancio EyeDrones, verde Ortaly, legno Ponte
+   LAYOUT computer: lista a sinistra, «Oggi» a destra; telefono: «Oggi» prima della lista */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f2f4f7,#0b1117);--ink:light-dark(#15212c,#e8eef3);--tenue:light-dark(#5f6d7a,#97a6b4);--riga:light-dark(#e3e8ee,#223040);
+  --carta:light-dark(#ffffff,#131c25);--pann:light-dark(#f4f6f9,#182330);--campo:light-dark(#ffffff,#0f1720);
+  --notte:#111b25;--notte2:#1b2a38;
+  --ed:light-dark(#d9481f,#ff7a52);--or:light-dark(#047857,#34d399);--po:light-dark(#8f6239,#d6a774);--al:light-dark(#5b6b7b,#9aa8b5);
+  --rosso:light-dark(#c62f2f,#ff7b7b);--ok:light-dark(#1b7a45,#5fd497);--blu:light-dark(#2563c9,#7aa7ff);
+  --ombra:light-dark(0 1px 2px rgba(17,27,37,.06),0 0 0 transparent)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,.cifra{font-weight:700;letter-spacing:-.02em;line-height:1.12;margin:0}
+.dentro{max-width:1240px;margin:0 auto}
+.lato{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+/* fascia in alto */
+.testata{background:radial-gradient(120% 140% at 100% 0%,#3a2318 0%,transparent 45%),linear-gradient(180deg,var(--notte),var(--notte2));color:#eef3f7;
+  margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 26px);padding-bottom:0}
+.testa{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between}
+.marchio{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#ff7a52,#d9481f);display:grid;place-items:center;font-weight:800;color:#fff;font-size:18px;box-shadow:0 6px 16px rgba(217,72,31,.35)}
+h1{font-size:clamp(24px,3.4vw,34px);color:#fff}
+.sotto{color:#a9b8c6;margin-top:4px;font-size:14px}
+.cifre{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;min-width:min(100%,560px)}
+.cifre>div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px 14px}
+.cifra{font-size:28px;color:#fff}
+.cifre small{display:block;color:#a9b8c6;font-size:12.5px;margin-top:2px}
+.cifre .allarme{background:rgba(255,107,107,.12);border-color:rgba(255,107,107,.25)}.cifre .allarme .cifra{color:#ff9b9b}
+.cifre .bene .cifra{color:#7fe0aa}
+@media(max-width:700px){.cifre{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}}
+nav{display:flex;gap:2px;overflow-x:auto;margin-top:22px;scrollbar-width:none}
+nav a{flex:none;padding:12px 14px;color:#a9b8c6;text-decoration:none;font-weight:600;font-size:14px;border-bottom:3px solid transparent;white-space:nowrap}
+nav a[aria-current=page]{color:#fff;border-bottom-color:#ff7a52}
+.corpo{padding-block:22px 40px}
+.griglia{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start}
+@media(max-width:900px){.griglia{grid-template-columns:1fr}.oggi{order:-1;position:static!important}}
+/* oggi */
+.oggi{position:sticky;top:12px;background:var(--carta);border:1px solid var(--riga);border-radius:18px;padding:16px;display:grid;gap:12px;box-shadow:var(--ombra)}
+.oggi h2{font-size:17px}
+.oggi ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.oggi li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:8px;border-radius:12px;cursor:pointer}
+.oggi li:hover{background:var(--pann)}
+.giorno{width:44px;height:46px;border-radius:10px;background:var(--pann);display:grid;place-items:center;line-height:1;text-align:center}
+.giorno b{font-size:17px}.giorno small{font-size:10.5px;text-transform:uppercase;color:var(--tenue);letter-spacing:.04em}
+.oggi .tardi .giorno{background:color-mix(in srgb,var(--rosso) 14%,transparent);color:var(--rosso)}
+.oggi li small.sub{display:block;color:var(--tenue);font-size:12.5px}
+.oggi .tardi small.sub{color:var(--rosso);font-weight:600}
+.oggi .vuota{grid-template-columns:1fr;cursor:default;color:var(--tenue);font-size:13px}
+/* comandi */
+.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.filtri{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chip{flex:none;border:1px solid var(--riga);background:var(--carta);color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{border:0;background:var(--ed);color:#fff;border-radius:12px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 4px 12px color-mix(in srgb,var(--ed) 30%,transparent)}
+.btn:hover{filter:brightness(1.05)}
+.btn.chiaro{background:var(--pann);color:var(--ink);box-shadow:none}
+.btn.piccolo{padding:7px 12px;font-size:13px}
+.link{background:none;border:0;color:var(--tenue);font:inherit;font-size:13px;cursor:pointer;padding:4px;text-decoration:underline}
+.link.rosso{color:var(--rosso)}
+/* schede */
+.schede{display:grid;gap:12px}
+.scheda{border:1px solid var(--riga);border-radius:18px;padding:16px 18px;display:grid;gap:10px;background:var(--carta);box-shadow:var(--ombra)}
+.scheda.aperta{border-color:color-mix(in srgb,var(--ed) 55%,var(--riga));box-shadow:0 0 0 3px color-mix(in srgb,var(--ed) 12%,transparent)}
+.riga1{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.chi-e{display:flex;gap:12px;align-items:center}
+.iniz{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:700;color:#fff;font-size:15px}
+.iniz.t-EyeDrones{background:linear-gradient(135deg,#ff8a62,var(--ed))}.iniz.t-Ortaly{background:linear-gradient(135deg,#2bb488,var(--or))}.iniz.t-Ponte{background:linear-gradient(135deg,#c89a6a,var(--po))}.iniz.t-Altro{background:var(--al)}
+.riga1 h3{font-size:16.5px}
+.tema{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:99px;margin-top:3px}
+.tema.t-EyeDrones{color:var(--ed);background:color-mix(in srgb,var(--ed) 12%,transparent)}.tema.t-Ortaly{color:var(--or);background:color-mix(in srgb,var(--or) 12%,transparent)}.tema.t-Ponte{color:var(--po);background:color-mix(in srgb,var(--po) 14%,transparent)}.tema.t-Altro{color:var(--al);background:var(--pann)}
+.stato{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--pann);white-space:nowrap}
+.s-chiamare{color:var(--blu);background:color-mix(in srgb,var(--blu) 12%,transparent)}
+.s-richiamare{color:var(--rosso);background:color-mix(in srgb,var(--rosso) 12%,transparent)}
+.s-interessato,.s-chiuso{color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent)}
+.s-no{color:var(--tenue)}
+.info{color:var(--tenue);font-size:13.5px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.info b{color:var(--ink);font-weight:500}
+.prossimo{font-size:14px;padding:9px 12px;border-radius:12px;background:var(--pann);display:flex;gap:8px;align-items:baseline}
+.prossimo.tardi{background:color-mix(in srgb,var(--rosso) 10%,transparent);color:var(--rosso)}
+form,.modulo{display:grid;gap:10px}
+.campi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{display:grid;gap:4px;font-size:13px;color:var(--tenue);font-weight:500}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--campo);border:1px solid var(--riga);border-radius:12px;padding:9px 11px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--ed) 45%,transparent);border-color:transparent}
+textarea{min-height:84px;resize:vertical}
+.note{display:grid;gap:10px;border-top:1px solid var(--riga);padding-top:12px}
+.nota{font-size:14px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px}
+.nota .pallino{width:28px;height:28px;border-radius:50%;background:var(--pann);display:grid;place-items:center;font-size:11.5px;font-weight:700;color:var(--ink)}
+.nota small{color:var(--tenue);display:block}
+.testo-lungo{white-space:pre-wrap;font-size:14px;max-height:220px;overflow:auto;background:var(--pann);border-radius:12px;padding:12px 14px}
+.vuoto{color:var(--tenue);padding:22px;border:1px dashed var(--riga);border-radius:18px;text-align:center;background:var(--carta)}
+.avviso{font-size:13px;color:var(--tenue);margin:0}
+.errore{color:var(--rosso);font-size:13px;margin:0}
+#stato:empty{display:none}
+#stato{margin:0 0 12px}
+.materiali{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.materiali{grid-template-columns:1fr}}
+.app{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.app{grid-template-columns:1fr}}
+.app section{background:var(--carta);border:1px solid var(--riga);border-radius:18px;padding:18px;display:grid;gap:8px;align-content:start;box-shadow:var(--ombra)}
+.app ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+.app a{color:var(--ed);font-weight:600}
+.diario{list-style:none;margin:0;padding:0 0 0 18px;display:grid;gap:0;border-left:2px solid var(--riga)}
+.diario li{display:grid;grid-template-columns:90px minmax(0,1fr);gap:14px;padding:12px 0 12px 14px;position:relative}
+.diario li::before{content:"";position:absolute;left:-28px;top:17px;width:12px;height:12px;border-radius:50%;background:var(--carta);border:3px solid var(--tenue)}
+.diario li.t-EyeDrones::before{border-color:var(--ed)}.diario li.t-Ortaly::before{border-color:var(--or)}.diario li.t-Ponte::before{border-color:var(--po)}
+.diario time{font-weight:600;font-size:14px;white-space:nowrap}
+.diario p{margin:4px 0 0;color:var(--tenue);font-size:14px;white-space:pre-wrap}
+@media(max-width:520px){.diario li{grid-template-columns:1fr;gap:2px}}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.todo li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--riga);border-radius:14px;background:var(--carta);box-shadow:var(--ombra)}
+.todo input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--ok)}
+.todo .fatto{opacity:.6}.todo .fatto span{text-decoration:line-through}
+.todo small{display:block;color:var(--tenue)}
+.todo .pallino{width:30px;height:30px;border-radius:50%;background:var(--pann);display:grid;place-items:center;font-size:12px;font-weight:700}
+.nuovo-todo{background:var(--carta);border:1px solid var(--riga);border-radius:18px;padding:14px;margin-bottom:14px}
+.accesso{max-width:420px;margin:40px auto;display:grid;gap:12px}
+.accesso .scheda{gap:12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+
+<header class="testata lato"><div class="dentro">
+  <div class="testa">
+    <div class="marchio"><div class="logo" aria-hidden="true">E</div><div><h1>Ufficio EyeDrones</h1><p class="sotto"><span id="saluto">EyeDrones, Ortaly e Ponte</span> <span id="chiSono"></span></p></div></div>
+    <div class="cifre">
+      <div><div class="cifra" id="kChiamare">–</div><small>da chiamare</small></div>
+      <div class="allarme"><div class="cifra" id="kRichiamare">–</div><small>da richiamare entro oggi</small></div>
+      <div class="bene"><div class="cifra" id="kInteressati">–</div><small>interessati</small></div>
+      <div><div class="cifra" id="kTodo">–</div><small>cose da fare</small></div>
+    </div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#chiamate">📞 Chiamate</a><a href="#materiali">📎 Materiali</a><a href="#app">📱 Le app</a><a href="#diario">🗓️ Cosa abbiamo fatto</a><a href="#dafare">✅ Da fare</a>
+  </nav>
+</div></header>
+<div class="corpo lato"><div class="dentro">
+  <p class="avviso" id="stato" role="status">Carico i dati…</p>
+  <div class="accesso" id="accesso" hidden>
+    <form class="scheda" id="formAccesso"><h3>Entra con il tuo account EyeDrones</h3>
+      <label>Email<input id="aEmail" type="email" required autocomplete="email"></label>
+      <label>Password<input id="aPw" type="password" required autocomplete="current-password"></label>
+      <button class="btn" type="submit">Entra</button><p class="errore" id="errAccesso" hidden></p>
+      <p class="avviso">Non hai ancora un account? Crealo in <a href="/" style="color:var(--ed)">app.eyedrones.it</a> con la tua email, poi chiedi a chi gestisce l'ufficio di aggiungerti.</p></form>
+  </div>
+  <div class="accesso" id="negato" hidden><div class="scheda"><h3>Accesso non consentito</h3><p class="avviso">Questa pagina è riservata. Se dovresti vederla, chiedi a chi gestisce l'ufficio di aggiungere la tua email.</p><button class="btn chiaro" type="button" id="esci">Esci ed entra con un altro account</button></div></div>
+
+  <div class="griglia" id="contenuto" hidden>
+    <main>
+      <section id="v-chiamate">
+        <div class="barra filtri" id="filtriTema"></div>
+        <div class="barra filtri" id="filtriStato"></div>
+        <div class="barra"><button class="btn" id="nuovoContatto" type="button">+ Nuovo contatto</button></div>
+        <form id="formContatto" class="scheda" hidden>
+          <div class="campi">
+            <label>Ente o azienda<input id="cNome" required maxlength="80"></label>
+            <label>Tema<select id="cTema"></select></label>
+            <label>Persona di riferimento<input id="cRef" maxlength="80"></label>
+            <label>Telefono<input id="cTel" maxlength="40"></label>
+            <label>Email<input id="cEmail" maxlength="120"></label>
+            <label>Città<input id="cCitta" maxlength="60"></label>
+            <label>Chi lo segue<select id="cChi"></select></label>
+          </div>
+          <label>Perché lo chiamiamo<textarea id="cPerche" maxlength="1000"></textarea></label>
+          <div class="barra"><button class="btn" type="submit">Salva contatto</button><button class="btn chiaro" type="button" id="annullaContatto">Annulla</button></div>
+          <p class="errore" id="errContatto" hidden></p>
+        </form>
+        <div class="schede" id="listaContatti"></div>
+      </section>
+
+      <section id="v-materiali" hidden>
+        <div class="barra"><button class="btn" id="nuovoMateriale" type="button">+ Nuovo materiale</button></div>
+        <form id="formMateriale" class="scheda" hidden>
+          <div class="campi">
+            <label>Titolo<input id="mTitolo" required maxlength="100"></label>
+            <label>Tema<select id="mTema"></select></label>
+            <label>A chi serve<input id="mPer" maxlength="100" placeholder="Es. consorzi agrari, produttori"></label>
+            <label>Link (facoltativo)<input id="mUrl" maxlength="400" placeholder="https://"></label>
+          </div>
+          <label>Testo da copiare (facoltativo)<textarea id="mTesto" maxlength="20000"></textarea></label>
+          <label id="mFileBox">Brochure PDF o immagine (facoltativa)<input id="mFile" type="file" accept="application/pdf,image/png,image/jpeg,image/webp"></label>
+          <div class="barra"><button class="btn" type="submit">Salva materiale</button><button class="btn chiaro" type="button" id="annullaMateriale">Annulla</button></div>
+          <p class="errore" id="errMateriale" hidden></p>
+        </form>
+        <div class="materiali" id="listaMateriali"></div>
+        <input type="file" id="allegaFile" accept="application/pdf,image/png,image/jpeg,image/webp" hidden>
+      </section>
+
+      <section id="v-app" hidden>
+        <div class="app">
+          <section>
+            <span class="tema t-EyeDrones">EyeDrones</span>
+            <h3>L'app per chi lavora col drone</h3>
+            <p class="avviso"><a href="https://app.eyedrones.it" target="_blank" rel="noopener">app.eyedrones.it</a> · clienti: <a href="https://trovapilota.it" target="_blank" rel="noopener">trovapilota.it</a></p>
+            <ul>
+              <li>Zona D-Flight, permessi già compilati, pratiche STS e SORA</li>
+              <li>Registro voli, attestati, droni e batterie, fascicolo del volo in PDF</li>
+              <li>Agricoltura: campi, ordini di lavoro, miscela, mappe di prescrizione, import da SmartFarm, NDVI da satellite</li>
+              <li>Ispezioni con foto termiche e AI, fotogrammetria, report per il cliente</li>
+              <li>Trova un pilota: i clienti mandano richieste, i piloti fanno l'offerta</li>
+            </ul>
+            <p class="avviso"><b>Prezzi</b>: tutto compreso senza costi fino al 31 gennaio 2027. Poi Pilota 6,90 €/mese o 69 €/anno, Pro 12,90 €/mese o 119 €/anno. Per enti e consorzi: offerta su misura.</p>
+            <p class="avviso"><b>Da non dire</b>: che l'app è approvata da ENAC.</p>
+          </section>
+          <section>
+            <span class="tema t-Ortaly">Ortaly</span>
+            <h3>I produttori vendono ai clienti della zona</h3>
+            <p class="avviso"><a href="https://ortaly.it" target="_blank" rel="noopener">ortaly.it</a></p>
+            <ul>
+              <li>Banco online del produttore, fino a 3 foto per prodotto</li>
+              <li>Ritiro in più posti con «Vai», consegna a casa o spedizione</li>
+              <li>Il cliente paga direttamente il produttore (contanti, POS, Satispay, PayPal, carta)</li>
+              <li>Chat dell'ordine, prodotti a peso con pesata vera, «Bio certificato» solo col codice</li>
+              <li>Ricette di stagione che riempiono il cestino</li>
+            </ul>
+            <p class="avviso">Messaggi ai produttori firmati «Ortaly». Mai scrivere «gratis»: «senza costi».</p>
+          </section>
+          <section>
+            <span class="tema t-Ponte">Ponte</span>
+            <h3>Il traduttore da tavolo (prototipo)</h3>
+            <p class="avviso"><a href="https://app.eyedrones.it/ponte/" target="_blank" rel="noopener">app.eyedrones.it/ponte</a> · per ora solo per prova</p>
+            <ul>
+              <li>Appoggiato in mezzo, ognuno parla la sua lingua, lui traduce a voce</li>
+              <li>Scrive la frase girata verso chi ascolta</li>
+              <li>Per B&amp;B, farmacie, sportelli, ristoranti, banchi al mercato</li>
+              <li>Prossimo passo: scheda Waveshare tonda da 1,75″ e guscio in legno</li>
+            </ul>
+            <p class="avviso">Non ancora in vendita: non promettere date.</p>
+          </section>
+        </div>
+      </section>
+
+      <section id="v-diario" hidden>
+        <div class="barra"><button class="btn" id="nuovoDiario" type="button">+ Aggiungi</button></div>
+        <form id="formDiario" class="scheda" hidden>
+          <div class="campi">
+            <label>Data<input id="dData" type="date" required></label>
+            <label>Tema<select id="dTema"></select></label>
+            <label>Cosa<input id="dTitolo" required maxlength="140"></label>
+          </div>
+          <label>Dettagli (facoltativi)<textarea id="dTesto" maxlength="3000"></textarea></label>
+          <div class="barra"><button class="btn" type="submit">Salva</button><button class="btn chiaro" type="button" id="annullaDiario">Annulla</button></div>
+        </form>
+        <ul class="diario" id="listaDiario"></ul>
+      </section>
+
+      <section id="v-dafare" hidden>
+        <form id="formTodo" class="barra nuovo-todo" style="align-items:end">
+          <label style="flex:1 1 240px">Cosa c'è da fare<input id="tTesto" required maxlength="200"></label>
+          <label style="flex:0 1 130px">Chi<select id="tChi"></select></label>
+          <label style="flex:0 1 160px">Entro<input id="tEntro" type="date"></label>
+          <button class="btn" type="submit">Aggiungi</button>
+        </form>
+        <ul class="todo" id="listaTodo"></ul>
+      </section>
+    </main>
+
+    <aside class="oggi">
+      <h2>📅 Oggi e prossimi giorni</h2>
+      <ul id="listaOggi"></ul>
+    </aside>
+  </div>
+</div></div>
+
+<script src="/ufficio/lib/supabase.js"></script>
+<script>
+{
+const SUPABASE_URL="https://kywmesdqemxqjasixpzq.supabase.co", SUPABASE_KEY="sb_publishable_TuA4NliBCPZ8ggPAfIvF1w_JNd1qQcZ";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const TEMI=["EyeDrones","Ortaly","Ponte","Altro"];
+const STATI=[["chiamare","Da chiamare"],["chiamato","Chiamato"],["richiamare","Da richiamare"],["interessato","Interessato"],["chiuso","Accordo fatto"],["no","Non interessato"]];
+const NOME_STATO=Object.fromEntries(STATI);
+const TAB={contatti:"ufficio_contatti",note:"ufficio_note",materiali:"ufficio_materiali",diario:"ufficio_diario",todo:"ufficio_todo"};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const oggi=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const dataIt=s=>{if(!s)return"";const [y,m,g]=String(s).slice(0,10).split("-").map(Number);return new Date(y,m-1,g).toLocaleDateString("it-IT",{day:"numeric",month:"short"})};
+const linkOk=u=>/^https:\/\//i.test(String(u||""));
+const S={contatti:[],note:[],materiali:[],diario:[],todo:[]};let membri={};
+let filtroTema="Tutti",filtroStato="aperti",aperto=null,dentro=false;
+const nomiMembri=()=>[...Object.values(membri).sort((a,b)=>a.localeCompare(b,"it")),"Tutti"];
+const chi=email=>membri[String(email||"").toLowerCase()]||"Qualcuno";
+
+for(const id of ["cTema","mTema","dTema"])$(id).innerHTML=TEMI.map(t=>`<option>${t}</option>`).join("");
+$("dData").value=oggi();
+
+const VISTE=["chiamate","materiali","app","diario","dafare"];
+function vista(){const h=location.hash.slice(1);const v=VISTE.includes(h)?h:"chiamate";
+  VISTE.forEach(x=>{$("v-"+x).hidden=x!==v});document.querySelectorAll("nav a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+v?"page":"false"))}
+addEventListener("hashchange",vista);vista();
+
+function cifre(){const t=oggi();const ap=S.contatti.filter(c=>!["chiuso","no"].includes(c.stato));
+  $("kChiamare").textContent=S.contatti.filter(c=>c.stato==="chiamare").length;
+  $("kRichiamare").textContent=ap.filter(c=>c.quando&&c.quando<=t).length;
+  $("kInteressati").textContent=S.contatti.filter(c=>c.stato==="interessato").length;
+  $("kTodo").textContent=S.todo.filter(x=>!x.fatto).length}
+function filtri(){
+  $("filtriTema").innerHTML=["Tutti",...TEMI].map(t=>`<button type="button" class="chip" data-ftema="${t}" aria-pressed="${filtroTema===t}">${t}</button>`).join("");
+  $("filtriStato").innerHTML=[["aperti","In corso"],["tutti","Tutti"],...STATI].map(([k,n])=>`<button type="button" class="chip" data-fstato="${k}" aria-pressed="${filtroStato===k}">${n}</button>`).join("")}
+const temaCl=t=>TEMI.includes(t)?t:"Altro";
+const iniziali=n=>{const p=String(n||"?").replace(/[^\p{L}\p{N} ]/gu," ").trim().split(/\s+/).filter(w=>w.length>2||/^[A-Z]/.test(w));return ((p[0]||"?")[0]+((p[1]||"")[0]||"")).toUpperCase()};
+const badge=d=>{if(!d)return `<span class="giorno"><b>·</b></span>`;const [y,m,g]=String(d).slice(0,10).split("-").map(Number);const dt=new Date(y,m-1,g);return `<span class="giorno"><b>${g}</b><small>${esc(dt.toLocaleDateString("it-IT",{month:"short"}).replace(".",""))}</small></span>`};
+function saluta(nome){const h=new Date().getHours();$("saluto").textContent=(h<13?"Buongiorno":h<18?"Buon pomeriggio":"Buonasera")+(nome?", "+nome:"")+" · "+new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});$("chiSono").textContent=""}
+
+function disegnaContatti(){
+  const t=oggi();let l=S.contatti.slice();
+  if(filtroTema!=="Tutti")l=l.filter(c=>c.tema===filtroTema);
+  if(filtroStato==="aperti")l=l.filter(c=>!["chiuso","no"].includes(c.stato));else if(filtroStato!=="tutti")l=l.filter(c=>c.stato===filtroStato);
+  l.sort((a,b)=>(a.quando||"9999").localeCompare(b.quando||"9999")||String(a.nome).localeCompare(String(b.nome)));
+  $("listaContatti").innerHTML=l.length?l.map(c=>{
+    const note=S.note.filter(n=>n.contatto===c.id).sort((a,b)=>String(b.creato).localeCompare(String(a.creato)));
+    const tardi=c.quando&&c.quando<t&&!["chiuso","no"].includes(c.stato);const ap=aperto===c.id;
+    return `<article class="scheda${ap?" aperta":""}" id="c-${esc(c.id)}">
+      <div class="riga1"><div class="chi-e"><span class="iniz t-${temaCl(c.tema)}" aria-hidden="true">${esc(iniziali(c.nome))}</span><div><h3>${esc(c.nome)}</h3><span class="tema t-${temaCl(c.tema)}">${esc(c.tema)}</span></div></div>
+        <span class="stato s-${esc(c.stato)}">${esc(NOME_STATO[c.stato]||"Da chiamare")}</span></div>
+      <div class="info">${c.referente?`<span>👤 <b>${esc(c.referente)}</b></span>`:""}${c.telefono?`<span>📞 <b>${esc(c.telefono)}</b></span>`:""}${c.email?`<span>✉️ <b>${esc(c.email)}</b></span>`:""}${c.citta?`<span>📍 ${esc(c.citta)}</span>`:""}<span>Segue <b>${esc(c.chi||"—")}</b></span></div>
+      ${c.prossimo||c.quando?`<div class="prossimo${tardi?" tardi":""}"><span>${tardi?"⏰":"➡️"}</span><span><b>${c.quando?esc(dataIt(c.quando))+(tardi?" (in ritardo)":""):"Prossimo passo"}:</b> ${esc(c.prossimo||"")}</span></div>`:""}
+      ${c.perche?`<div class="avviso">${esc(c.perche)}</div>`:""}
+      ${ap?`<div class="modulo">
+        <div class="campi">
+          <label>Stato<select data-campo="stato" data-id="${esc(c.id)}">${STATI.map(([k,n])=>`<option value="${k}" ${c.stato===k?"selected":""}>${n}</option>`).join("")}</select></label>
+          <label>Prossimo passo<input data-campo="prossimo" data-id="${esc(c.id)}" value="${esc(c.prossimo||"")}" maxlength="200"></label>
+          <label>Quando<input type="date" data-campo="quando" data-id="${esc(c.id)}" value="${esc(c.quando||"")}"></label>
+          <label>Chi lo segue<select data-campo="chi" data-id="${esc(c.id)}">${[...new Set([...nomiMembri(),c.chi].filter(Boolean))].map(x=>`<option ${c.chi===x?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
+          <label>Referente<input data-campo="referente" data-id="${esc(c.id)}" value="${esc(c.referente||"")}" maxlength="80"></label>
+          <label>Telefono<input data-campo="telefono" data-id="${esc(c.id)}" value="${esc(c.telefono||"")}" maxlength="40"></label>
+          <label>Email<input data-campo="email" data-id="${esc(c.id)}" value="${esc(c.email||"")}" maxlength="120"></label>
+        </div>
+        <form class="modulo" data-nota="${esc(c.id)}"><label>Com'è andata (feedback, cosa hanno detto)<textarea required maxlength="3000"></textarea></label><div class="barra"><button class="btn piccolo" type="submit">Aggiungi nota</button></div></form>
+        <div class="barra" style="justify-content:space-between"><button class="link" type="button" data-chiudi="1">Chiudi</button><span><button class="link rosso" type="button" data-elimina="${esc(c.id)}">Elimina contatto</button></span></div>
+      </div>`:`<div class="barra"><button class="btn chiaro piccolo" type="button" data-apri="${esc(c.id)}">Aggiorna o aggiungi nota</button></div>`}
+      ${note.length?`<div class="note">${note.map(n=>`<div class="nota"><span class="pallino" aria-hidden="true">${esc(iniziali(chi(n.autore)))}</span><div><small>${esc(chi(n.autore))} · ${esc(dataIt(n.creato))}</small><span style="white-space:pre-wrap">${esc(n.testo)}</span></div></div>`).join("")}</div>`:""}
+    </article>`}).join(""):`<div class="vuoto">${S.contatti.length?"Nessun contatto con questi filtri.":"Ancora nessun contatto: aggiungi il primo con «+ Nuovo contatto»."}</div>`}
+
+function disegnaOggi(){const t=oggi();
+  const l=S.contatti.filter(c=>c.quando&&!["chiuso","no"].includes(c.stato)).sort((a,b)=>a.quando.localeCompare(b.quando)).slice(0,8);
+  const td=S.todo.filter(x=>!x.fatto&&x.entro).sort((a,b)=>a.entro.localeCompare(b.entro)).slice(0,5);
+  $("listaOggi").innerHTML=(l.map(c=>`<li class="${c.quando<t?"tardi":""}" data-vai="${esc(c.id)}">${badge(c.quando)}<div><b>${esc(c.nome)}</b><small class="sub">${c.quando<t?"In ritardo · ":c.quando===t?"Oggi · ":""}${esc(c.chi||"")} · ${esc(c.prossimo||NOME_STATO[c.stato]||"")}</small></div></li>`).join("")
+    +td.map(x=>`<li class="${x.entro<t?"tardi":""}" data-vaitodo="1">${badge(x.entro)}<div><b>✅ ${esc(x.testo)}</b><small class="sub">${x.entro<t?"In ritardo · ":""}${esc(x.chi||"")}</small></div></li>`).join(""))
+    ||`<li class="vuota">Niente in programma. Metti una data al prossimo passo di un contatto e compare qui.</li>`}
+
+function disegnaMateriali(){
+  const l=S.materiali.slice().sort((a,b)=>String(b.creato).localeCompare(String(a.creato)));
+  $("listaMateriali").innerHTML=l.length?l.map(m=>`<article class="scheda">
+    <div class="riga1"><div class="chi-e"><span class="iniz t-${temaCl(m.tema)}" aria-hidden="true">${m.file?"📄":m.url&&!m.testo?"🔗":"✍️"}</span><div><h3>${esc(m.titolo)}</h3><span class="tema t-${temaCl(m.tema)}">${esc(m.tema)}</span>${m.per?` <span class="avviso" style="display:inline">· per ${esc(m.per)}</span>`:""}</div></div></div>
+    ${m.testo?`<div class="testo-lungo" id="t-${esc(m.id)}">${esc(m.testo)}</div>`:""}
+    <div class="barra">${m.testo?`<button class="btn piccolo" type="button" data-copia="${esc(m.id)}">Copia il testo</button>`:""}${linkOk(m.url)?`<a class="btn chiaro piccolo" style="text-decoration:none" href="${esc(m.url)}" target="_blank" rel="noopener">Apri il link</a>`:""}${m.file?`<button class="btn chiaro piccolo" type="button" data-file="${esc(m.id)}">📄 Apri</button><button class="btn piccolo" type="button" data-manda="${esc(m.id)}">📤 Manda</button>`:`<button class="btn chiaro piccolo" type="button" data-allega="${esc(m.id)}">📎 Allega PDF</button>`}
+      <span style="margin-left:auto"><button class="link rosso" type="button" data-elimat="${esc(m.id)}">Elimina</button></span></div>
+  </article>`).join(""):`<div class="vuoto">Nessun materiale: aggiungi testi, link e brochure da mandare.</div>`}
+
+function disegnaDiario(){
+  const l=S.diario.slice().sort((a,b)=>String(b.giorno).localeCompare(String(a.giorno))||String(b.creato).localeCompare(String(a.creato)));
+  $("listaDiario").innerHTML=l.length?l.map(d=>`<li class="t-${temaCl(d.tema)}"><time>${esc(dataIt(d.giorno))}</time><div><span class="tema t-${temaCl(d.tema)}">${esc(d.tema)}</span> <b>${esc(d.titolo)}</b> <small class="avviso" style="display:inline">· ${esc(chi(d.autore))}</small>${d.testo?`<p>${esc(d.testo)}</p>`:""}</div></li>`).join(""):`<li class="vuoto" style="display:block">Ancora niente: scrivi qui ogni cosa fatta.</li>`}
+
+function disegnaTodo(){const t=oggi();
+  const l=S.todo.slice().sort((a,b)=>(a.fatto?1:0)-(b.fatto?1:0)||(a.entro||"9999").localeCompare(b.entro||"9999"));
+  $("listaTodo").innerHTML=l.length?l.map(x=>`<li class="${x.fatto?"fatto":""}"><input type="checkbox" data-fatto="${esc(x.id)}" ${x.fatto?"checked":""} aria-label="Fatto: ${esc(x.testo)}"><div><span>${esc(x.testo)}</span><small${x.entro&&x.entro<t&&!x.fatto?' style="color:var(--rosso)"':""}>${esc(x.chi||"")}${x.entro?` · entro ${esc(dataIt(x.entro))}`:""}</small></div><span class="pallino" title="${esc(x.chi||"")}" aria-hidden="true">${esc(iniziali(x.chi||"?"))}</span><button class="link rosso" type="button" data-elitodo="${esc(x.id)}">Togli</button></li>`).join(""):`<li class="vuoto" style="display:block">Nessuna cosa da fare.</li>`}
+
+function tutto(){cifre();filtri();disegnaContatti();disegnaOggi();disegnaMateriali();disegnaDiario();disegnaTodo()}
+
+// ——— dati ———
+async function carica(){
+  const ris=await Promise.all([sb.from("ufficio_membri").select("email,nome"),...Object.values(TAB).map(t=>sb.from(t).select("*").limit(2000))]);
+  const err=ris.find(r=>r.error);if(err){$("stato").textContent="Non riesco a leggere i dati: riprova tra poco.";return false}
+  membri=Object.fromEntries((ris[0].data||[]).map(m=>[m.email,m.nome]));
+  Object.keys(TAB).forEach((k,i)=>{S[k]=ris[i+1].data||[]});
+  const opz=nomiMembri().map(n=>`<option>${esc(n)}</option>`).join("");for(const id of ["cChi","tChi"]){const v=$(id).value;$(id).innerHTML=opz;if(v)$(id).value=v}
+  tutto();$("stato").textContent="";return true}
+function errore(e,el){const m="Non salvato: "+(e&&e.message&&/violates check/.test(e.message)?"controlla i campi (lunghezza o link con https://).":"riprova.");if(el){el.textContent=m;el.hidden=false}else $("stato").textContent=m}
+async function caricaFile(f){if(f.size>20*1024*1024)throw {message:"File troppo grande (massimo 20 MB)."};
+  const nome=(f.name||"file").normalize("NFD").replace(/[^\w.-]+/g,"-").slice(-80)||"file";const percorso=`${crypto.randomUUID()}/${nome}`;
+  const {error}=await sb.storage.from("ufficio").upload(percorso,f,{contentType:f.type||"application/pdf"});if(error)throw error;return percorso}
+async function scrivi(op){const {error}=await op;if(error)throw error;await carica()}
+
+$("nuovoContatto").onclick=()=>{$("formContatto").hidden=false;$("cNome").focus()};
+$("annullaContatto").onclick=()=>{$("formContatto").hidden=true};
+$("formContatto").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("[type=submit]");b.disabled=true;$("errContatto").hidden=true;
+  try{await scrivi(sb.from(TAB.contatti).insert({nome:$("cNome").value.trim(),tema:$("cTema").value,referente:$("cRef").value.trim(),telefono:$("cTel").value.trim(),email:$("cEmail").value.trim(),citta:$("cCitta").value.trim(),chi:$("cChi").value,perche:$("cPerche").value.trim(),stato:"chiamare",prossimo:"Prima telefonata",quando:oggi()}));
+    e.target.reset();e.target.hidden=true}catch(x){errore(x,$("errContatto"))}b.disabled=false};
+
+$("nuovoMateriale").onclick=()=>{$("formMateriale").hidden=false;$("mTitolo").focus()};
+$("annullaMateriale").onclick=()=>{$("formMateriale").hidden=true};
+$("formMateriale").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("[type=submit]");b.disabled=true;$("errMateriale").hidden=true;
+  try{const url=$("mUrl").value.trim();if(url&&!linkOk(url)){$("errMateriale").textContent="Il link deve iniziare con https://";$("errMateriale").hidden=false;b.disabled=false;return}
+    let file=null;const f=$("mFile").files[0];
+    if(f){if(f.size>20*1024*1024){$("errMateriale").textContent="File troppo grande (massimo 20 MB).";$("errMateriale").hidden=false;b.disabled=false;return}
+      file=await caricaFile(f)}
+    await scrivi(sb.from(TAB.materiali).insert({titolo:$("mTitolo").value.trim(),tema:$("mTema").value,per:$("mPer").value.trim(),url,testo:$("mTesto").value,file}));
+    e.target.reset();e.target.hidden=true}
+  catch(x){errore(x,$("errMateriale"))}b.disabled=false};
+
+$("nuovoDiario").onclick=()=>{$("formDiario").hidden=false;$("dTitolo").focus()};
+$("annullaDiario").onclick=()=>{$("formDiario").hidden=true};
+$("formDiario").onsubmit=async e=>{e.preventDefault();
+  try{await scrivi(sb.from(TAB.diario).insert({giorno:$("dData").value||oggi(),tema:$("dTema").value,titolo:$("dTitolo").value.trim(),testo:$("dTesto").value.trim()}));e.target.reset();$("dData").value=oggi();e.target.hidden=true}catch(x){errore(x)}};
+
+$("formTodo").onsubmit=async e=>{e.preventDefault();
+  try{await scrivi(sb.from(TAB.todo).insert({testo:$("tTesto").value.trim(),chi:$("tChi").value,entro:$("tEntro").value||null}));$("tTesto").value="";$("tEntro").value=""}catch(x){errore(x)}};
+
+document.addEventListener("click",async e=>{const d=e.target.closest("[data-ftema],[data-fstato],[data-apri],[data-chiudi],[data-elimina],[data-sielim],[data-noelim],[data-copia],[data-file],[data-manda],[data-allega],[data-elimat],[data-simat],[data-elitodo],[data-vai],[data-vaitodo]");if(!d)return;const s=d.dataset;
+  if(s.ftema){filtroTema=s.ftema;tutto();return}
+  if(s.fstato){filtroStato=s.fstato;tutto();return}
+  if(s.apri){aperto=s.apri;disegnaContatti();return}
+  if(s.chiudi){aperto=null;disegnaContatti();return}
+  if(s.vai){location.hash="chiamate";filtroTema="Tutti";filtroStato="tutti";aperto=s.vai;tutto();setTimeout(()=>{const el=$("c-"+s.vai);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},80);return}
+  if(s.vaitodo){location.hash="dafare";return}
+  if(s.elimina){d.parentElement.innerHTML=`Sicuro? <button class="link rosso" type="button" data-sielim="${esc(s.elimina)}">Sì, elimina</button> <button class="link" type="button" data-noelim="1">No</button>`;return}
+  if(s.noelim){disegnaContatti();return}
+  if(s.sielim){try{aperto=null;await scrivi(sb.from(TAB.contatti).delete().eq("id",s.sielim))}catch(x){errore(x)}return}
+  if(s.copia){const m=S.materiali.find(x=>x.id===s.copia);try{await navigator.clipboard.writeText(m.testo);d.textContent="Copiato ✓"}catch(x){const r=document.createRange();r.selectNodeContents($("t-"+s.copia));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);d.textContent="Selezionato: copia a mano"}setTimeout(()=>{d.textContent="Copia il testo"},2500);return}
+  if(s.file){const m=S.materiali.find(x=>x.id===s.file);const w=window.open("","_blank");const {data,error}=await sb.storage.from("ufficio").createSignedUrl(m.file,600);if(error||!data){if(w)w.close();errore(error);return}if(w)w.location=data.signedUrl;else location.href=data.signedUrl;return}
+  if(s.manda){const m=S.materiali.find(x=>x.id===s.manda);if(!m||!m.file)return;const prima=d.textContent;d.textContent="Preparo…";d.disabled=true;
+    try{const {data,error}=await sb.storage.from("ufficio").download(m.file);if(error||!data)throw error||new Error("vuoto");
+      const nome=m.file.split("/").pop()||"brochure.pdf";const file=new File([data],nome,{type:data.type||"application/pdf"});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:m.titolo,text:m.testo||m.titolo})}catch(x){if(x&&x.name!=="AbortError")throw x}}
+      else{const u=URL.createObjectURL(file);const a=document.createElement("a");a.href=u;a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000);$("stato").textContent="File scaricato: allegalo alla mail. Il testo lo copi con «Copia il testo»."}
+    }catch(x){$("stato").textContent="Non riesco a preparare il file: riprova."}
+    d.textContent=prima;d.disabled=false;return}
+  if(s.allega){const i=$("allegaFile");i.dataset.id=s.allega;i.value="";i.click();return}
+  if(s.elimat){d.parentElement.innerHTML=`Sicuro? <button class="link rosso" type="button" data-simat="${esc(s.elimat)}">Sì</button>`;return}
+  if(s.simat){const m=S.materiali.find(x=>x.id===s.simat);try{if(m&&m.file)await sb.storage.from("ufficio").remove([m.file]);await scrivi(sb.from(TAB.materiali).delete().eq("id",s.simat))}catch(x){errore(x)}return}
+  if(s.elitodo){try{await scrivi(sb.from(TAB.todo).delete().eq("id",s.elitodo))}catch(x){errore(x)}return}
+});
+document.addEventListener("change",async e=>{const el=e.target;
+  if(el.dataset.campo&&el.dataset.id){const v=el.value.trim();try{await scrivi(sb.from(TAB.contatti).update({[el.dataset.campo]:v===""&&el.dataset.campo==="quando"?null:v}).eq("id",el.dataset.id))}catch(x){errore(x)}return}
+  if(el.dataset.fatto){try{await scrivi(sb.from(TAB.todo).update({fatto:el.checked}).eq("id",el.dataset.fatto))}catch(x){errore(x)}}});
+$("allegaFile").onchange=async e=>{const f=e.target.files[0],id=e.target.dataset.id;if(!f||!id)return;$("stato").textContent="Carico il file…";
+  try{const percorso=await caricaFile(f);await scrivi(sb.from(TAB.materiali).update({file:percorso}).eq("id",id));$("stato").textContent=""}catch(x){$("stato").textContent=x&&x.message&&/grande/.test(x.message)?x.message:"File non caricato: riprova (PDF o immagine, massimo 20 MB)."}};
+document.addEventListener("submit",async e=>{const f=e.target;if(!f.dataset.nota)return;e.preventDefault();const t=f.querySelector("textarea");if(!t.value.trim())return;
+  try{await scrivi(sb.from(TAB.note).insert({contatto:f.dataset.nota,testo:t.value.trim()}))}catch(x){errore(x)}});
+
+// ——— accesso ———
+async function entra(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){$("stato").textContent="";$("accesso").hidden=false;$("negato").hidden=true;$("contenuto").hidden=true;return}
+  $("accesso").hidden=true;
+  const {data:ok,error}=await sb.rpc("ufficio_sono_membro");
+  if(error){$("stato").textContent="L'ufficio non è ancora pronto (manca lo script ufficio.sql) o la connessione non va.";return}
+  if(!ok){$("stato").textContent="";$("negato").hidden=false;$("contenuto").hidden=true;return}
+  $("negato").hidden=true;$("contenuto").hidden=false;dentro=true;
+  if(await carica()){saluta(membri[String(session.user.email||"").toLowerCase()]||"")}}
+$("formAccesso").onsubmit=async e=>{e.preventDefault();$("errAccesso").hidden=true;const b=e.target.querySelector("[type=submit]");b.disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email:$("aEmail").value.trim(),password:$("aPw").value});b.disabled=false;
+  if(error){$("errAccesso").textContent="Email o password sbagliate.";$("errAccesso").hidden=false;return}entra()};
+$("esci").onclick=async()=>{await sb.auth.signOut();entra()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&dentro)carica()});
+setInterval(()=>{if(!document.hidden&&dentro)carica()},60000);
+tutto();entra();
+}
+</script>
+</body>
+</html>
