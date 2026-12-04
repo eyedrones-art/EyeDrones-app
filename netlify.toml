@@ -17,7 +17,7 @@
 # - nessun altro sito può mostrare l'app dentro una sua pagina (contro le pagine false che la copiano)
 # - il browser usa sempre https e non «indovina» il tipo dei file
 # - agli altri siti arriva solo l'indirizzo base, mai i link privati (offerte, «I miei lavori»)
-# - posizione e fotocamera solo per l'app stessa; microfono, pagamenti nel browser e USB spenti (non servono)
+# - posizione, fotocamera e microfono solo per l'app stessa (il microfono serve alla pagina di prova di Ponte); pagamenti nel browser e USB spenti
 [[headers]]
   for = "/*"
   [headers.values]
@@ -26,7 +26,7 @@
     X-Content-Type-Options = "nosniff"
     Strict-Transport-Security = "max-age=31536000"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    Permissions-Policy = "geolocation=(self), camera=(self), microphone=(), payment=(), usb=()"
+    Permissions-Policy = "geolocation=(self), camera=(self), microphone=(self), payment=(), usb=()"
 
 # il service worker e il manifest devono essere sempre quelli aggiornati
 [[headers]]
