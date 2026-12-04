@@ -187,6 +187,22 @@ textarea{min-height:84px;resize:vertical}
 .stanze a b{background:var(--ed);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px}
 @media(max-width:700px){.stanza{overflow-x:auto;scrollbar-width:none}#scena{width:900px;max-width:none}.stanze{display:grid}}
 @media(prefers-reduced-motion:reduce){.lampeggia,.lampeggia2,.fumo,.squillo.attivo,.mano.tocca>g{animation:none}.mano{transition:none}}
+/* ingresso: la porta EYETEK */
+.ingresso{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 40%,#1b2a38,#05090d);perspective:1400px;transition:opacity .6s ease}
+.ingresso.via{opacity:0;pointer-events:none}
+.corridoio{position:relative;width:min(78vw,360px);aspect-ratio:3/5;display:grid;place-items:center}
+.stipite{position:absolute;inset:0;border-radius:6px;background:#0a0f14;box-shadow:0 0 0 10px #2a3644,0 0 0 12px #3a4a5c,0 40px 80px rgba(0,0,0,.6)}
+.luce-dentro{position:absolute;inset:0;border-radius:4px;background:radial-gradient(80% 60% at 50% 50%,#ffd9c4,#ff8a62 40%,#3a1a10 85%);opacity:.95}
+.porta{position:absolute;inset:0;border-radius:4px;background:linear-gradient(90deg,#1c2733,#243241 60%,#1a2430);transform-origin:left center;transition:transform 1.1s cubic-bezier(.7,0,.25,1);box-shadow:inset 0 0 0 2px #33445a;display:grid;place-items:center}
+.ingresso.aperta .porta{transform:rotateY(-104deg)}
+.vetro{position:absolute;top:9%;left:18%;right:18%;height:34%;border-radius:4px;background:linear-gradient(135deg,rgba(160,200,255,.18),rgba(160,200,255,.04));box-shadow:inset 0 0 0 2px #33445a}
+.targa{position:absolute;top:52%;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:8px;background:#0b1118;box-shadow:inset 0 0 0 1px #3a4a5c;font:800 clamp(22px,7vw,32px)/1 system-ui,sans-serif;letter-spacing:.28em;color:#ff8a62;text-shadow:0 0 6px #ff7a52,0 0 18px #ff5a2a,0 0 36px rgba(255,90,42,.6);white-space:nowrap;animation:neonon 1.6s ease-out both}
+.targa small{display:block;margin-top:6px;font:600 10px system-ui;letter-spacing:.2em;color:#9fb3c8;text-shadow:none}
+@keyframes neonon{0%,18%,22%,40%{opacity:.2}20%,42%,100%{opacity:1}}
+.maniglia{position:absolute;right:9%;top:58%;width:10px;height:44px;border-radius:6px;background:linear-gradient(#cfd8e3,#7a8794)}
+.entra{position:absolute;bottom:-64px;left:50%;transform:translateX(-50%);border:0;border-radius:99px;padding:10px 22px;font:600 15px system-ui;background:#ff7a52;color:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(255,122,82,.4)}
+.pavimento-i{position:absolute;left:-30%;right:-30%;bottom:-18%;height:18%;background:radial-gradient(50% 100% at 50% 0%,rgba(255,138,98,.25),transparent)}
+@media(prefers-reduced-motion:reduce){.porta,.ingresso{transition:none}.targa{animation:none}}
 .accesso{max-width:420px;margin:40px auto;display:grid;gap:12px}
 .accesso .scheda{gap:12px}
 [hidden]{display:none!important}
@@ -195,6 +211,13 @@ textarea{min-height:84px;resize:vertical}
 <body>
 
 
+<div class="ingresso" id="ingresso" hidden>
+  <div class="corridoio" aria-hidden="true">
+    <div class="pavimento-i"></div><div class="stipite"></div><div class="luce-dentro"></div>
+    <div class="porta"><div class="vetro"></div><div class="targa">EYETEK<small>UFFICIO · EYEDRONES · ORTALY</small></div><div class="maniglia"></div></div>
+  </div>
+  <button class="entra" type="button" id="entraUfficio">Entra</button>
+</div>
 <header class="testata lato"><div class="dentro">
   <div class="testa">
     <div class="marchio"><div class="logo" aria-hidden="true">E</div><div><h1>Ufficio EyeDrones</h1><p class="sotto"><span id="saluto">EyeDrones, Ortaly e Ponte</span> <span id="chiSono"></span></p></div></div>
@@ -701,6 +724,15 @@ document.querySelectorAll("#scena .ogg").forEach(g=>{
   g.addEventListener("focus",()=>{manoSopra=true;muoviMano(g.dataset.va)});g.addEventListener("blur",()=>{manoSopra=false;disegnaUfficio()})});
 if(matchMedia("(prefers-reduced-motion: reduce)").matches&&$("scena").pauseAnimations)$("scena").pauseAnimations();
 function centraScena(){const st=document.querySelector(".stanza");if(st&&st.scrollWidth>st.clientWidth)st.scrollLeft=(st.scrollWidth-st.clientWidth)*.55}
+
+// ——— ingresso: la porta EYETEK, una volta per visita ———
+function porta(){const ing=$("ingresso");if(!ing)return;
+  let gia=false;try{gia=sessionStorage.getItem("ufficio_entrato")==="1"}catch(e){}
+  const v=location.hash.slice(1);if(gia||(v&&v!=="ufficio")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  ing.hidden=false;let fatto=false;
+  const apri=()=>{if(fatto)return;fatto=true;try{sessionStorage.setItem("ufficio_entrato","1")}catch(e){}
+    ing.classList.add("aperta");setTimeout(()=>ing.classList.add("via"),900);setTimeout(()=>{ing.hidden=true},1600)};
+  $("entraUfficio").onclick=apri;ing.addEventListener("click",apri);setTimeout(apri,1700);$("entraUfficio").focus({preventScroll:true})}
 function tutto(){cifre();filtri();disegnaContatti();disegnaOggi();disegnaMateriali();disegnaDiario();disegnaTodo();disegnaCalendario();disegnaUfficio()}
 
 // ——— dati ———
@@ -793,7 +825,7 @@ async function entra(){
   if(error){$("stato").textContent="L'ufficio non è ancora pronto (manca lo script ufficio.sql) o la connessione non va.";return}
   if(!ok){$("stato").textContent="";$("negato").hidden=false;$("contenuto").hidden=true;return}
   $("negato").hidden=true;$("contenuto").hidden=false;dentro=true;
-  if(await carica()){saluta(membri[String(session.user.email||"").toLowerCase()]||"")}}
+  porta();if(await carica()){saluta(membri[String(session.user.email||"").toLowerCase()]||"")}}
 $("formAccesso").onsubmit=async e=>{e.preventDefault();$("errAccesso").hidden=true;const b=e.target.querySelector("[type=submit]");b.disabled=true;
   const {error}=await sb.auth.signInWithPassword({email:$("aEmail").value.trim(),password:$("aPw").value});b.disabled=false;
   if(error){$("errAccesso").textContent="Email o password sbagliate.";$("errAccesso").hidden=false;return}entra()};
