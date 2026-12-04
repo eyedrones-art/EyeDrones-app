@@ -187,6 +187,19 @@ textarea{min-height:84px;resize:vertical}
 .stanze a b{background:var(--ed);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px}
 @media(max-width:700px){.stanza{overflow-x:auto;scrollbar-width:none}#scena{width:900px;max-width:none}.stanze{display:grid}}
 @media(prefers-reduced-motion:reduce){.lampeggia,.lampeggia2,.fumo,.squillo.attivo,.mano.tocca>g{animation:none}.mano{transition:none}}
+/* pausa caffè */
+.caffe-v{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(5,9,13,.55);backdrop-filter:blur(3px)}
+.tazzina{position:relative;width:min(100%,460px);background:var(--carta);border:1px solid var(--riga);border-radius:22px;padding:22px 22px 18px;box-shadow:0 30px 60px rgba(0,0,0,.35);display:grid;gap:12px;animation:sale .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes sale{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.tazzina .tipo{justify-self:start;font:700 11px system-ui;letter-spacing:.14em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--ed) 14%,transparent);color:var(--ed)}
+.tazzina .tipo.storia{background:color-mix(in srgb,var(--or) 14%,transparent);color:var(--or)}
+.tazzina blockquote{margin:0;font:600 clamp(18px,4.6vw,22px)/1.35 Georgia,"Times New Roman",serif;text-wrap:balance}
+.tazzina .chi{color:var(--tenue);font-size:13.5px}
+.tazzina .lezione{background:var(--pann);border-radius:12px;padding:10px 12px;font-size:14px}
+.tazzina .riga-t{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.tazzina .fumetto{position:absolute;top:-34px;left:50%;transform:translateX(-50%);font-size:40px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
+.eroga .goccia{animation:goccia .5s linear 3}@keyframes goccia{from{transform:translateY(0);opacity:1}to{transform:translateY(16px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.tazzina,.eroga .goccia{animation:none}}
 /* ingresso: la porta EYETEK */
 .ingresso{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 40%,#1b2a38,#05090d);perspective:1400px;transition:opacity .6s ease}
 .ingresso.via{opacity:0;pointer-events:none}
@@ -211,6 +224,15 @@ textarea{min-height:84px;resize:vertical}
 <body>
 
 
+<div class="caffe-v" id="caffeV" hidden role="dialog" aria-modal="true" aria-labelledby="caffeTesto">
+  <div class="tazzina"><div class="fumetto" aria-hidden="true">☕</div>
+    <span class="tipo" id="caffeTipo">Massima</span>
+    <blockquote id="caffeTesto"></blockquote>
+    <div class="chi" id="caffeChi"></div>
+    <div class="lezione" id="caffeLez"></div>
+    <div class="riga-t"><button class="btn chiaro" type="button" id="caffeAltro">☕ Un altro</button><button class="btn" type="button" id="caffeChiudi">Torno al lavoro</button></div>
+  </div>
+</div>
 <div class="ingresso" id="ingresso" hidden>
   <div class="corridoio" aria-hidden="true">
     <div class="pavimento-i"></div><div class="stipite"></div><div class="luce-dentro"></div>
@@ -348,9 +370,18 @@ textarea{min-height:84px;resize:vertical}
             <g class="badge" id="b-dafare"></g>
           </g>
 
-          <!-- tazza -->
-          <g class="ogg-deco"><rect x="408" y="410" width="34" height="36" rx="6" fill="#f5f2ec"/><path d="M442 418c14 0 14 18 0 18" stroke="#f5f2ec" stroke-width="5" fill="none"/>
-            <path class="fumo" d="M418 402c-6-10 6-14 0-24M432 404c-6-10 6-14 0-24" stroke="#cfd8e3" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/></g>
+          <!-- macchina del caffè: una massima o una storia -->
+          <g class="ogg" data-va="caffe" id="u-caffe" tabindex="0" role="button" aria-label="Pausa caffè: una massima o una storia">
+            <rect x="394" y="352" width="72" height="92" rx="8" fill="#2a3644" filter="url(#u-ombra)"/>
+            <rect x="394" y="352" width="72" height="22" rx="8" fill="#3b4b5c"/>
+            <circle cx="408" cy="363" r="4" fill="#ff7a52" class="lampeggia"/><rect x="420" y="360" width="34" height="6" rx="3" fill="#1b2633"/>
+            <rect x="412" y="380" width="36" height="10" rx="3" fill="#9aa8b5"/>
+            <rect class="goccia" x="428" y="392" width="4" height="7" rx="2" fill="#6b3f22"/>
+            <rect x="400" y="438" width="60" height="6" rx="2" fill="#1b2633"/>
+            <rect x="416" y="414" width="28" height="24" rx="5" fill="#f5f2ec"/><path d="M444 420c10 0 10 12 0 12" stroke="#f5f2ec" stroke-width="4" fill="none"/>
+            <path class="fumo" d="M424 410c-5-8 5-11 0-19M436 411c-5-8 5-11 0-19" stroke="#cfd8e3" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".6"/>
+            <text x="430" y="500" text-anchor="middle" class="etich">Caffè</text>
+          </g>
 
           <!-- monitor (le app) -->
           <g class="ogg" data-va="app" tabindex="0" role="link" aria-label="Le app">
@@ -404,7 +435,7 @@ textarea{min-height:84px;resize:vertical}
           </g>
         </svg>
         </div>
-        <p class="avviso" style="margin-top:8px">Tocca un oggetto per entrare: il telefono per le chiamate, la lavagna per le idee, la libreria per le guide. Sul telefono scorri la scena di lato.</p>
+        <p class="avviso" style="margin-top:8px">Tocca un oggetto per entrare: il telefono per le chiamate, la lavagna per le idee, la libreria per le guide, la macchina del caffè per una pausa. Sul telefono scorri la scena di lato.</p>
         <nav class="stanze" id="stanze" aria-label="Stanze"></nav>
       </section>
       <section id="v-chiamate" hidden>
@@ -698,7 +729,7 @@ $("cercaGuide").addEventListener("input",e=>{const q=e.target.value.trim().toLow
   document.querySelectorAll("#v-guide .voce").forEach(v=>{v.hidden=!!q&&!v.dataset.cerca.includes(q)})});
 
 // ——— la scena dell'ufficio: ogni oggetto apre una sezione ———
-const PUNTI_MANO={lavagna:[220,220],calendario:[466,200],guide:[640,180],diario:[200,425],dafare:[345,410],app:[640,372],chiamate:[805,395],materiali:[945,410]};
+const PUNTI_MANO={lavagna:[220,220],calendario:[466,200],guide:[640,180],diario:[200,425],dafare:[345,410],app:[640,372],chiamate:[805,395],materiali:[945,410],caffe:[430,392]};
 const BADGE={lavagna:[384,112],calendario:[520,118],dafare:[376,352],chiamate:[836,378],materiali:[1002,394]};
 function badge1(id,n){const g=$("b-"+id);if(!g)return;const [x,y]=BADGE[id];g.innerHTML=n?`<circle cx="${x}" cy="${y}" r="15" fill="#e0552f" stroke="#0d1822" stroke-width="3"/><text x="${x}" y="${y+5}" text-anchor="middle">${n>99?"99+":n}</text>`:""}
 function disegnaUfficio(){if(!$("scena"))return;const t=oggi();const ap=S.contatti.filter(c=>!["chiuso","no"].includes(c.stato));
@@ -712,18 +743,63 @@ function disegnaUfficio(){if(!$("scena"))return;const t=oggi();const ap=S.contat
     return `<g transform="rotate(${((n.id.charCodeAt(0)||0)%7)-3} ${x+19} ${y+16})"><rect x="${x}" y="${y}" width="38" height="32" rx="2" fill="${COLORI[n.colore]||COLORI.giallo}"/><circle cx="${x+19}" cy="${y+2}" r="2.5" fill="#c8302a"/><path d="M${x+6} ${y+12}h26M${x+6} ${y+19}h20" stroke="rgba(43,36,20,.45)" stroke-width="2"/></g>`}).join("")||`<text x="222" y="222" text-anchor="middle" fill="rgba(255,255,255,.4)" font-size="14">vuota: scrivi la prima idea</text>`;
   $("u-squillo").classList.toggle("attivo",daChiamare>0);
   if(!manoSopra)muoviMano(daChiamare>0?"chiamate":null);
-  $("stanze").innerHTML=[["chiamate","📞 Chiamate",daChiamare],["lavagna","📌 Lavagna",postit.length],["calendario","📅 Calendario",sett],["dafare","✅ Da fare",todo],["materiali","📎 Materiali",0],["guide","📚 Guide",0],["app","📱 Le app",0],["diario","🗓️ Diario",0]].map(([k,n,c])=>`<a href="#${k}">${n}${c?`<b>${c}</b>`:""}</a>`).join("")}
+  $("stanze").innerHTML=[["chiamate","📞 Chiamate",daChiamare],["lavagna","📌 Lavagna",postit.length],["calendario","📅 Calendario",sett],["dafare","✅ Da fare",todo],["materiali","📎 Materiali",0],["guide","📚 Guide",0],["app","📱 Le app",0],["diario","🗓️ Diario",0]].map(([k,n,c])=>`<a href="#${k}">${n}${c?`<b>${c}</b>`:""}</a>`).join("")+`<a href="#ufficio" data-caffe="1">☕ Pausa caffè</a>`}
 let manoSopra=false;
 function muoviMano(k){const m=$("mano");if(!m)return;m.removeAttribute("transform");if(!k){m.style.transform="translate(1250px,700px)";m.classList.remove("tocca");return}
   const [x,y]=PUNTI_MANO[k];m.style.transform=`translate(${x}px,${y}px)`;m.classList.toggle("tocca",k==="chiamate"&&!manoSopra)}
 document.querySelectorAll("#scena .ogg").forEach(g=>{
-  g.addEventListener("click",()=>{location.hash=g.dataset.va});
-  g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();location.hash=g.dataset.va}});
+  const vai=()=>{if(g.dataset.va==="caffe")caffe();else location.hash=g.dataset.va};
+  g.addEventListener("click",vai);
+  g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();vai()}});
   g.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){manoSopra=true;muoviMano(g.dataset.va)}});
   g.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"){manoSopra=false;disegnaUfficio()}});
   g.addEventListener("focus",()=>{manoSopra=true;muoviMano(g.dataset.va)});g.addEventListener("blur",()=>{manoSopra=false;disegnaUfficio()})});
 if(matchMedia("(prefers-reduced-motion: reduce)").matches&&$("scena").pauseAnimations)$("scena").pauseAnimations();
 function centraScena(){const st=document.querySelector(".stanza");if(st&&st.scrollWidth>st.clientWidth)st.scrollLeft=(st.scrollWidth-st.clientWidth)*.55}
+
+// ——— pausa caffè: massime di marketing e storie di imprenditori ———
+const CAFFE=[
+ {t:"m",q:"«Il prezzo è ciò che paghi. Il valore è ciò che ottieni.»",c:"Warren Buffett, lettera agli azionisti 2008",l:"Al cliente non parlare del costo del volo: parla di quanto tempo e prodotto gli fa risparmiare."},
+ {t:"m",q:"«Se non ti vergogni della prima versione del tuo prodotto, l'hai lanciato troppo tardi.»",c:"Reid Hoffman, fondatore di LinkedIn",l:"Meglio far provare subito e migliorare con i commenti veri."},
+ {t:"m",q:"«Fai cose che non scalano.»",c:"Paul Graham, Y Combinator (2013)",l:"All'inizio i clienti si trovano uno per uno: una telefonata, una visita, un messaggio scritto a mano."},
+ {t:"m",q:"«Lo scopo del marketing è conoscere il cliente così bene che il prodotto si vende da solo.»",c:"Peter Drucker",l:"Prima di presentare l'app, chiedi come lavorano oggi."},
+ {t:"m",q:"«La semplicità può essere più difficile della complessità: devi lavorare tanto per rendere chiaro il tuo pensiero.»",c:"Steve Jobs, BusinessWeek 1998",l:"Se non lo spieghi in due righe, il cliente non lo ricorda."},
+ {t:"m",q:"«Stay hungry, stay foolish.»",c:"Steve Jobs, discorso a Stanford 2005 (la frase veniva dal Whole Earth Catalog)",l:"Resta curioso: ogni chiamata insegna qualcosa."},
+ {t:"m",q:"«Il tuo margine è la mia opportunità.»",c:"Jeff Bezos, Amazon",l:"Dove gli altri fanno pagare tanto per poco, c'è spazio per noi."},
+ {t:"m",q:"«Fatto è meglio che perfetto.»",c:"Scritta sui muri degli uffici di Facebook",l:"Una brochure mandata oggi vale più di una perfetta fra un mese."},
+ {t:"m",q:"«Le persone non vogliono un trapano: vogliono il buco nel muro.»",c:"Frase che Theodore Levitt (Harvard) citava ai suoi studenti",l:"Non vendiamo droni né app: vendiamo campi trattati, rilievi pronti, tempo libero."},
+ {t:"m",q:"«O sei notevole, o sei invisibile.»",c:"L'idea del libro «La mucca viola» di Seth Godin",l:"Cosa ci rende diversi? Dillo nella prima frase."},
+ {t:"m",q:"«Richiama quando hai detto che richiamavi. La fiducia nasce lì.»",c:"Massima dell'ufficio",l:"Segna sempre il giorno nel campo «quando»: ci pensa il calendario a ricordarlo."},
+ {t:"m",q:"«Prima ascolta, poi parla. Il cliente ti dice cosa vendergli.»",c:"Massima dell'ufficio",l:"Nelle note scrivi le sue parole esatte: servono alla prossima chiamata."},
+ {t:"m",q:"«Un no oggi è un forse fra tre mesi.»",c:"Massima dell'ufficio",l:"Metti lo stato «richiamare» e una data lontana, invece di chiudere."},
+ {t:"m",q:"«Prima di chiudere la chiamata, decidi il prossimo passo.»",c:"Massima dell'ufficio",l:"Mandare la brochure, fissare una prova, richiamare giovedì: sempre una cosa precisa."},
+ {t:"m",q:"«Prometti meno, consegna di più.»",c:"Massima dell'ufficio",l:"Mai promettere date o funzioni che non ci sono ancora."},
+ {t:"s",q:"Cresciuto all'orfanotrofio dei Martinitt di Milano, a 14 anni fa l'apprendista incisore. Nel 1961 apre ad Agordo un piccolo laboratorio di montature: diventerà Luxottica.",c:"Leonardo Del Vecchio",l:"Si parte piccoli, ma imparando il mestiere meglio di tutti."},
+ {t:"s",q:"Nel 1964 trasforma la crema gianduia di famiglia in un prodotto con un nome facile e un barattolo uguale in tutta Europa: la Nutella.",c:"Michele Ferrero",l:"Un buon prodotto ha bisogno anche di un nome che resta in testa."},
+ {t:"s",q:"Nel 1983, in viaggio a Milano, vede i bar dell'espresso: il caffè come luogo d'incontro. Torna a Seattle e trasforma Starbucks seguendo quell'idea.",c:"Howard Schultz",l:"Le idee migliori si trovano osservando come vivono le persone."},
+ {t:"s",q:"Nel 2008, senza soldi e pieni di debiti, i fondatori di Airbnb vendono scatole di cereali a tema elezioni americane per tenere viva l'azienda.",c:"Brian Chesky e Joe Gebbia, Airbnb",l:"Quando mancano i soldi, serve fantasia."},
+ {t:"s",q:"Costruisce 5.127 prototipi prima di arrivare all'aspirapolvere senza sacchetto che porta il suo nome.",c:"James Dyson",l:"Ogni prova sbagliata è un passo avanti."},
+ {t:"s",q:"Parte con 5.000 dollari di risparmi. Per entrare nei grandi magazzini chiama lei stessa i compratori e mostra il prodotto di persona: nasce Spanx.",c:"Sara Blakely",l:"Una telefonata fatta bene apre porte che nessuna pubblicità apre."},
+ {t:"s",q:"Dal 1978 a Solomeo, in Umbria, vende cashmere colorato. Con l'azienda restaura il borgo e mette al centro il lavoro dignitoso.",c:"Brunello Cucinelli",l:"Il rispetto per le persone e per il territorio diventa anche il tuo marchio."},
+ {t:"s",q:"A Ivrea costruisce una fabbrica con biblioteca, asili e servizi per chi ci lavora, e prodotti dal design premiato come la Lettera 22.",c:"Adriano Olivetti",l:"Bello e utile insieme: è quello che il cliente ricorda."},
+ {t:"s",q:"Negli anni '60 fa i tortellini a mano e li consegna di persona ai negozi della zona. Da lì nasce il pastificio Rana.",c:"Giovanni Rana",l:"I primi clienti si conquistano di persona, uno alla volta."},
+ {t:"s",q:"Vendeva scarpe da corsa dal bagagliaio della sua auto, alle gare di atletica. Quell'attività diventerà Nike.",c:"Phil Knight",l:"Vai dove sono i tuoi clienti, anche con poco."},
+ {t:"s",q:"Nel 1995 parte vendendo solo libri online, da un garage. Solo dopo allarga a tutto il resto.",c:"Jeff Bezos, Amazon",l:"Comincia da una cosa sola e falla benissimo."},
+ {t:"s",q:"La loro prima app, Burbn, faceva troppe cose. Tolgono tutto tranne le foto con i filtri: nasce Instagram.",c:"Kevin Systrom e Mike Krieger",l:"A volte crescere vuol dire togliere."},
+ {t:"s",q:"Stavano costruendo un videogioco che non ha funzionato. Lo strumento di chat che usavano in squadra è diventato Slack.",c:"Stewart Butterfield",l:"Guarda bene cosa usi tu ogni giorno: lì può esserci il prodotto."}];
+let caffeVisti=[];
+function caffe(){const m=$("u-caffe");if(m&&!matchMedia("(prefers-reduced-motion: reduce)").matches){m.classList.remove("eroga");void m.getBBox();m.classList.add("eroga")}
+  if(caffeVisti.length>=CAFFE.length)caffeVisti=[];
+  let i;do{i=Math.floor(Math.random()*CAFFE.length)}while(caffeVisti.includes(i));caffeVisti.push(i);const x=CAFFE[i];
+  $("caffeTipo").textContent=x.t==="s"?"Storia":"Massima";$("caffeTipo").classList.toggle("storia",x.t==="s");
+  $("caffeTesto").textContent=x.q;$("caffeChi").textContent="— "+x.c;$("caffeLez").textContent="💡 Per noi: "+x.l;
+  const v=$("caffeV");if(v.hidden){caffeDa=document.activeElement;v.hidden=false}$("caffeAltro").focus({preventScroll:true})}
+let caffeDa=null;
+function chiudiCaffe(){$("caffeV").hidden=true;if(caffeDa&&caffeDa.focus)caffeDa.focus({preventScroll:true})}
+$("caffeAltro").onclick=caffe;$("caffeChiudi").onclick=chiudiCaffe;
+$("caffeV").addEventListener("click",e=>{if(e.target.id==="caffeV")chiudiCaffe()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("caffeV").hidden)chiudiCaffe()});
+document.addEventListener("click",e=>{const a=e.target.closest("[data-caffe]");if(a){e.preventDefault();caffe()}});
 
 // ——— ingresso: la porta EYETEK, una volta per visita ———
 function porta(){const ing=$("ingresso");if(!ing)return;
