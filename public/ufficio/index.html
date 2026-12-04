@@ -128,6 +128,94 @@ textarea{min-height:84px;resize:vertical}
 .todo small{display:block;color:var(--tenue)}
 .todo .pallino{width:30px;height:30px;border-radius:50%;background:var(--pann);display:grid;place-items:center;font-size:12px;font-weight:700}
 .nuovo-todo{background:var(--carta);border:1px solid var(--riga);border-radius:18px;padding:14px;margin-bottom:14px}
+/* stanze larghe: lavagna, calendario, guide (senza la colonna «Oggi») */
+.griglia.larga{grid-template-columns:1fr}.griglia.larga .oggi{display:none}
+/* lavagna */
+.lavagna{position:relative;height:640px;border-radius:18px;background:repeating-linear-gradient(0deg,transparent 0 39px,rgba(255,255,255,.035) 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,rgba(255,255,255,.035) 39px 40px),#22303c;border:10px solid #8a6a4a;box-shadow:inset 0 0 40px rgba(0,0,0,.35),0 10px 24px rgba(17,27,37,.18);overflow:hidden}
+.lavagna .titolo-l{position:absolute;left:16px;bottom:10px;color:rgba(255,255,255,.35);font:600 13px system-ui;letter-spacing:.04em}
+.postit{position:absolute;width:190px;min-height:120px;padding:12px 12px 26px;border-radius:3px 3px 14px 3px;color:#2b2414;font-size:14px;line-height:1.35;box-shadow:0 8px 14px rgba(0,0,0,.28);cursor:grab;touch-action:none;white-space:pre-wrap;overflow-wrap:anywhere;user-select:none}
+.postit:active{cursor:grabbing}
+.postit::before{content:"";position:absolute;top:-6px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a7a,#b8261c);box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.p-giallo{background:#fde68a}.p-verde{background:#bbf7d0}.p-azzurro{background:#bfdbfe}.p-rosa{background:#fbcfe8}.p-arancio{background:#fed7aa}
+.postit small{position:absolute;left:12px;bottom:6px;font-size:11px;color:rgba(43,36,20,.6)}
+.postit .az{position:absolute;right:6px;bottom:4px;display:flex;gap:2px}
+.postit .az button{border:0;background:transparent;font-size:13px;cursor:pointer;padding:2px 4px;color:rgba(43,36,20,.75)}
+.postit textarea{width:100%;min-height:84px;background:rgba(255,255,255,.55);border:0;border-radius:6px;font-size:14px;padding:6px;color:#2b2414}
+.colori{display:flex;gap:6px}
+.colori button{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.colori button[aria-pressed=true]{border-color:var(--ink)}
+@media(max-width:700px){.lavagna{height:auto;min-height:300px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;padding:20px 14px 36px;border-width:8px}.postit{position:relative!important;left:auto!important;top:auto!important;width:auto;touch-action:auto;padding-bottom:34px}.postit small{position:static;display:block;margin-top:10px}}
+/* calendario */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cal .giornata{background:var(--carta);border:1px solid var(--riga);border-radius:14px;min-height:118px;padding:8px;display:grid;gap:6px;align-content:start}
+.cal .giornata.oggi-g{border-color:var(--ed);box-shadow:0 0 0 2px color-mix(in srgb,var(--ed) 20%,transparent)}
+.cal .giornata.fest{background:var(--pann)}
+.cal .gtesta{display:flex;justify-content:space-between;font-size:12px;color:var(--tenue);font-weight:600}
+.cal .gtesta b{font-size:16px;color:var(--ink)}
+.evento{font-size:12.5px;padding:5px 7px;border-radius:8px;cursor:pointer;line-height:1.25}
+.evento.e-chiamata{background:color-mix(in srgb,var(--blu) 12%,transparent)}.evento.e-todo{background:color-mix(in srgb,var(--ok) 13%,transparent)}
+.evento small{display:block;color:var(--tenue);font-size:11px}
+.ritardi{background:color-mix(in srgb,var(--rosso) 8%,var(--carta));border:1px solid color-mix(in srgb,var(--rosso) 30%,var(--riga));border-radius:14px;padding:12px;margin-bottom:12px;display:grid;gap:6px}
+.ritardi h3{font-size:14px;color:var(--rosso)}
+@media(max-width:900px){.cal{grid-template-columns:1fr}.cal .giornata{min-height:0}.cal .giornata.vuota-g{display:none}}
+/* guide */
+.guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.guide{grid-template-columns:1fr}}
+.guida{background:var(--carta);border:1px solid var(--riga);border-radius:18px;padding:18px;display:grid;gap:10px;align-content:start}
+.guida h3{font-size:18px}.guida h4{font-size:14px;margin:6px 0 0}
+.guida dl{margin:0;display:grid;gap:8px}
+.guida dt{font-weight:700;font-size:14px}.guida dd{margin:0;color:var(--tenue);font-size:14px}
+.guida ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+.guida .attenzione{background:color-mix(in srgb,var(--rosso) 8%,transparent);border-radius:12px;padding:10px 12px;font-size:13.5px}
+.guida .due-righe{background:var(--pann);border-radius:12px;padding:10px 12px;font-size:14px}
+/* scena dell'ufficio */
+.stanza{border-radius:20px;overflow:hidden;background:#0d1822;box-shadow:0 20px 40px rgba(8,14,20,.35);border:1px solid #223040}
+#scena{display:block;width:100%;height:auto}
+#scena .neon{font:800 24px system-ui,sans-serif;letter-spacing:.32em;fill:#ff8a62}
+#scena .etich{font:600 15px system-ui,sans-serif;fill:#c9d6e2;paint-order:stroke;stroke:#0d1822;stroke-width:4px}
+#scena .ogg{cursor:pointer;outline:none;transition:filter .2s}
+#scena .ogg:hover,#scena .ogg:focus-visible{filter:drop-shadow(0 0 12px rgba(255,138,98,.75))}
+#scena .badge text{font:700 14px system-ui,sans-serif;fill:#fff}
+.lampeggia{animation:lamp 1.4s steps(2) infinite}.lampeggia2{animation:lamp 1.4s steps(2) .7s infinite}
+@keyframes lamp{50%{opacity:.15}}
+.fumo{animation:fumo 3.2s ease-in-out infinite}@keyframes fumo{0%{opacity:0;transform:translateY(6px)}40%{opacity:.6}100%{opacity:0;transform:translateY(-10px)}}
+.squillo.attivo{opacity:1!important;animation:squillo 1s ease-in-out infinite}@keyframes squillo{50%{opacity:.25}}
+.mano{transition:transform .5s cubic-bezier(.2,.8,.2,1);pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+.mano.tocca>g{animation:tocca 1.3s ease-in-out infinite}@keyframes tocca{50%{transform:rotate(-20deg) translateY(8px)}}
+.stanze{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.stanze a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-radius:14px;background:var(--carta);border:1px solid var(--riga);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.stanze a b{background:var(--ed);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px}
+@media(max-width:700px){.stanza{overflow-x:auto;scrollbar-width:none}#scena{width:900px;max-width:none}.stanze{display:grid}}
+@media(prefers-reduced-motion:reduce){.lampeggia,.lampeggia2,.fumo,.squillo.attivo,.mano.tocca>g{animation:none}.mano{transition:none}}
+/* pausa caffè */
+.caffe-v{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(5,9,13,.55);backdrop-filter:blur(3px)}
+.tazzina{position:relative;width:min(100%,460px);background:var(--carta);border:1px solid var(--riga);border-radius:22px;padding:22px 22px 18px;box-shadow:0 30px 60px rgba(0,0,0,.35);display:grid;gap:12px;animation:sale .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes sale{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.tazzina .tipo{justify-self:start;font:700 11px system-ui;letter-spacing:.14em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--ed) 14%,transparent);color:var(--ed)}
+.tazzina .tipo.storia{background:color-mix(in srgb,var(--or) 14%,transparent);color:var(--or)}
+.tazzina blockquote{margin:0;font:600 clamp(18px,4.6vw,22px)/1.35 Georgia,"Times New Roman",serif;text-wrap:balance}
+.tazzina .chi{color:var(--tenue);font-size:13.5px}
+.tazzina .lezione{background:var(--pann);border-radius:12px;padding:10px 12px;font-size:14px}
+.tazzina .riga-t{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.tazzina .fumetto{position:absolute;top:-34px;left:50%;transform:translateX(-50%);font-size:40px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
+.eroga .goccia{animation:goccia .5s linear 3}@keyframes goccia{from{transform:translateY(0);opacity:1}to{transform:translateY(16px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.tazzina,.eroga .goccia{animation:none}}
+/* ingresso: la porta EYETEK */
+.ingresso{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 40%,#1b2a38,#05090d);perspective:1400px;transition:opacity .6s ease}
+.ingresso.via{opacity:0;pointer-events:none}
+.corridoio{position:relative;width:min(78vw,360px);aspect-ratio:3/5;display:grid;place-items:center}
+.stipite{position:absolute;inset:0;border-radius:6px;background:#0a0f14;box-shadow:0 0 0 10px #2a3644,0 0 0 12px #3a4a5c,0 40px 80px rgba(0,0,0,.6)}
+.luce-dentro{position:absolute;inset:0;border-radius:4px;background:radial-gradient(80% 60% at 50% 50%,#ffd9c4,#ff8a62 40%,#3a1a10 85%);opacity:.95}
+.porta{position:absolute;inset:0;border-radius:4px;background:linear-gradient(90deg,#1c2733,#243241 60%,#1a2430);transform-origin:left center;transition:transform 1.1s cubic-bezier(.7,0,.25,1);box-shadow:inset 0 0 0 2px #33445a;display:grid;place-items:center}
+.ingresso.aperta .porta{transform:rotateY(-104deg)}
+.vetro{position:absolute;top:9%;left:18%;right:18%;height:34%;border-radius:4px;background:linear-gradient(135deg,rgba(160,200,255,.18),rgba(160,200,255,.04));box-shadow:inset 0 0 0 2px #33445a}
+.targa{position:absolute;top:52%;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:8px;background:#0b1118;box-shadow:inset 0 0 0 1px #3a4a5c;font:800 clamp(22px,7vw,32px)/1 system-ui,sans-serif;letter-spacing:.28em;color:#ff8a62;text-shadow:0 0 6px #ff7a52,0 0 18px #ff5a2a,0 0 36px rgba(255,90,42,.6);white-space:nowrap;animation:neonon 1.6s ease-out both}
+.targa small{display:block;margin-top:6px;font:600 10px system-ui;letter-spacing:.2em;color:#9fb3c8;text-shadow:none}
+@keyframes neonon{0%,18%,22%,40%{opacity:.2}20%,42%,100%{opacity:1}}
+.maniglia{position:absolute;right:9%;top:58%;width:10px;height:44px;border-radius:6px;background:linear-gradient(#cfd8e3,#7a8794)}
+.entra{position:absolute;bottom:-64px;left:50%;transform:translateX(-50%);border:0;border-radius:99px;padding:10px 22px;font:600 15px system-ui;background:#ff7a52;color:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(255,122,82,.4)}
+.pavimento-i{position:absolute;left:-30%;right:-30%;bottom:-18%;height:18%;background:radial-gradient(50% 100% at 50% 0%,rgba(255,138,98,.25),transparent)}
+@media(prefers-reduced-motion:reduce){.porta,.ingresso{transition:none}.targa{animation:none}}
 .accesso{max-width:420px;margin:40px auto;display:grid;gap:12px}
 .accesso .scheda{gap:12px}
 [hidden]{display:none!important}
@@ -136,6 +224,22 @@ textarea{min-height:84px;resize:vertical}
 <body>
 
 
+<div class="caffe-v" id="caffeV" hidden role="dialog" aria-modal="true" aria-labelledby="caffeTesto">
+  <div class="tazzina"><div class="fumetto" aria-hidden="true">☕</div>
+    <span class="tipo" id="caffeTipo">Massima</span>
+    <blockquote id="caffeTesto"></blockquote>
+    <div class="chi" id="caffeChi"></div>
+    <div class="lezione" id="caffeLez"></div>
+    <div class="riga-t"><button class="btn chiaro" type="button" id="caffeAltro">☕ Un altro</button><button class="btn" type="button" id="caffeChiudi">Torno al lavoro</button></div>
+  </div>
+</div>
+<div class="ingresso" id="ingresso" hidden>
+  <div class="corridoio" aria-hidden="true">
+    <div class="pavimento-i"></div><div class="stipite"></div><div class="luce-dentro"></div>
+    <div class="porta"><div class="vetro"></div><div class="targa">EYETEK<small>UFFICIO · EYEDRONES · ORTALY</small></div><div class="maniglia"></div></div>
+  </div>
+  <button class="entra" type="button" id="entraUfficio">Entra</button>
+</div>
 <header class="testata lato"><div class="dentro">
   <div class="testa">
     <div class="marchio"><div class="logo" aria-hidden="true">E</div><div><h1>Ufficio EyeDrones</h1><p class="sotto"><span id="saluto">EyeDrones, Ortaly e Ponte</span> <span id="chiSono"></span></p></div></div>
@@ -147,7 +251,7 @@ textarea{min-height:84px;resize:vertical}
     </div>
   </div>
   <nav aria-label="Sezioni">
-    <a href="#chiamate">📞 Chiamate</a><a href="#materiali">📎 Materiali</a><a href="#app">📱 Le app</a><a href="#diario">🗓️ Cosa abbiamo fatto</a><a href="#dafare">✅ Da fare</a>
+    <a href="#ufficio">🏢 Ufficio</a><a href="#chiamate">📞 Chiamate</a><a href="#lavagna">📌 Lavagna</a><a href="#calendario">📅 Calendario</a><a href="#dafare">✅ Da fare</a><a href="#materiali">📎 Materiali</a><a href="#guide">📚 Guide</a><a href="#app">📱 Le app</a><a href="#diario">🗓️ Cosa abbiamo fatto</a>
   </nav>
 </div></header>
 <div class="corpo lato"><div class="dentro">
@@ -163,7 +267,178 @@ textarea{min-height:84px;resize:vertical}
 
   <div class="griglia" id="contenuto" hidden>
     <main>
-      <section id="v-chiamate">
+      <section id="v-ufficio" hidden>
+        <div class="stanza">
+        <svg id="scena" viewBox="0 0 1200 560" role="img" aria-label="L'ufficio: tocca un oggetto per aprire la sezione">
+          <defs>
+            <linearGradient id="u-muro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1822"/><stop offset="1" stop-color="#1a2a37"/></linearGradient>
+            <linearGradient id="u-pav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121b23"/><stop offset="1" stop-color="#070b0f"/></linearGradient>
+            <linearGradient id="u-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a3a"/><stop offset=".7" stop-color="#2a2550"/><stop offset="1" stop-color="#5a3050"/></linearGradient>
+            <linearGradient id="u-scriv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b4130"/><stop offset="1" stop-color="#3a2a1f"/></linearGradient>
+            <linearGradient id="u-schermo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16263a"/><stop offset="1" stop-color="#0b1420"/></linearGradient>
+            <filter id="u-neon" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <filter id="u-ombra" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000" flood-opacity=".45"/></filter>
+            <radialGradient id="u-luce" cx="50%" cy="0%" r="70%"><stop offset="0" stop-color="#ff7a52" stop-opacity=".22"/><stop offset="1" stop-color="#ff7a52" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="1200" height="470" fill="url(#u-muro)"/>
+          <rect width="1200" height="470" fill="url(#u-luce)"/>
+          <g opacity=".07" stroke="#9fb3c8">
+            <path d="M0 120H1200M0 240H1200M0 360H1200"/><path d="M150 0V470M450 0V470M750 0V470M1050 0V470"/>
+          </g>
+          <rect y="470" width="1200" height="90" fill="url(#u-pav)"/>
+          <path d="M0 470H1200" stroke="#ff7a52" stroke-opacity=".25"/>
+          <text x="600" y="62" text-anchor="middle" class="neon" filter="url(#u-neon)">EYEDRONES · UFFICIO</text>
+
+          <!-- finestra con la città e un drone che vola -->
+          <g class="ogg-deco">
+            <rect x="820" y="92" width="340" height="300" rx="10" fill="#0a121a" filter="url(#u-ombra)"/>
+            <rect x="832" y="104" width="316" height="276" rx="4" fill="url(#u-cielo)"/>
+            <g fill="#fff" opacity=".8"><circle cx="870" cy="130" r="1.2"/><circle cx="930" cy="150" r="1"/><circle cx="1010" cy="125" r="1.3"/><circle cx="1090" cy="160" r="1"/><circle cx="1120" cy="120" r="1.2"/><circle cx="975" cy="175" r=".9"/></g>
+            <circle cx="1100" cy="150" r="18" fill="#f5e7c8" opacity=".9"/>
+            <g fill="#0b1018"><rect x="832" y="300" width="40" height="80"/><rect x="876" y="270" width="34" height="110"/><rect x="914" y="310" width="50" height="70"/><rect x="968" y="250" width="30" height="130"/><rect x="1002" y="290" width="44" height="90"/><rect x="1050" y="265" width="36" height="115"/><rect x="1090" y="305" width="58" height="75"/></g>
+            <g fill="#ffd27a" opacity=".75"><rect x="884" y="282" width="5" height="6"/><rect x="896" y="300" width="5" height="6"/><rect x="975" y="262" width="5" height="6"/><rect x="985" y="290" width="5" height="6"/><rect x="1058" y="280" width="5" height="6"/><rect x="1070" y="310" width="5" height="6"/><rect x="1012" y="304" width="5" height="6"/><rect x="922" y="322" width="5" height="6"/></g>
+            <g class="drone-volo"><animateTransform attributeName="transform" type="translate" values="870 210;1100 170;1040 250;900 190;870 210" dur="16s" repeatCount="indefinite"/>
+              <rect x="-14" y="-3" width="28" height="7" rx="3" fill="#cfd8e3"/><path d="M-22 -6H-6M6 -6H22" stroke="#cfd8e3" stroke-width="2"/>
+              <circle cx="-14" cy="-6" r="6" fill="none" stroke="#cfd8e3" stroke-opacity=".5"/><circle cx="14" cy="-6" r="6" fill="none" stroke="#cfd8e3" stroke-opacity=".5"/>
+              <circle class="lampeggia" cx="-12" cy="4" r="1.8" fill="#ff4d4d"/><circle class="lampeggia2" cx="12" cy="4" r="1.8" fill="#4dff88"/>
+            </g>
+            <path d="M990 104V380M832 242H1148" stroke="#0a121a" stroke-width="6"/>
+          </g>
+
+          <!-- lavagna sul muro -->
+          <g class="ogg" data-va="lavagna" tabindex="0" role="link" aria-label="Lavagna">
+            <rect x="56" y="106" width="332" height="222" rx="8" fill="#7a5a3d" filter="url(#u-ombra)"/>
+            <rect x="66" y="116" width="312" height="202" rx="3" fill="#22303c"/>
+            <g id="u-postit"></g>
+            <rect x="132" y="318" width="180" height="8" rx="3" fill="#5a4230"/>
+            <text x="222" y="352" text-anchor="middle" class="etich">Lavagna</text>
+            <g class="badge" id="b-lavagna"></g>
+          </g>
+
+          <!-- calendario da muro -->
+          <g class="ogg" data-va="calendario" tabindex="0" role="link" aria-label="Calendario">
+            <rect x="410" y="116" width="112" height="142" rx="8" fill="#f5f2ec" filter="url(#u-ombra)"/>
+            <rect x="410" y="116" width="112" height="36" rx="8" fill="#e0552f"/><rect x="410" y="138" width="112" height="14" fill="#e0552f"/>
+            <text id="u-mese" x="466" y="141" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">DIC</text>
+            <text id="u-giorno" x="466" y="220" text-anchor="middle" fill="#15212c" font-size="54" font-weight="800">4</text>
+            <text id="u-sett" x="466" y="244" text-anchor="middle" fill="#7a6d60" font-size="13">venerdì</text>
+            <circle cx="436" cy="124" r="4" fill="#9aa8b5"/><circle cx="496" cy="124" r="4" fill="#9aa8b5"/>
+            <text x="466" y="284" text-anchor="middle" class="etich">Calendario</text>
+            <g class="badge" id="b-calendario"></g>
+          </g>
+
+          <!-- mensole con i libri (guide) -->
+          <g class="ogg" data-va="guide" tabindex="0" role="link" aria-label="Guide">
+            <rect x="546" y="112" width="246" height="186" fill="transparent"/>
+            <g fill="#3a2b20" filter="url(#u-ombra)"><rect x="548" y="196" width="244" height="10" rx="2"/><rect x="548" y="286" width="244" height="10" rx="2"/></g>
+            <g><rect x="560" y="134" width="16" height="62" fill="#2f8a3f"/><rect x="578" y="140" width="14" height="56" fill="#e0552f"/><rect x="594" y="128" width="18" height="68" fill="#2563c9"/><rect x="614" y="144" width="12" height="52" fill="#c9a06b"/><rect x="628" y="136" width="20" height="60" fill="#6b4f9e"/>
+              <rect x="652" y="146" width="12" height="50" fill="#d9481f" transform="rotate(14 658 196)"/><rect x="700" y="166" width="70" height="12" rx="2" fill="#9aa8b5"/><rect x="704" y="154" width="62" height="12" rx="2" fill="#5b6b7b"/><rect x="708" y="142" width="54" height="12" rx="2" fill="#e0552f"/>
+              <rect x="560" y="226" width="20" height="60" fill="#047857"/><rect x="582" y="234" width="14" height="52" fill="#f0a03c"/><rect x="598" y="222" width="16" height="64" fill="#3b4b5c"/><rect x="616" y="230" width="18" height="56" fill="#d9481f"/>
+              <rect x="650" y="238" width="44" height="48" rx="4" fill="#1d6b45"/><path d="M672 238c-8 12 8 20 0 34" stroke="#3fae6f" stroke-width="5" fill="none"/>
+              <rect x="708" y="246" width="26" height="40" rx="3" fill="#cfd8e3"/><path d="M712 256h18M712 264h18M712 272h12" stroke="#7a8794" stroke-width="2"/>
+              <rect x="742" y="232" width="14" height="54" fill="#2563c9"/><rect x="758" y="240" width="16" height="46" fill="#c9a06b"/></g>
+            <text x="760" y="318" text-anchor="middle" class="etich">Guide</text>
+          </g>
+
+          <!-- scrivania -->
+          <path d="M40 452L90 432H1110L1160 452Z" fill="#6b4a35"/>
+          <rect x="40" y="452" width="1120" height="22" fill="url(#u-scriv)"/>
+          <rect x="40" y="474" width="1120" height="3" fill="#ff7a52" opacity=".85" filter="url(#u-neon)"/>
+          <rect x="80" y="477" width="22" height="140" fill="#2b1f17"/><rect x="1098" y="477" width="22" height="140" fill="#2b1f17"/>
+
+          <!-- pianta -->
+          <g class="ogg-deco" transform="translate(0 -70)"><rect x="1166" y="560" width="30" height="60" rx="4" fill="#3b4b5c"/><path d="M1180 560c-20-40-10-70 0-90M1180 560c20-40 26-60 10-84M1180 560c-30-20-40-40-34-60" stroke="#2f8a3f" stroke-width="8" fill="none" stroke-linecap="round"/></g>
+
+          <!-- quaderno (diario) -->
+          <g class="ogg" data-va="diario" tabindex="0" role="link" aria-label="Cosa abbiamo fatto">
+            <path d="M120 446L148 418H262L238 446Z" fill="#1f5f8f" filter="url(#u-ombra)"/>
+            <path d="M126 444L150 420H190L168 444Z" fill="#2a74ad"/>
+            <path d="M200 424h44M196 430h40M192 436h40" stroke="#cfe3f5" stroke-width="1.6"/>
+            <text x="190" y="500" text-anchor="middle" class="etich">Diario</text>
+          </g>
+
+          <!-- cartellina (da fare) -->
+          <g class="ogg" data-va="dafare" tabindex="0" role="link" aria-label="Da fare">
+            <g transform="rotate(-8 330 400)">
+              <rect x="290" y="352" width="84" height="98" rx="6" fill="#c9a06b" filter="url(#u-ombra)"/>
+              <rect x="298" y="364" width="68" height="80" rx="2" fill="#fbfaf7"/>
+              <rect x="316" y="346" width="32" height="14" rx="4" fill="#9aa8b5"/>
+              <g stroke-width="3" fill="none"><path d="M306 380l5 5 9-10" stroke="#1b7a45"/><path d="M306 400l5 5 9-10" stroke="#1b7a45"/><rect x="306" y="414" width="12" height="12" rx="2" stroke="#9aa8b5" stroke-width="2"/></g>
+              <path d="M326 382h32M326 402h32M326 422h26" stroke="#9aa8b5" stroke-width="3"/>
+            </g>
+            <text x="332" y="500" text-anchor="middle" class="etich">Da fare</text>
+            <g class="badge" id="b-dafare"></g>
+          </g>
+
+          <!-- macchina del caffè: una massima o una storia -->
+          <g class="ogg" data-va="caffe" id="u-caffe" tabindex="0" role="button" aria-label="Pausa caffè: una massima o una storia">
+            <rect x="394" y="352" width="72" height="92" rx="8" fill="#2a3644" filter="url(#u-ombra)"/>
+            <rect x="394" y="352" width="72" height="22" rx="8" fill="#3b4b5c"/>
+            <circle cx="408" cy="363" r="4" fill="#ff7a52" class="lampeggia"/><rect x="416" y="356" width="44" height="14" rx="3" fill="#0b1118"/><text x="438" y="367" text-anchor="middle" font-size="9.5" font-weight="800" letter-spacing="1.5" fill="#ff8a62" filter="url(#u-neon)">PAUSA</text>
+            <rect x="412" y="380" width="36" height="10" rx="3" fill="#9aa8b5"/>
+            <rect class="goccia" x="428" y="392" width="4" height="7" rx="2" fill="#6b3f22"/>
+            <rect x="400" y="438" width="60" height="6" rx="2" fill="#1b2633"/>
+            <rect x="416" y="414" width="28" height="24" rx="5" fill="#f5f2ec"/><path d="M444 420c10 0 10 12 0 12" stroke="#f5f2ec" stroke-width="4" fill="none"/>
+            <path class="fumo" d="M424 410c-5-8 5-11 0-19M436 411c-5-8 5-11 0-19" stroke="#cfd8e3" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".6"/>
+            <text x="430" y="500" text-anchor="middle" class="etich">Pausa caffè</text>
+          </g>
+
+          <!-- monitor (le app) -->
+          <g class="ogg" data-va="app" tabindex="0" role="link" aria-label="Le app">
+            <rect x="586" y="420" width="28" height="16" fill="#1b2633"/><rect x="552" y="432" width="96" height="8" rx="3" fill="#1b2633"/>
+            <rect x="478" y="320" width="244" height="104" rx="9" fill="#0b1118" filter="url(#u-ombra)"/>
+            <rect x="486" y="328" width="228" height="88" rx="4" fill="url(#u-schermo)"/>
+            <rect x="496" y="336" width="20" height="20" rx="6" fill="#e0552f"/><text x="506" y="351" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">E</text>
+            <text x="524" y="351" fill="#e8eef3" font-size="13" font-weight="700">EyeDrones</text>
+            <text id="u-mon1" x="496" y="372" fill="#9fd6b5" font-size="11.5">● 0 chiamate da fare</text>
+            <text id="u-mon2" x="496" y="389" fill="#ffb877" font-size="11.5">● 0 cose da fare</text>
+            <text id="u-mon3" x="496" y="406" fill="#9cc4ff" font-size="11.5">● 0 post-it in lavagna</text>
+            <text x="600" y="500" text-anchor="middle" class="etich">Le app</text>
+          </g>
+
+          <!-- telefono (chiamate) -->
+          <g class="ogg" data-va="chiamate" tabindex="0" role="link" aria-label="Chiamate">
+            <g id="u-squillo" class="squillo" opacity="0"><path d="M842 382c10 8 10 24 0 32M852 374c16 12 16 36 0 48" stroke="#ff7a52" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+            <rect x="770" y="404" width="60" height="40" rx="8" fill="#1b2633" filter="url(#u-ombra)"/>
+            <rect x="776" y="378" width="48" height="66" rx="8" fill="#0f1720" transform="rotate(-10 800 411)"/>
+            <rect x="781" y="384" width="38" height="52" rx="4" fill="#1d3550" transform="rotate(-10 800 411)"/>
+            <path d="M792 406c4 8 10 14 18 18l5-5c1-1 3-1 4 0l6 4c1 1 1 3 0 4-4 5-10 6-16 3-10-5-18-13-23-23-3-6-2-12 3-16 1-1 3-1 4 0l4 6c1 1 1 3 0 4z" fill="#9fd6b5" transform="rotate(-10 800 411) translate(-4 -12) scale(.85)"/>
+            <text x="800" y="500" text-anchor="middle" class="etich">Chiamate</text>
+            <g class="badge" id="b-chiamate"></g>
+          </g>
+
+          <!-- vaschetta documenti (materiali) -->
+          <g class="ogg" data-va="materiali" tabindex="0" role="link" aria-label="Materiali">
+            <rect x="884" y="392" width="112" height="16" rx="2" fill="#f5f2ec" transform="rotate(-3 940 400)"/>
+            <rect x="880" y="404" width="118" height="14" rx="2" fill="#2563c9" transform="rotate(2 940 410)"/>
+            <rect x="884" y="414" width="112" height="12" rx="2" fill="#e0552f"/>
+            <path d="M872 412H1006L1000 446H878Z" fill="#3b4b5c" filter="url(#u-ombra)"/>
+            <text x="940" y="500" text-anchor="middle" class="etich">Materiali</text>
+            <g class="badge" id="b-materiali"></g>
+          </g>
+
+          <!-- drone sulla scrivania -->
+          <g class="ogg-deco" transform="translate(1078 428)">
+            <ellipse cx="0" cy="14" rx="64" ry="8" fill="#000" opacity=".35"/>
+            <path d="M-46 -6L46 6M-46 6L46 -6" stroke="#5b6b7b" stroke-width="5" stroke-linecap="round"/>
+            <rect x="-22" y="-8" width="44" height="18" rx="7" fill="#9aa8b5"/><rect x="-10" y="6" width="20" height="8" rx="3" fill="#2a3b4f"/>
+            <g fill="none" stroke="#cfd8e3" stroke-opacity=".6" stroke-width="2"><ellipse cx="-46" cy="-8" rx="18" ry="4"/><ellipse cx="46" cy="-8" rx="18" ry="4"/></g>
+            <circle class="lampeggia" cx="-18" cy="0" r="2" fill="#ff4d4d"/><circle class="lampeggia2" cx="18" cy="0" r="2" fill="#4dff88"/>
+          </g>
+
+          <!-- la mano che indica -->
+          <g id="mano" class="mano" transform="translate(800 330)">
+            <g transform="rotate(-20)">
+              <path d="M0 0c-3 0-5 2-5 5v26c-3-2-7-2-9 1-2 3-1 6 1 8l14 16c3 4 7 6 12 6h14c7 0 12-5 12-12V28c0-3-2-5-5-5s-5 2-5 5v-2c0-3-2-5-5-5s-5 2-5 5v-2c0-3-2-5-5-5s-5 2-5 5V5c0-3-2-5-5-5z" fill="#f2c9a5" stroke="#9c6b4a" stroke-width="2"/>
+              <path d="M2 64h26v10H2z" fill="#2563c9"/>
+            </g>
+          </g>
+        </svg>
+        </div>
+        <p class="avviso" style="margin-top:8px">Tocca un oggetto per entrare: il telefono per le chiamate, la lavagna per le idee, la libreria per le guide, la macchina del caffè per una pausa. Sul telefono scorri la scena di lato.</p>
+        <nav class="stanze" id="stanze" aria-label="Stanze"></nav>
+      </section>
+      <section id="v-chiamate" hidden>
         <div class="barra filtri" id="filtriTema"></div>
         <div class="barra filtri" id="filtriStato"></div>
         <div class="barra"><button class="btn" id="nuovoContatto" type="button">+ Nuovo contatto</button></div>
@@ -202,6 +477,36 @@ textarea{min-height:84px;resize:vertical}
         <input type="file" id="allegaFile" accept="application/pdf,image/png,image/jpeg,image/webp" hidden>
       </section>
 
+
+      <section id="v-guide" hidden>
+        <div class="barra"><label style="flex:1 1 280px">Cerca una parola<input id="cercaGuide" type="search" placeholder="Es. Delta T, GSD, prescrizione"></label></div>
+        <div class="guide">
+          <article class="guida"><span class="tema t-EyeDrones">Agricoltura</span><h3>Agricoltura e Agras, spiegati semplici</h3>
+            <h4>Le parole da sapere</h4><dl><div class="voce" data-cerca="agras i droni agricoli di dji (es. t25, t50): hanno un serbatoio e spruzzano liquidi o spargono granuli sui campi."><dt>Agras</dt><dd>I droni agricoli di DJI (es. T25, T50): hanno un serbatoio e spruzzano liquidi o spargono granuli sui campi.</dd></div><div class="voce" data-cerca="irrorare, trattamento spruzzare un prodotto sul campo: concime liquido, biostimolante, prodotti per la difesa delle piante."><dt>Irrorare, trattamento</dt><dd>Spruzzare un prodotto sul campo: concime liquido, biostimolante, prodotti per la difesa delle piante.</dd></div><div class="voce" data-cerca="concimazione dare nutrimento alle piante. il progetto del consorzio agrario di parma era una concimazione col drone."><dt>Concimazione</dt><dd>Dare nutrimento alle piante. Il progetto del Consorzio Agrario di Parma era una concimazione col drone.</dd></div><div class="voce" data-cerca="contoterzista chi fa lavori agricoli per conto di altre aziende, col suo drone o i suoi mezzi."><dt>Contoterzista</dt><dd>Chi fa lavori agricoli per conto di altre aziende, col suo drone o i suoi mezzi.</dd></div><div class="voce" data-cerca="miscela prodotto più acqua nel serbatoio. va calcolata per ogni pieno, in base agli ettari e alla dose."><dt>Miscela</dt><dd>Prodotto più acqua nel serbatoio. Va calcolata per ogni pieno, in base agli ettari e alla dose.</dd></div><div class="voce" data-cerca="dose per ettaro quanto prodotto va dato su 1 ettaro: 10.000 m², circa un campo da calcio e mezzo."><dt>Dose per ettaro</dt><dd>Quanto prodotto va dato su 1 ettaro: 10.000 m², circa un campo da calcio e mezzo.</dd></div><div class="voce" data-cerca="deriva il prodotto che il vento porta fuori dal campo. va evitata: per questo si guarda il vento."><dt>Deriva</dt><dd>Il prodotto che il vento porta fuori dal campo. Va evitata: per questo si guarda il vento.</dd></div><div class="voce" data-cerca="delta t un numero che dice se l&#x27;aria è troppo secca o troppo umida per spruzzare. in genere tra 2 e 8 va bene; sopra 10 le gocce evaporano; sotto 2 c&#x27;è rischio di deriva."><dt>Delta T</dt><dd>Un numero che dice se l&#x27;aria è troppo secca o troppo umida per spruzzare. In genere tra 2 e 8 va bene; sopra 10 le gocce evaporano; sotto 2 c&#x27;è rischio di deriva.</dd></div><div class="voce" data-cerca="fasce di rispetto zone vicino a case, strade, fossi e corsi d&#x27;acqua dove non si può spruzzare."><dt>Fasce di rispetto</dt><dd>Zone vicino a case, strade, fossi e corsi d&#x27;acqua dove non si può spruzzare.</dd></div><div class="voce" data-cerca="tempo di carenza i giorni da aspettare tra l&#x27;ultimo trattamento e la raccolta."><dt>Tempo di carenza</dt><dd>I giorni da aspettare tra l&#x27;ultimo trattamento e la raccolta.</dd></div><div class="voce" data-cerca="kml un file con i confini del campo: si carica nell&#x27;agras per dirgli dove volare."><dt>KML</dt><dd>Un file con i confini del campo: si carica nell&#x27;Agras per dirgli dove volare.</dd></div><div class="voce" data-cerca="quaderno di campagna il registro obbligatorio dei trattamenti: cosa, dove, quando, quanto."><dt>Quaderno di campagna</dt><dd>Il registro obbligatorio dei trattamenti: cosa, dove, quando, quanto.</dd></div><div class="voce" data-cerca="dji smartfarm il servizio dji dove finiscono i dati dei voli degli agras."><dt>DJI SmartFarm</dt><dd>Il servizio DJI dove finiscono i dati dei voli degli Agras.</dd></div><div class="voce" data-cerca="ndvi un indice che dice quanto è in salute la vegetazione: più è alto, più la pianta è verde e vigorosa. si calcola da immagini satellitari o da drone con camera speciale."><dt>NDVI</dt><dd>Un indice che dice quanto è in salute la vegetazione: più è alto, più la pianta è verde e vigorosa. Si calcola da immagini satellitari o da drone con camera speciale.</dd></div><div class="voce" data-cerca="sentinel-2 i satelliti europei che fotografano i campi ogni pochi giorni, con pixel da 10 metri."><dt>Sentinel-2</dt><dd>I satelliti europei che fotografano i campi ogni pochi giorni, con pixel da 10 metri.</dd></div><div class="voce" data-cerca="mappa di prescrizione il campo diviso a zone, ognuna con una dose diversa: dove la pianta è debole se ne dà di più, dove è forte di meno. l&#x27;agras la segue da solo."><dt>Mappa di prescrizione</dt><dd>Il campo diviso a zone, ognuna con una dose diversa: dove la pianta è debole se ne dà di più, dove è forte di meno. L&#x27;Agras la segue da solo.</dd></div><div class="voce" data-cerca="scouting andare a controllare di persona un punto del campo segnalato dalla mappa."><dt>Scouting</dt><dd>Andare a controllare di persona un punto del campo segnalato dalla mappa.</dd></div></dl>
+            <h4>Come funziona in EyeDrones (spazio Agricoltura)</h4>
+            <ol><li><b>Campi</b>: confini disegnati o importati da KML; ettari e fasce di rispetto calcolati; KML pronto per l'Agras.</li><li><b>Ordini di lavoro</b>: chi, dove, quando, con quale prodotto. Il pilota li vede sul telefono.</li><li><b>Meteo per irrorare</b>: vento, raffiche, pioggia e Delta T ora per ora; l'app dice se si può partire.</li><li><b>Miscela</b>: quanto prodotto e quanta acqua per ogni pieno.</li><li><b>NDVI e prescrizioni</b>: vigore del campo dal satellite, zone e mappa di prescrizione da esportare.</li><li><b>Quaderno di campagna</b>: voli importati da SmartFarm o Excel, il registro si compila da solo con il meteo stimato.</li><li><b>Report di consegna</b>: azienda e periodo, esce un PDF con riepilogo, mappa, interventi con meteo, note e firma.</li></ol>
+            <div class="due-righe"><b>In due righe:</b> «EyeDrones tiene in ordine tutto il lavoro col drone agricolo: campi, ordini, meteo per partire, miscela, mappe dal satellite e il quaderno che si compila da solo. Per ogni cliente esce un report PDF.»</div>
+            <div class="attenzione"><b>Attenzione:</b> in Italia spargere prodotti col drone è regolato in modo stretto, in parte ancora sperimentale: non promettere cosa si può spargere, dire «secondo le regole e le autorizzazioni in vigore». Il satellite vede a 10 metri. Il meteo del quaderno è stimato, non misurato.</div>
+          </article>
+          <article class="guida"><span class="tema t-Altro">Rilievi</span><h3>Fotogrammetria e rilievi, spiegati semplici</h3>
+            <p class="avviso" style="font-size:14px">Il drone scatta centinaia di foto dall'alto, sovrapposte. Un programma le unisce e ne ricava una mappa precisa o un modello 3D di terreno, edificio o cantiere. Serve a geometri, imprese edili, cave, comuni e consorzi di bonifica.</p>
+            <h4>Le parole da sapere</h4><dl><div class="voce" data-cerca="ortofoto una foto aerea «dritta», unita da tante foto, su cui si misurano distanze e aree come su una mappa."><dt>Ortofoto</dt><dd>Una foto aerea «dritta», unita da tante foto, su cui si misurano distanze e aree come su una mappa.</dd></div><div class="voce" data-cerca="modello 3d, nuvola di punti la ricostruzione in tre dimensioni del luogo, fatta di milioni di punti."><dt>Modello 3D, nuvola di punti</dt><dd>La ricostruzione in tre dimensioni del luogo, fatta di milioni di punti.</dd></div><div class="voce" data-cerca="dsm e dtm mappe delle altezze: il dsm comprende tutto (alberi, case), il dtm solo il terreno nudo."><dt>DSM e DTM</dt><dd>Mappe delle altezze: il DSM comprende tutto (alberi, case), il DTM solo il terreno nudo.</dd></div><div class="voce" data-cerca="gsd quanti centimetri di terreno ci sono in un pixel della foto. più è piccolo, più la mappa è dettagliata (es. 2 cm/pixel). dipende da camera e altezza di volo."><dt>GSD</dt><dd>Quanti centimetri di terreno ci sono in un pixel della foto. Più è piccolo, più la mappa è dettagliata (es. 2 cm/pixel). Dipende da camera e altezza di volo.</dd></div><div class="voce" data-cerca="sovrapposizione quanto una foto copre la precedente: di solito 70-80% in avanti e 60-70% di lato, perché il programma riconosca gli stessi punti in più foto."><dt>Sovrapposizione</dt><dd>Quanto una foto copre la precedente: di solito 70-80% in avanti e 60-70% di lato, perché il programma riconosca gli stessi punti in più foto.</dd></div><div class="voce" data-cerca="strisciate le righe avanti e indietro che il drone fa sull&#x27;area, come quando si taglia l&#x27;erba."><dt>Strisciate</dt><dd>Le righe avanti e indietro che il drone fa sull&#x27;area, come quando si taglia l&#x27;erba.</dd></div><div class="voce" data-cerca="gcp, punti di controllo a terra segni sul terreno misurati con un gps molto preciso: mettono la mappa al posto giusto al centimetro."><dt>GCP, punti di controllo a terra</dt><dd>Segni sul terreno misurati con un GPS molto preciso: mettono la mappa al posto giusto al centimetro.</dd></div><div class="voce" data-cerca="rtk un sistema che corregge il gps del drone fino a pochi centimetri. con l&#x27;rtk servono meno gcp."><dt>RTK</dt><dd>Un sistema che corregge il GPS del drone fino a pochi centimetri. Con l&#x27;RTK servono meno GCP.</dd></div><div class="voce" data-cerca="sistema di riferimento il «linguaggio» delle coordinate (es. wgs84, utm). va detto al cliente con quale sono fatti i file."><dt>Sistema di riferimento</dt><dd>Il «linguaggio» delle coordinate (es. WGS84, UTM). Va detto al cliente con quale sono fatti i file.</dd></div><div class="voce" data-cerca="volumi con il modello 3d si calcola quanta terra, ghiaia o materiale c&#x27;è in un cumulo, o quanto è stato scavato."><dt>Volumi</dt><dd>Con il modello 3D si calcola quanta terra, ghiaia o materiale c&#x27;è in un cumulo, o quanto è stato scavato.</dd></div><div class="voce" data-cerca="pix4d, dji terra, metashape i programmi che elaborano le foto e creano ortofoto e modelli 3d."><dt>Pix4D, DJI Terra, Metashape</dt><dd>I programmi che elaborano le foto e creano ortofoto e modelli 3D.</dd></div></dl>
+            <h4>Come funziona in EyeDrones</h4>
+            <ol><li><b>Calcolatore</b>: scegli il drone e il dettaglio; l'app dice altezza, GSD, sovrapposizioni, strisciate e batterie.</li><li><b>Controllo foto</b> prima di andare via: niente foto mosse o mancanti.</li><li><b>Punti GCP</b> con le loro coordinate.</li><li><b>Volumi dei cumuli</b>.</li><li><b>Export per Pix4D</b>.</li><li><b>Report di consegna</b>: mappa dell'area, file consegnati, sistema di riferimento e dati del lavoro.</li></ol>
+            <div class="due-righe"><b>In due righe:</b> «Con EyeDrones il pilota prepara il volo con le misure giuste, controlla le foto prima di andare via e consegna un report chiaro con i file e il sistema di riferimento. Meno errori, meno voli da rifare.»</div>
+            <div class="attenzione"><b>Attenzione:</b> ortofoto e modelli 3D si elaborano con programmi come Pix4D o DJI Terra: EyeDrones prepara, controlla e consegna, non li sostituisce. La precisione al centimetro richiede GCP o RTK.</div>
+          </article>
+        </div>
+      </section>
+      <section id="v-lavagna" hidden>
+        <div class="barra"><button class="btn" type="button" id="nuovoPostit">+ Post-it</button><div class="colori" id="coloriPostit" role="group" aria-label="Colore del nuovo post-it"></div><span class="avviso">Dal computer li sposti trascinandoli. Tocca ✏️ per cambiare il testo.</span></div>
+        <p class="errore" id="errLavagna" hidden></p>
+        <div class="lavagna" id="lavagna"><span class="titolo-l">LAVAGNA DELL'UFFICIO</span></div>
+      </section>
+      <section id="v-calendario" hidden>
+        <div id="ritardi"></div>
+        <div class="cal" id="calendario"></div>
+      </section>
       <section id="v-app" hidden>
         <div class="app">
           <section>
@@ -300,9 +605,10 @@ const chi=email=>membri[String(email||"").toLowerCase()]||"Qualcuno";
 for(const id of ["cTema","mTema","dTema"])$(id).innerHTML=TEMI.map(t=>`<option>${t}</option>`).join("");
 $("dData").value=oggi();
 
-const VISTE=["chiamate","materiali","app","diario","dafare"];
-function vista(){const h=location.hash.slice(1);const v=VISTE.includes(h)?h:"chiamate";
-  VISTE.forEach(x=>{$("v-"+x).hidden=x!==v});document.querySelectorAll("nav a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+v?"page":"false"))}
+const VISTE=["ufficio","chiamate","lavagna","calendario","dafare","materiali","guide","app","diario"];
+const LARGHE=["ufficio","lavagna","calendario","guide"];
+function vista(){const h=location.hash.slice(1);const v=VISTE.includes(h)?h:"ufficio";
+  VISTE.forEach(x=>{$("v-"+x).hidden=x!==v});$("contenuto").classList.toggle("larga",LARGHE.includes(v));if(v==="ufficio")setTimeout(centraScena,50);document.querySelectorAll("nav a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+v?"page":"false"))}
 addEventListener("hashchange",vista);vista();
 
 function cifre(){const t=oggi();const ap=S.contatti.filter(c=>!["chiuso","no"].includes(c.stato));
@@ -372,7 +678,138 @@ function disegnaTodo(){const t=oggi();
   const l=S.todo.slice().sort((a,b)=>(a.fatto?1:0)-(b.fatto?1:0)||(a.entro||"9999").localeCompare(b.entro||"9999"));
   $("listaTodo").innerHTML=l.length?l.map(x=>`<li class="${x.fatto?"fatto":""}"><input type="checkbox" data-fatto="${esc(x.id)}" ${x.fatto?"checked":""} aria-label="Fatto: ${esc(x.testo)}"><div><span>${esc(x.testo)}</span><small${x.entro&&x.entro<t&&!x.fatto?' style="color:var(--rosso)"':""}>${esc(x.chi||"")}${x.entro?` · entro ${esc(dataIt(x.entro))}`:""}</small></div><span class="pallino" title="${esc(x.chi||"")}" aria-hidden="true">${esc(iniziali(x.chi||"?"))}</span><button class="link rosso" type="button" data-elitodo="${esc(x.id)}">Togli</button></li>`).join(""):`<li class="vuoto" style="display:block">Nessuna cosa da fare.</li>`}
 
-function tutto(){cifre();filtri();disegnaContatti();disegnaOggi();disegnaMateriali();disegnaDiario();disegnaTodo()}
+
+// ——— lavagna: post-it condivisi (tabella ufficio_lavagna) ———
+const COLORI={giallo:"#fde68a",verde:"#bbf7d0",azzurro:"#bfdbfe",rosa:"#fbcfe8",arancio:"#fed7aa"};
+let postit=[],coloreNuovo="giallo",modifica=null,lavagnaOk=true;
+$("coloriPostit").innerHTML=Object.entries(COLORI).map(([k,c])=>`<button type="button" data-colore="${k}" style="background:${c}" aria-label="${k}" aria-pressed="${k===coloreNuovo}"></button>`).join("");
+function disegnaLavagna(){
+  const l=$("lavagna");l.querySelectorAll(".postit,.vuoto-l").forEach(x=>x.remove());
+  if(!lavagnaOk){$("errLavagna").textContent="La lavagna si attiva eseguendo su Supabase l'ultima parte di supabase/ufficio.sql (tabella ufficio_lavagna).";$("errLavagna").hidden=false;return}
+  $("errLavagna").hidden=true;
+  if(!postit.length){const v=document.createElement("p");v.className="vuoto-l";v.style.cssText="position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.55);margin:0;text-align:center;padding:20px";v.textContent="La lavagna è vuota: tocca «+ Post-it» per scrivere la prima idea.";l.appendChild(v);return}
+  for(const n of postit.slice().sort((a,b)=>String(a.creato).localeCompare(String(b.creato)))){
+    const d=document.createElement("div");d.className="postit p-"+(COLORI[n.colore]?n.colore:"giallo");d.dataset.id=n.id;
+    d.style.left=Math.min(Math.max(Number(n.x)||0,0),100)+"%";d.style.top=Math.min(Math.max(Number(n.y)||0,0),100)+"%";
+    if(modifica===n.id){d.innerHTML=`<textarea maxlength="500" aria-label="Testo del post-it">${esc(n.testo)}</textarea><div class="az"><button type="button" data-salvapost="${esc(n.id)}" title="Salva">💾</button><button type="button" data-annullapost="1" title="Annulla">↩️</button></div>`;d.style.cursor="default"}
+    else d.innerHTML=`${esc(n.testo)}<small>${esc(chi(n.autore))} · ${esc(dataIt(n.creato))}</small><div class="az"><button type="button" data-modpost="${esc(n.id)}" title="Cambia testo">✏️</button><button type="button" data-colpost="${esc(n.id)}" title="Cambia colore">🎨</button><button type="button" data-elipost="${esc(n.id)}" title="Togli">✕</button></div>`;
+    l.appendChild(d)}
+  const ta=l.querySelector("textarea");if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}}
+async function caricaLavagna(){const {data,error}=await sb.from("ufficio_lavagna").select("*").limit(300);
+  if(error){lavagnaOk=false;postit=[]}else{lavagnaOk=true;postit=data||[]}disegnaLavagna();disegnaUfficio()}
+async function scriviLav(op){const {error}=await op;if(error){$("errLavagna").textContent="Non salvato: riprova.";$("errLavagna").hidden=false;return false}await caricaLavagna();return true}
+$("nuovoPostit").onclick=async()=>{const t="Nuova idea";const x=4+Math.random()*60,y=4+Math.random()*55;
+  const {data,error}=await sb.from("ufficio_lavagna").insert({testo:t,colore:coloreNuovo,x:Math.round(x*10)/10,y:Math.round(y*10)/10}).select("id").single();
+  if(error){$("errLavagna").textContent=lavagnaOk?"Non salvato: riprova.":"La lavagna non è ancora attiva.";$("errLavagna").hidden=false;return}modifica=data.id;await caricaLavagna()};
+// trascinare un post-it (dal computer o col dito sulla lavagna grande)
+let trasc=null;
+$("lavagna").addEventListener("pointerdown",e=>{const d=e.target.closest(".postit");if(!d||e.target.closest("button,textarea")||matchMedia("(max-width:700px)").matches)return;
+  const l=$("lavagna").getBoundingClientRect(),r=d.getBoundingClientRect();trasc={d,id:d.dataset.id,dx:e.clientX-r.left,dy:e.clientY-r.top,l,mosso:false};d.setPointerCapture(e.pointerId);d.style.zIndex=5});
+$("lavagna").addEventListener("pointermove",e=>{if(!trasc)return;const {d,l,dx,dy}=trasc;trasc.mosso=true;
+  const x=Math.min(Math.max(e.clientX-l.left-dx,0),l.width-d.offsetWidth-20),y=Math.min(Math.max(e.clientY-l.top-dy,0),l.height-d.offsetHeight-20);
+  d.style.left=(x/l.width*100)+"%";d.style.top=(y/l.height*100)+"%"});
+$("lavagna").addEventListener("pointerup",async()=>{if(!trasc)return;const t=trasc;trasc=null;t.d.style.zIndex="";if(!t.mosso)return;
+  const x=Math.round(parseFloat(t.d.style.left)*10)/10,y=Math.round(parseFloat(t.d.style.top)*10)/10;await scriviLav(sb.from("ufficio_lavagna").update({x,y}).eq("id",t.id))});
+
+// ——— calendario: le prossime due settimane ———
+function disegnaCalendario(){const t=oggi();const giorni=[];const d0=new Date();d0.setHours(12,0,0,0);
+  const dow=(d0.getDay()+6)%7;d0.setDate(d0.getDate()-dow);
+  for(let i=0;i<14;i++){const d=new Date(d0);d.setDate(d0.getDate()+i);giorni.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`)}
+  const aperti=S.contatti.filter(c=>c.quando&&!["chiuso","no"].includes(c.stato)),td=S.todo.filter(x=>!x.fatto&&x.entro);
+  const ev=g=>[...aperti.filter(c=>c.quando===g).map(c=>`<div class="evento e-chiamata" data-vai="${esc(c.id)}">📞 ${esc(c.nome)}<small>${esc(c.chi||"")}${c.prossimo?" · "+esc(c.prossimo):""}</small></div>`),
+    ...td.filter(x=>x.entro===g).map(x=>`<div class="evento e-todo" data-vaitodo="1">✅ ${esc(x.testo)}<small>${esc(x.chi||"")}</small></div>`)];
+  const rit=[...aperti.filter(c=>c.quando<t).map(c=>`<div class="evento e-chiamata" data-vai="${esc(c.id)}">📞 ${esc(c.nome)}<small>dal ${esc(dataIt(c.quando))} · ${esc(c.chi||"")}</small></div>`),
+    ...td.filter(x=>x.entro<t).map(x=>`<div class="evento e-todo" data-vaitodo="1">✅ ${esc(x.testo)}<small>dal ${esc(dataIt(x.entro))} · ${esc(x.chi||"")}</small></div>`)];
+  $("ritardi").innerHTML=rit.length?`<div class="ritardi"><h3>⏰ In ritardo (${rit.length})</h3>${rit.join("")}</div>`:"";
+  $("calendario").innerHTML=giorni.map(g=>{const e=ev(g);const [y,m,dd]=g.split("-").map(Number);const dt=new Date(y,m-1,dd);const fest=dt.getDay()===0||dt.getDay()===6;
+    return `<div class="giornata${g===t?" oggi-g":""}${fest?" fest":""}${e.length||g===t?"":" vuota-g"}"><div class="gtesta"><span>${esc(dt.toLocaleDateString("it-IT",{weekday:"short"}))}${g===t?" · oggi":""}</span><b>${dd}</b></div>${e.join("")}</div>`}).join("")}
+
+// ——— guide: cerca una parola ———
+$("cercaGuide").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll("#v-guide .voce").forEach(v=>{v.hidden=!!q&&!v.dataset.cerca.includes(q)})});
+
+// ——— la scena dell'ufficio: ogni oggetto apre una sezione ———
+const PUNTI_MANO={lavagna:[220,220],calendario:[466,200],guide:[640,180],diario:[200,425],dafare:[345,410],app:[640,372],chiamate:[805,395],materiali:[945,410],caffe:[430,392]};
+const BADGE={lavagna:[384,112],calendario:[520,118],dafare:[376,352],chiamate:[836,378],materiali:[1002,394]};
+function badge1(id,n){const g=$("b-"+id);if(!g)return;const [x,y]=BADGE[id];g.innerHTML=n?`<circle cx="${x}" cy="${y}" r="15" fill="#e0552f" stroke="#0d1822" stroke-width="3"/><text x="${x}" y="${y+5}" text-anchor="middle">${n>99?"99+":n}</text>`:""}
+function disegnaUfficio(){if(!$("scena"))return;const t=oggi();const ap=S.contatti.filter(c=>!["chiuso","no"].includes(c.stato));
+  const daChiamare=ap.filter(c=>c.quando&&c.quando<=t).length,todo=S.todo.filter(x=>!x.fatto).length;
+  const fra7=(()=>{const d=new Date();d.setDate(d.getDate()+7);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`})();
+  const sett=ap.filter(c=>c.quando&&c.quando>=t&&c.quando<=fra7).length+S.todo.filter(x=>!x.fatto&&x.entro&&x.entro>=t&&x.entro<=fra7).length;
+  badge1("chiamate",daChiamare);badge1("dafare",todo);badge1("calendario",sett);badge1("lavagna",postit.length);badge1("materiali",S.materiali.length);
+  const d=new Date();$("u-giorno").textContent=d.getDate();$("u-mese").textContent=d.toLocaleDateString("it-IT",{month:"short"}).replace(".","").toUpperCase();$("u-sett").textContent=d.toLocaleDateString("it-IT",{weekday:"long"});
+  $("u-mon1").textContent=`● ${daChiamare} ${daChiamare===1?"chiamata":"chiamate"} da fare oggi`;$("u-mon2").textContent=`● ${todo} ${todo===1?"cosa":"cose"} da fare`;$("u-mon3").textContent=`● ${postit.length} post-it in lavagna`;
+  $("u-postit").innerHTML=postit.slice(0,10).map(n=>{const x=74+Math.min(Math.max(Number(n.x)||0,0),88)/100*300,y=124+Math.min(Math.max(Number(n.y)||0,0),80)/100*180;
+    return `<g transform="rotate(${((n.id.charCodeAt(0)||0)%7)-3} ${x+19} ${y+16})"><rect x="${x}" y="${y}" width="38" height="32" rx="2" fill="${COLORI[n.colore]||COLORI.giallo}"/><circle cx="${x+19}" cy="${y+2}" r="2.5" fill="#c8302a"/><path d="M${x+6} ${y+12}h26M${x+6} ${y+19}h20" stroke="rgba(43,36,20,.45)" stroke-width="2"/></g>`}).join("")||`<text x="222" y="222" text-anchor="middle" fill="rgba(255,255,255,.4)" font-size="14">vuota: scrivi la prima idea</text>`;
+  $("u-squillo").classList.toggle("attivo",daChiamare>0);
+  if(!manoSopra)muoviMano(daChiamare>0?"chiamate":null);
+  $("stanze").innerHTML=[["chiamate","📞 Chiamate",daChiamare],["lavagna","📌 Lavagna",postit.length],["calendario","📅 Calendario",sett],["dafare","✅ Da fare",todo],["materiali","📎 Materiali",0],["guide","📚 Guide",0],["app","📱 Le app",0],["diario","🗓️ Diario",0]].map(([k,n,c])=>`<a href="#${k}">${n}${c?`<b>${c}</b>`:""}</a>`).join("")+`<a href="#ufficio" data-caffe="1">☕ Pausa caffè</a>`}
+let manoSopra=false;
+function muoviMano(k){const m=$("mano");if(!m)return;m.removeAttribute("transform");if(!k){m.style.transform="translate(1250px,700px)";m.classList.remove("tocca");return}
+  const [x,y]=PUNTI_MANO[k];m.style.transform=`translate(${x}px,${y}px)`;m.classList.toggle("tocca",k==="chiamate"&&!manoSopra)}
+document.querySelectorAll("#scena .ogg").forEach(g=>{
+  const vai=()=>{if(g.dataset.va==="caffe")caffe();else location.hash=g.dataset.va};
+  g.addEventListener("click",vai);
+  g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();vai()}});
+  g.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){manoSopra=true;muoviMano(g.dataset.va)}});
+  g.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"){manoSopra=false;disegnaUfficio()}});
+  g.addEventListener("focus",()=>{manoSopra=true;muoviMano(g.dataset.va)});g.addEventListener("blur",()=>{manoSopra=false;disegnaUfficio()})});
+if(matchMedia("(prefers-reduced-motion: reduce)").matches&&$("scena").pauseAnimations)$("scena").pauseAnimations();
+function centraScena(){const st=document.querySelector(".stanza");if(st&&st.scrollWidth>st.clientWidth)st.scrollLeft=(st.scrollWidth-st.clientWidth)*.55}
+
+// ——— pausa caffè: massime di marketing e storie di imprenditori ———
+const CAFFE=[
+ {t:"m",q:"«Il prezzo è ciò che paghi. Il valore è ciò che ottieni.»",c:"Warren Buffett, lettera agli azionisti 2008",l:"Al cliente non parlare del costo del volo: parla di quanto tempo e prodotto gli fa risparmiare."},
+ {t:"m",q:"«Se non ti vergogni della prima versione del tuo prodotto, l'hai lanciato troppo tardi.»",c:"Reid Hoffman, fondatore di LinkedIn",l:"Meglio far provare subito e migliorare con i commenti veri."},
+ {t:"m",q:"«Fai cose che non scalano.»",c:"Paul Graham, Y Combinator (2013)",l:"All'inizio i clienti si trovano uno per uno: una telefonata, una visita, un messaggio scritto a mano."},
+ {t:"m",q:"«Lo scopo del marketing è conoscere il cliente così bene che il prodotto si vende da solo.»",c:"Peter Drucker",l:"Prima di presentare l'app, chiedi come lavorano oggi."},
+ {t:"m",q:"«La semplicità può essere più difficile della complessità: devi lavorare tanto per rendere chiaro il tuo pensiero.»",c:"Steve Jobs, BusinessWeek 1998",l:"Se non lo spieghi in due righe, il cliente non lo ricorda."},
+ {t:"m",q:"«Stay hungry, stay foolish.»",c:"Steve Jobs, discorso a Stanford 2005 (la frase veniva dal Whole Earth Catalog)",l:"Resta curioso: ogni chiamata insegna qualcosa."},
+ {t:"m",q:"«Il tuo margine è la mia opportunità.»",c:"Jeff Bezos, Amazon",l:"Dove gli altri fanno pagare tanto per poco, c'è spazio per noi."},
+ {t:"m",q:"«Fatto è meglio che perfetto.»",c:"Scritta sui muri degli uffici di Facebook",l:"Una brochure mandata oggi vale più di una perfetta fra un mese."},
+ {t:"m",q:"«Le persone non vogliono un trapano: vogliono il buco nel muro.»",c:"Frase che Theodore Levitt (Harvard) citava ai suoi studenti",l:"Non vendiamo droni né app: vendiamo campi trattati, rilievi pronti, tempo libero."},
+ {t:"m",q:"«O sei notevole, o sei invisibile.»",c:"L'idea del libro «La mucca viola» di Seth Godin",l:"Cosa ci rende diversi? Dillo nella prima frase."},
+ {t:"m",q:"«Richiama quando hai detto che richiamavi. La fiducia nasce lì.»",c:"Massima dell'ufficio",l:"Segna sempre il giorno nel campo «quando»: ci pensa il calendario a ricordarlo."},
+ {t:"m",q:"«Prima ascolta, poi parla. Il cliente ti dice cosa vendergli.»",c:"Massima dell'ufficio",l:"Nelle note scrivi le sue parole esatte: servono alla prossima chiamata."},
+ {t:"m",q:"«Un no oggi è un forse fra tre mesi.»",c:"Massima dell'ufficio",l:"Metti lo stato «richiamare» e una data lontana, invece di chiudere."},
+ {t:"m",q:"«Prima di chiudere la chiamata, decidi il prossimo passo.»",c:"Massima dell'ufficio",l:"Mandare la brochure, fissare una prova, richiamare giovedì: sempre una cosa precisa."},
+ {t:"m",q:"«Prometti meno, consegna di più.»",c:"Massima dell'ufficio",l:"Mai promettere date o funzioni che non ci sono ancora."},
+ {t:"s",q:"Cresciuto all'orfanotrofio dei Martinitt di Milano, a 14 anni fa l'apprendista incisore. Nel 1961 apre ad Agordo un piccolo laboratorio di montature: diventerà Luxottica.",c:"Leonardo Del Vecchio",l:"Si parte piccoli, ma imparando il mestiere meglio di tutti."},
+ {t:"s",q:"Nel 1964 trasforma la crema gianduia di famiglia in un prodotto con un nome facile e un barattolo uguale in tutta Europa: la Nutella.",c:"Michele Ferrero",l:"Un buon prodotto ha bisogno anche di un nome che resta in testa."},
+ {t:"s",q:"Nel 1983, in viaggio a Milano, vede i bar dell'espresso: il caffè come luogo d'incontro. Torna a Seattle e trasforma Starbucks seguendo quell'idea.",c:"Howard Schultz",l:"Le idee migliori si trovano osservando come vivono le persone."},
+ {t:"s",q:"Nel 2008, senza soldi e pieni di debiti, i fondatori di Airbnb vendono scatole di cereali a tema elezioni americane per tenere viva l'azienda.",c:"Brian Chesky e Joe Gebbia, Airbnb",l:"Quando mancano i soldi, serve fantasia."},
+ {t:"s",q:"Costruisce 5.127 prototipi prima di arrivare all'aspirapolvere senza sacchetto che porta il suo nome.",c:"James Dyson",l:"Ogni prova sbagliata è un passo avanti."},
+ {t:"s",q:"Parte con 5.000 dollari di risparmi. Per entrare nei grandi magazzini chiama lei stessa i compratori e mostra il prodotto di persona: nasce Spanx.",c:"Sara Blakely",l:"Una telefonata fatta bene apre porte che nessuna pubblicità apre."},
+ {t:"s",q:"Dal 1978 a Solomeo, in Umbria, vende cashmere colorato. Con l'azienda restaura il borgo e mette al centro il lavoro dignitoso.",c:"Brunello Cucinelli",l:"Il rispetto per le persone e per il territorio diventa anche il tuo marchio."},
+ {t:"s",q:"A Ivrea costruisce una fabbrica con biblioteca, asili e servizi per chi ci lavora, e prodotti dal design premiato come la Lettera 22.",c:"Adriano Olivetti",l:"Bello e utile insieme: è quello che il cliente ricorda."},
+ {t:"s",q:"Negli anni '60 fa i tortellini a mano e li consegna di persona ai negozi della zona. Da lì nasce il pastificio Rana.",c:"Giovanni Rana",l:"I primi clienti si conquistano di persona, uno alla volta."},
+ {t:"s",q:"Vendeva scarpe da corsa dal bagagliaio della sua auto, alle gare di atletica. Quell'attività diventerà Nike.",c:"Phil Knight",l:"Vai dove sono i tuoi clienti, anche con poco."},
+ {t:"s",q:"Nel 1995 parte vendendo solo libri online, da un garage. Solo dopo allarga a tutto il resto.",c:"Jeff Bezos, Amazon",l:"Comincia da una cosa sola e falla benissimo."},
+ {t:"s",q:"La loro prima app, Burbn, faceva troppe cose. Tolgono tutto tranne le foto con i filtri: nasce Instagram.",c:"Kevin Systrom e Mike Krieger",l:"A volte crescere vuol dire togliere."},
+ {t:"s",q:"Stavano costruendo un videogioco che non ha funzionato. Lo strumento di chat che usavano in squadra è diventato Slack.",c:"Stewart Butterfield",l:"Guarda bene cosa usi tu ogni giorno: lì può esserci il prodotto."}];
+let caffeVisti=[];
+function caffe(){const m=$("u-caffe");if(m&&!matchMedia("(prefers-reduced-motion: reduce)").matches){m.classList.remove("eroga");void m.getBBox();m.classList.add("eroga")}
+  if(caffeVisti.length>=CAFFE.length)caffeVisti=[];
+  let i;do{i=Math.floor(Math.random()*CAFFE.length)}while(caffeVisti.includes(i));caffeVisti.push(i);const x=CAFFE[i];
+  $("caffeTipo").textContent=x.t==="s"?"Storia":"Massima";$("caffeTipo").classList.toggle("storia",x.t==="s");
+  $("caffeTesto").textContent=x.q;$("caffeChi").textContent="— "+x.c;$("caffeLez").textContent="💡 Per noi: "+x.l;
+  const v=$("caffeV");if(v.hidden){caffeDa=document.activeElement;v.hidden=false}$("caffeAltro").focus({preventScroll:true})}
+let caffeDa=null;
+function chiudiCaffe(){$("caffeV").hidden=true;if(caffeDa&&caffeDa.focus)caffeDa.focus({preventScroll:true})}
+$("caffeAltro").onclick=caffe;$("caffeChiudi").onclick=chiudiCaffe;
+$("caffeV").addEventListener("click",e=>{if(e.target.id==="caffeV")chiudiCaffe()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("caffeV").hidden)chiudiCaffe()});
+document.addEventListener("click",e=>{const a=e.target.closest("[data-caffe]");if(a){e.preventDefault();caffe()}});
+
+// ——— ingresso: la porta EYETEK, una volta per visita ———
+function porta(){const ing=$("ingresso");if(!ing)return;
+  let gia=false;try{gia=sessionStorage.getItem("ufficio_entrato")==="1"}catch(e){}
+  const v=location.hash.slice(1);if(gia||(v&&v!=="ufficio")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  ing.hidden=false;let fatto=false;
+  const apri=()=>{if(fatto)return;fatto=true;try{sessionStorage.setItem("ufficio_entrato","1")}catch(e){}
+    ing.classList.add("aperta");setTimeout(()=>ing.classList.add("via"),900);setTimeout(()=>{ing.hidden=true},1600)};
+  $("entraUfficio").onclick=apri;ing.addEventListener("click",apri);setTimeout(apri,1700);$("entraUfficio").focus({preventScroll:true})}
+function tutto(){cifre();filtri();disegnaContatti();disegnaOggi();disegnaMateriali();disegnaDiario();disegnaTodo();disegnaCalendario();disegnaUfficio()}
 
 // ——— dati ———
 async function carica(){
@@ -381,7 +818,7 @@ async function carica(){
   membri=Object.fromEntries((ris[0].data||[]).map(m=>[m.email,m.nome]));
   Object.keys(TAB).forEach((k,i)=>{S[k]=ris[i+1].data||[]});
   const opz=nomiMembri().map(n=>`<option>${esc(n)}</option>`).join("");for(const id of ["cChi","tChi"]){const v=$(id).value;$(id).innerHTML=opz;if(v)$(id).value=v}
-  tutto();$("stato").textContent="";return true}
+  tutto();caricaLavagna();$("stato").textContent="";return true}
 function errore(e,el){const m="Non salvato: "+(e&&e.message&&/violates check/.test(e.message)?"controlla i campi (lunghezza o link con https://).":"riprova.");if(el){el.textContent=m;el.hidden=false}else $("stato").textContent=m}
 async function caricaFile(f){if(f.size>20*1024*1024)throw {message:"File troppo grande (massimo 20 MB)."};
   const nome=(f.name||"file").normalize("NFD").replace(/[^\w.-]+/g,"-").slice(-80)||"file";const percorso=`${crypto.randomUUID()}/${nome}`;
@@ -413,7 +850,17 @@ $("formDiario").onsubmit=async e=>{e.preventDefault();
 $("formTodo").onsubmit=async e=>{e.preventDefault();
   try{await scrivi(sb.from(TAB.todo).insert({testo:$("tTesto").value.trim(),chi:$("tChi").value,entro:$("tEntro").value||null}));$("tTesto").value="";$("tEntro").value=""}catch(x){errore(x)}};
 
-document.addEventListener("click",async e=>{const d=e.target.closest("[data-ftema],[data-fstato],[data-apri],[data-chiudi],[data-elimina],[data-sielim],[data-noelim],[data-copia],[data-file],[data-manda],[data-allega],[data-elimat],[data-simat],[data-elitodo],[data-vai],[data-vaitodo]");if(!d)return;const s=d.dataset;
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-colore],[data-modpost],[data-annullapost],[data-salvapost],[data-colpost],[data-elipost],[data-sielipost]");
+  if(b){const s=b.dataset;
+    if(s.colore){coloreNuovo=s.colore;document.querySelectorAll("[data-colore]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.colore===coloreNuovo));return}
+    if(s.modpost){modifica=s.modpost;disegnaLavagna();return}
+    if(s.annullapost){modifica=null;disegnaLavagna();return}
+    if(s.salvapost){const t=b.closest(".postit").querySelector("textarea").value.trim();if(!t)return;modifica=null;await scriviLav(sb.from("ufficio_lavagna").update({testo:t}).eq("id",s.salvapost));return}
+    if(s.colpost){const n=postit.find(x=>x.id===s.colpost);const k=Object.keys(COLORI);const nuovo=k[(k.indexOf(n&&n.colore)+1)%k.length];await scriviLav(sb.from("ufficio_lavagna").update({colore:nuovo}).eq("id",s.colpost));return}
+    if(s.elipost){b.parentElement.innerHTML=`<button type="button" data-sielipost="${esc(s.elipost)}" title="Conferma">Togli?</button><button type="button" data-annullapost="1">No</button>`;return}
+    if(s.sielipost){await scriviLav(sb.from("ufficio_lavagna").delete().eq("id",s.sielipost));return}
+  }
+  const d=e.target.closest("[data-ftema],[data-fstato],[data-apri],[data-chiudi],[data-elimina],[data-sielim],[data-noelim],[data-copia],[data-file],[data-manda],[data-allega],[data-elimat],[data-simat],[data-elitodo],[data-vai],[data-vaitodo]");if(!d)return;const s=d.dataset;
   if(s.ftema){filtroTema=s.ftema;tutto();return}
   if(s.fstato){filtroStato=s.fstato;tutto();return}
   if(s.apri){aperto=s.apri;disegnaContatti();return}
@@ -454,7 +901,7 @@ async function entra(){
   if(error){$("stato").textContent="L'ufficio non è ancora pronto (manca lo script ufficio.sql) o la connessione non va.";return}
   if(!ok){$("stato").textContent="";$("negato").hidden=false;$("contenuto").hidden=true;return}
   $("negato").hidden=true;$("contenuto").hidden=false;dentro=true;
-  if(await carica()){saluta(membri[String(session.user.email||"").toLowerCase()]||"")}}
+  porta();if(await carica()){saluta(membri[String(session.user.email||"").toLowerCase()]||"")}}
 $("formAccesso").onsubmit=async e=>{e.preventDefault();$("errAccesso").hidden=true;const b=e.target.querySelector("[type=submit]");b.disabled=true;
   const {error}=await sb.auth.signInWithPassword({email:$("aEmail").value.trim(),password:$("aPw").value});b.disabled=false;
   if(error){$("errAccesso").textContent="Email o password sbagliate.";$("errAccesso").hidden=false;return}entra()};

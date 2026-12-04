@@ -111,3 +111,20 @@ create policy "ufficio file solo membri" on storage.objects for all to authentic
 
 notify pgrst, 'reload schema';
 select 'Ufficio pronto: ora aggiungi le persone in ufficio_membri' as fatto;
+
+-- ——— Lavagna: i post-it condivisi (aggiunta dopo; rieseguibile) ———
+create table if not exists public.ufficio_lavagna (
+  id uuid primary key default gen_random_uuid(),
+  testo text not null check (char_length(btrim(testo)) between 1 and 500),
+  colore text not null default 'giallo' check (colore in ('giallo', 'verde', 'azzurro', 'rosa', 'arancio')),
+  x numeric not null default 5 check (x between 0 and 100),
+  y numeric not null default 5 check (y between 0 and 100),
+  autore text default lower(auth.jwt() ->> 'email'),
+  creato timestamptz not null default now()
+);
+alter table public.ufficio_lavagna enable row level security;
+drop policy if exists "ufficio solo membri" on public.ufficio_lavagna;
+create policy "ufficio solo membri" on public.ufficio_lavagna for all to authenticated using (public.ufficio_sono_membro()) with check (public.ufficio_sono_membro());
+revoke all on public.ufficio_lavagna from anon;
+grant select, insert, update, delete on public.ufficio_lavagna to authenticated;
+notify pgrst, 'reload schema';
