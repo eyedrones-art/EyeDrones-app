@@ -360,7 +360,7 @@ function disegnaMateriali(){
   $("listaMateriali").innerHTML=l.length?l.map(m=>`<article class="scheda">
     <div class="riga1"><div class="chi-e"><span class="iniz t-${temaCl(m.tema)}" aria-hidden="true">${m.file?"📄":m.url&&!m.testo?"🔗":"✍️"}</span><div><h3>${esc(m.titolo)}</h3><span class="tema t-${temaCl(m.tema)}">${esc(m.tema)}</span>${m.per?` <span class="avviso" style="display:inline">· per ${esc(m.per)}</span>`:""}</div></div></div>
     ${m.testo?`<div class="testo-lungo" id="t-${esc(m.id)}">${esc(m.testo)}</div>`:""}
-    <div class="barra">${m.testo?`<button class="btn piccolo" type="button" data-copia="${esc(m.id)}">Copia il testo</button>`:""}${linkOk(m.url)?`<a class="btn chiaro piccolo" style="text-decoration:none" href="${esc(m.url)}" target="_blank" rel="noopener">Apri il link</a>`:""}${m.file?`<button class="btn chiaro piccolo" type="button" data-file="${esc(m.id)}">📄 Apri il file</button>`:`<button class="btn chiaro piccolo" type="button" data-allega="${esc(m.id)}">📎 Allega PDF</button>`}
+    <div class="barra">${m.testo?`<button class="btn piccolo" type="button" data-copia="${esc(m.id)}">Copia il testo</button>`:""}${linkOk(m.url)?`<a class="btn chiaro piccolo" style="text-decoration:none" href="${esc(m.url)}" target="_blank" rel="noopener">Apri il link</a>`:""}${m.file?`<button class="btn chiaro piccolo" type="button" data-file="${esc(m.id)}">📄 Apri</button><button class="btn piccolo" type="button" data-manda="${esc(m.id)}">📤 Manda</button>`:`<button class="btn chiaro piccolo" type="button" data-allega="${esc(m.id)}">📎 Allega PDF</button>`}
       <span style="margin-left:auto"><button class="link rosso" type="button" data-elimat="${esc(m.id)}">Elimina</button></span></div>
   </article>`).join(""):`<div class="vuoto">Nessun materiale: aggiungi testi, link e brochure da mandare.</div>`}
 
@@ -413,7 +413,7 @@ $("formDiario").onsubmit=async e=>{e.preventDefault();
 $("formTodo").onsubmit=async e=>{e.preventDefault();
   try{await scrivi(sb.from(TAB.todo).insert({testo:$("tTesto").value.trim(),chi:$("tChi").value,entro:$("tEntro").value||null}));$("tTesto").value="";$("tEntro").value=""}catch(x){errore(x)}};
 
-document.addEventListener("click",async e=>{const d=e.target.closest("[data-ftema],[data-fstato],[data-apri],[data-chiudi],[data-elimina],[data-sielim],[data-noelim],[data-copia],[data-file],[data-allega],[data-elimat],[data-simat],[data-elitodo],[data-vai],[data-vaitodo]");if(!d)return;const s=d.dataset;
+document.addEventListener("click",async e=>{const d=e.target.closest("[data-ftema],[data-fstato],[data-apri],[data-chiudi],[data-elimina],[data-sielim],[data-noelim],[data-copia],[data-file],[data-manda],[data-allega],[data-elimat],[data-simat],[data-elitodo],[data-vai],[data-vaitodo]");if(!d)return;const s=d.dataset;
   if(s.ftema){filtroTema=s.ftema;tutto();return}
   if(s.fstato){filtroStato=s.fstato;tutto();return}
   if(s.apri){aperto=s.apri;disegnaContatti();return}
@@ -425,6 +425,13 @@ document.addEventListener("click",async e=>{const d=e.target.closest("[data-ftem
   if(s.sielim){try{aperto=null;await scrivi(sb.from(TAB.contatti).delete().eq("id",s.sielim))}catch(x){errore(x)}return}
   if(s.copia){const m=S.materiali.find(x=>x.id===s.copia);try{await navigator.clipboard.writeText(m.testo);d.textContent="Copiato ✓"}catch(x){const r=document.createRange();r.selectNodeContents($("t-"+s.copia));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);d.textContent="Selezionato: copia a mano"}setTimeout(()=>{d.textContent="Copia il testo"},2500);return}
   if(s.file){const m=S.materiali.find(x=>x.id===s.file);const w=window.open("","_blank");const {data,error}=await sb.storage.from("ufficio").createSignedUrl(m.file,600);if(error||!data){if(w)w.close();errore(error);return}if(w)w.location=data.signedUrl;else location.href=data.signedUrl;return}
+  if(s.manda){const m=S.materiali.find(x=>x.id===s.manda);if(!m||!m.file)return;const prima=d.textContent;d.textContent="Preparo…";d.disabled=true;
+    try{const {data,error}=await sb.storage.from("ufficio").download(m.file);if(error||!data)throw error||new Error("vuoto");
+      const nome=m.file.split("/").pop()||"brochure.pdf";const file=new File([data],nome,{type:data.type||"application/pdf"});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:m.titolo,text:m.testo||m.titolo})}catch(x){if(x&&x.name!=="AbortError")throw x}}
+      else{const u=URL.createObjectURL(file);const a=document.createElement("a");a.href=u;a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000);$("stato").textContent="File scaricato: allegalo alla mail. Il testo lo copi con «Copia il testo»."}
+    }catch(x){$("stato").textContent="Non riesco a preparare il file: riprova."}
+    d.textContent=prima;d.disabled=false;return}
   if(s.allega){const i=$("allegaFile");i.dataset.id=s.allega;i.value="";i.click();return}
   if(s.elimat){d.parentElement.innerHTML=`Sicuro? <button class="link rosso" type="button" data-simat="${esc(s.elimat)}">Sì</button>`;return}
   if(s.simat){const m=S.materiali.find(x=>x.id===s.simat);try{if(m&&m.file)await sb.storage.from("ufficio").remove([m.file]);await scrivi(sb.from(TAB.materiali).delete().eq("id",s.simat))}catch(x){errore(x)}return}
