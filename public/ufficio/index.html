@@ -219,22 +219,51 @@ textarea{min-height:84px;resize:vertical}
 @media(max-width:700px) and (orientation:portrait){.gira{display:flex}.gira[hidden]{display:none}}
 @media(orientation:landscape) and (max-height:520px){.stanze{display:none!important}.stanza{border-radius:14px;display:grid;place-items:center}#scena{height:calc(100dvh - 16px);width:auto;max-width:100%}.cifre,.sotto{display:none!important}body.in-ufficio .testata{display:none}body.in-ufficio main{padding-top:8px}.testata{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}h1{font-size:20px}.logo{width:32px;height:32px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){.gira .icona{animation:none}}
-/* ingresso: la porta EYETEK */
-.ingresso{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 40%,#1b2a38,#05090d);perspective:1400px;transition:opacity .6s ease}
-.ingresso.via{opacity:0;pointer-events:none}
-.corridoio{position:relative;width:min(78vw,360px);aspect-ratio:3/5;display:grid;place-items:center}
-.stipite{position:absolute;inset:0;border-radius:6px;background:#0a0f14;box-shadow:0 0 0 10px #2a3644,0 0 0 12px #3a4a5c,0 40px 80px rgba(0,0,0,.6)}
-.luce-dentro{position:absolute;inset:0;border-radius:4px;background:radial-gradient(80% 60% at 50% 50%,#ffd9c4,#ff8a62 40%,#3a1a10 85%);opacity:.95}
-.porta{position:absolute;inset:0;border-radius:4px;background:linear-gradient(90deg,#1c2733,#243241 60%,#1a2430);transform-origin:left center;transition:transform 1.1s cubic-bezier(.7,0,.25,1);box-shadow:inset 0 0 0 2px #33445a;display:grid;place-items:center}
-.ingresso.aperta .porta{transform:rotateY(-104deg)}
-.vetro{position:absolute;top:9%;left:18%;right:18%;height:34%;border-radius:4px;background:linear-gradient(135deg,rgba(160,200,255,.18),rgba(160,200,255,.04));box-shadow:inset 0 0 0 2px #33445a}
-.targa{position:absolute;top:52%;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:8px;background:#0b1118;box-shadow:inset 0 0 0 1px #3a4a5c;font:800 clamp(22px,7vw,32px)/1 system-ui,sans-serif;letter-spacing:.28em;color:#ff8a62;text-shadow:0 0 6px #ff7a52,0 0 18px #ff5a2a,0 0 36px rgba(255,90,42,.6);white-space:nowrap;animation:neonon 1.6s ease-out both}
-.targa small{display:block;margin-top:6px;font:600 10px system-ui;letter-spacing:.2em;color:#9fb3c8;text-shadow:none}
-@keyframes neonon{0%,18%,22%,40%{opacity:.2}20%,42%,100%{opacity:1}}
-.maniglia{position:absolute;right:9%;top:58%;width:10px;height:44px;border-radius:6px;background:linear-gradient(#cfd8e3,#7a8794)}
-.entra{position:absolute;bottom:-64px;left:50%;transform:translateX(-50%);border:0;border-radius:99px;padding:10px 22px;font:600 15px system-ui;background:#ff7a52;color:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(255,122,82,.4)}
-.pavimento-i{position:absolute;left:-30%;right:-30%;bottom:-18%;height:18%;background:radial-gradient(50% 100% at 50% 0%,rgba(255,138,98,.25),transparent)}
-@media(prefers-reduced-motion:reduce){.porta,.ingresso{transition:none}.targa{animation:none}}
+/* ingresso: corridoio e porta automatica EYETEK */
+.ingresso{position:fixed;inset:0;z-index:50;overflow:hidden;background:#05080c;display:grid;place-items:center;transition:opacity .5s ease .25s}
+.ingresso.dentro{opacity:0;pointer-events:none}
+.scena-i{--h:min(46vh,460px);--top:30%;position:relative;width:min(94vw,520px);height:min(92vh,760px);display:grid;place-items:center;transition:transform .9s cubic-bezier(.6,0,.3,1),filter .9s}
+.ingresso.dentro .scena-i{transform:scale(2.6);filter:brightness(2.2)}
+.testi-i{position:absolute;left:50%;top:50%;translate:-50% -50%;pointer-events:none}.testi-i .entra{pointer-events:auto}.ingresso.dentro .testi-i{transform:none;opacity:0}
+.muro-i{position:absolute;inset:-20vh -40vw;background:radial-gradient(40% 30% at 50% 46%,rgba(255,122,82,.10),transparent 70%),linear-gradient(180deg,#0b1118,#0f1821)}
+.muro-i::before,.muro-i::after{content:"";position:absolute;top:0;bottom:0;width:4px;background:linear-gradient(180deg,transparent,#ff7a52 30%,#ff7a52 70%,transparent);box-shadow:0 0 18px 2px rgba(255,122,82,.55);opacity:0;animation:ledon .5s ease .15s forwards}
+.muro-i::before{left:calc(50% - min(47vw,260px))}.muro-i::after{right:calc(50% - min(47vw,260px))}
+.soffitto-i{position:absolute;top:6%;left:50%;width:min(70vw,360px);height:3px;transform:translateX(-50%);border-radius:3px;background:#ffe2d4;box-shadow:0 0 24px 6px rgba(255,170,130,.45);opacity:0;animation:ledon .4s ease .05s forwards}
+@keyframes ledon{0%{opacity:0}30%{opacity:1}45%{opacity:.3}100%{opacity:1}}
+.insegna-i{position:absolute;top:12%;left:0;right:0;text-align:center;font:800 clamp(30px,10vw,52px)/1 system-ui,sans-serif;letter-spacing:.32em;padding-left:.32em;color:#ffb08f;text-shadow:0 0 4px #fff3,0 0 10px #ff7a52,0 0 26px #ff5a2a,0 0 60px rgba(255,90,42,.55);animation:neonon 1.3s ease-out both}
+.insegna-i small{display:block;margin-top:10px;font:600 clamp(9px,2.6vw,11px) ui-monospace,Menlo,monospace;letter-spacing:.34em;color:#8ea4b8;text-shadow:none}
+@keyframes neonon{0%,12%,18%,34%{opacity:.15}15%,36%,100%{opacity:1}}
+.pav-i{position:absolute;top:calc(var(--top) + var(--h));left:-60vw;right:-60vw;height:100vh;background:linear-gradient(180deg,#05080c,#0a1016 40%);box-shadow:0 -1px 0 rgba(255,122,82,.25)}
+.telaio{position:absolute;top:var(--top);left:50%;transform:translateX(-50%);height:var(--h);aspect-ratio:9/16;border-radius:10px 10px 0 0;padding:8px 8px 0;background:linear-gradient(180deg,#2c3846,#18212b);box-shadow:0 0 0 1px #3a4a5c,0 0 40px rgba(255,122,82,.18),0 30px 60px rgba(0,0,0,.7)}
+.telaio::before{content:"";position:absolute;inset:3px 3px 0;border-radius:8px 8px 0 0;border:1px solid rgba(255,122,82,.55);border-bottom:0;box-shadow:0 0 12px rgba(255,122,82,.45),inset 0 0 12px rgba(255,122,82,.25)}
+.vano{position:relative;width:100%;height:100%;overflow:hidden;border-radius:4px 4px 0 0;background:radial-gradient(70% 55% at 50% 55%,#fff6ee,#ffc6a8 35%,#ff8a62 65%,#5a2414 100%)}
+.vano .scrivania-i{position:absolute;left:12%;right:12%;bottom:22%;height:5%;border-radius:3px;background:rgba(90,40,20,.35)}
+.anta{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;transition:transform 1s cubic-bezier(.75,0,.2,1);background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),linear-gradient(180deg,#2a3542,#141b23 70%,#10161d)}
+.anta.sx{left:0;box-shadow:inset -1px 0 0 #070b10}.anta.dx{right:0;box-shadow:inset 1px 0 0 #070b10}
+.anta::before,.anta::after{content:"";position:absolute;left:10%;right:10%;height:2px;background:#ff7a52;opacity:.75;box-shadow:0 0 8px #ff7a52}
+.anta::before{top:14%}.anta::after{bottom:12%}
+.anta.sx::before,.anta.sx::after{left:14%;right:0}.anta.dx::before,.anta.dx::after{left:0;right:14%}
+.emblema{position:absolute;top:36%;width:200%;display:grid;place-items:center}
+.anta.sx .emblema{left:0}.anta.dx .emblema{left:-100%}
+.emblema span{width:clamp(64px,22vw,96px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:800 clamp(30px,10vw,44px)/1 system-ui,sans-serif;color:#ffb08f;border:2px solid rgba(255,122,82,.8);box-shadow:0 0 16px rgba(255,122,82,.5),inset 0 0 16px rgba(255,122,82,.3);text-shadow:0 0 10px #ff7a52;background:radial-gradient(circle,rgba(255,122,82,.12),transparent 70%)}
+.giunta{position:absolute;top:8px;bottom:0;left:50%;width:2px;margin-left:-1px;background:#ffd2bd;box-shadow:0 0 10px 2px rgba(255,138,98,.8);opacity:.0;transition:opacity .3s}
+.ingresso.ok .giunta{opacity:1}.ingresso.aperta .giunta{opacity:0}
+.ingresso.aperta .anta.sx{transform:translateX(-101%)}.ingresso.aperta .anta.dx{transform:translateX(101%)}
+.lettore{position:absolute;top:calc(var(--top) + var(--h)*.52);left:calc(50% + var(--h)*.28125 + 16px);width:30px;height:52px;border-radius:7px;background:#0b1118;box-shadow:0 0 0 1px #3a4a5c,0 8px 16px rgba(0,0,0,.5);display:grid;justify-items:center;align-content:start;gap:6px;padding-top:7px;overflow:hidden}
+.lettore i{width:12px;height:12px;border-radius:50%;background:#ff7a52;box-shadow:0 0 10px #ff7a52;animation:pulsa 1s ease-in-out infinite}
+.lettore b{width:18px;height:22px;border-radius:3px;background:repeating-linear-gradient(0deg,#1d2a38 0 2px,#0e151d 2px 4px)}
+.lettore::after{content:"";position:absolute;left:3px;right:3px;top:0;height:2px;background:#9fe8ff;box-shadow:0 0 8px #9fe8ff;animation:scan 1s linear infinite;opacity:0}
+.ingresso.verifica .lettore::after{opacity:1}
+.ingresso.ok .lettore i{background:#34d399;box-shadow:0 0 14px #34d399;animation:none}.ingresso.ok .lettore::after{opacity:0}
+@keyframes pulsa{50%{opacity:.35}}@keyframes scan{from{top:4px}to{top:46px}}
+.pav-riflesso{position:absolute;top:calc(var(--top) + var(--h));left:50%;transform:translateX(-50%);width:calc(var(--h)*.9);height:calc(var(--h)*.35);background:radial-gradient(50% 60% at 50% 0%,rgba(255,138,98,.28),transparent 70%);transition:opacity .6s}
+.ingresso.aperta .pav-riflesso{background:radial-gradient(50% 70% at 50% 0%,rgba(255,200,170,.7),transparent 75%)}
+.stato-i{position:absolute;top:calc(var(--top) + var(--h) + 26px);left:0;right:0;text-align:center;font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.22em;color:#8ea4b8;min-height:1.4em}
+.ingresso.ok .stato-i{color:#5eead4;text-shadow:0 0 10px rgba(52,211,153,.5)}
+.entra{position:absolute;top:calc(var(--top) + var(--h) + 62px);left:50%;transform:translateX(-50%);border:1px solid rgba(255,122,82,.6);border-radius:99px;padding:10px 26px;font:600 14px system-ui;letter-spacing:.08em;background:rgba(255,122,82,.12);color:#ffd2bd;cursor:pointer;backdrop-filter:blur(4px)}
+.entra:hover{background:rgba(255,122,82,.25)}
+@media(max-height:560px){.scena-i{--h:56vh;--top:24%}.insegna-i{top:6%;font-size:26px}.insegna-i small{margin-top:6px}.soffitto-i{top:1%}.stato-i{top:calc(var(--top) + var(--h) + 10px)}.entra{display:none}}
+@media(prefers-reduced-motion:reduce){.ingresso,.scena-i,.anta{transition:none}.insegna-i,.muro-i::before,.muro-i::after,.soffitto-i,.lettore i,.lettore::after{animation:none;opacity:1}}
 .accesso{max-width:420px;margin:40px auto;display:grid;gap:12px}
 .accesso .scheda{gap:12px}
 [hidden]{display:none!important}
@@ -254,11 +283,17 @@ textarea{min-height:84px;resize:vertical}
   </div>
 </div>
 <div class="ingresso" id="ingresso" hidden>
-  <div class="corridoio" aria-hidden="true">
-    <div class="pavimento-i"></div><div class="stipite"></div><div class="luce-dentro"></div>
-    <div class="porta"><div class="vetro"></div><div class="targa">EYETEK<small>UFFICIO · EYEDRONES · ORTALY</small></div><div class="maniglia"></div></div>
+  <div class="scena-i" aria-hidden="true">
+    <div class="muro-i"></div><div class="soffitto-i"></div>
+    <div class="insegna-i">EYETEK<small>UFFICIO · EYEDRONES · ORTALY</small></div>
+    <div class="pav-i"></div>
+    <div class="telaio"><div class="vano"><div class="scrivania-i"></div>
+      <div class="anta sx"><div class="emblema"><span>E</span></div></div><div class="anta dx"><div class="emblema"><span>E</span></div></div></div><div class="giunta"></div></div>
+    <div class="lettore"><i></i><b></b></div>
+    <div class="pav-riflesso"></div>
   </div>
-  <button class="entra" type="button" id="entraUfficio">Entra</button>
+  <div class="scena-i testi-i"><div class="stato-i" id="statoIngresso" role="status">VERIFICA ACCESSO…</div>
+  <button class="entra" type="button" id="entraUfficio">Entra ›</button></div>
 </div>
 <header class="testata lato"><div class="dentro">
   <div class="testa">
@@ -847,13 +882,16 @@ oriz.addEventListener("change",vaiAllaScena);
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&screen.orientation&&screen.orientation.unlock)try{screen.orientation.unlock()}catch(e){}});
 
 // ——— ingresso: la porta EYETEK, una volta per visita ———
+let nomeIngresso="";
 function porta(){const ing=$("ingresso");if(!ing)return;
   let gia=false;try{gia=sessionStorage.getItem("ufficio_entrato")==="1"}catch(e){}
   const v=location.hash.slice(1);if(gia||(v&&v!=="ufficio")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  ing.hidden=false;let fatto=false;
-  const apri=()=>{if(fatto)return;fatto=true;try{sessionStorage.setItem("ufficio_entrato","1")}catch(e){}
-    ing.classList.add("aperta");setTimeout(()=>ing.classList.add("via"),900);setTimeout(()=>{ing.hidden=true},1600)};
-  $("entraUfficio").onclick=apri;ing.addEventListener("click",apri);setTimeout(apri,1700);$("entraUfficio").focus({preventScroll:true})}
+  ing.hidden=false;const st=$("statoIngresso");let fase=0;const T=[];const dopo=(ms,f)=>T.push(setTimeout(f,ms));
+  const ok=()=>{if(fase>=1)return;fase=1;ing.classList.remove("verifica");ing.classList.add("ok");st.textContent="ACCESSO CONSENTITO"+(nomeIngresso?" · CIAO "+nomeIngresso.toUpperCase():"")};
+  const apri=()=>{if(fase>=2)return;ok();fase=2;try{sessionStorage.setItem("ufficio_entrato","1")}catch(e){}
+    ing.classList.add("aperta");setTimeout(()=>ing.classList.add("dentro"),850);setTimeout(()=>{ing.hidden=true;T.forEach(clearTimeout)},1800)};
+  dopo(500,()=>{if(!fase)ing.classList.add("verifica")});dopo(1500,ok);dopo(2000,apri);
+  $("entraUfficio").onclick=e=>{e.stopPropagation();apri()};ing.addEventListener("click",apri);$("entraUfficio").focus({preventScroll:true})}
 function tutto(){cifre();filtri();disegnaContatti();disegnaOggi();disegnaMateriali();disegnaDiario();disegnaTodo();disegnaCalendario();disegnaUfficio()}
 
 // ——— dati ———
@@ -947,7 +985,7 @@ async function entra(){
   if(error){$("stato").textContent="L'ufficio non è ancora pronto (manca lo script ufficio.sql) o la connessione non va.";return}
   if(!ok){$("stato").textContent="";$("negato").hidden=false;$("contenuto").hidden=true;return}
   $("negato").hidden=true;$("contenuto").hidden=false;dentro=true;
-  porta();if(await carica()){vaiAllaScena();saluta(membri[String(session.user.email||"").toLowerCase()]||"")}}
+  porta();if(await carica()){nomeIngresso=membri[String(session.user.email||"").toLowerCase()]||"";vaiAllaScena();saluta(nomeIngresso)}}
 $("formAccesso").onsubmit=async e=>{e.preventDefault();$("errAccesso").hidden=true;const b=e.target.querySelector("[type=submit]");b.disabled=true;
   const {error}=await sb.auth.signInWithPassword({email:$("aEmail").value.trim(),password:$("aPw").value});b.disabled=false;
   if(error){$("errAccesso").textContent="Email o password sbagliate.";$("errAccesso").hidden=false;return}entra()};
