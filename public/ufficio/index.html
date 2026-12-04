@@ -200,6 +200,15 @@ textarea{min-height:84px;resize:vertical}
 .tazzina .fumetto{position:absolute;top:-34px;left:50%;transform:translateX(-50%);font-size:40px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
 .eroga .goccia{animation:goccia .5s linear 3}@keyframes goccia{from{transform:translateY(0);opacity:1}to{transform:translateY(16px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.tazzina,.eroga .goccia{animation:none}}
+/* telefono in verticale: invito a girarlo */
+.gira{display:none;align-items:center;gap:12px;margin-bottom:10px;padding:10px 12px;border-radius:14px;background:var(--carta);border:1px solid var(--riga);font-size:14px}
+.gira .icona{font-size:24px;display:inline-block;animation:gira 2.4s ease-in-out infinite}
+@keyframes gira{0%,25%{transform:rotate(0)}50%,75%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+.gira p{margin:0;flex:1;min-width:0;line-height:1.3}
+.gira .x{border:0;background:none;color:var(--tenue);font-size:20px;cursor:pointer;padding:4px 6px}
+@media(max-width:700px) and (orientation:portrait){.gira{display:flex}.gira[hidden]{display:none}}
+@media(orientation:landscape) and (max-height:520px){.stanze{display:none!important}.stanza{border-radius:14px;display:grid;place-items:center}#scena{height:calc(100dvh - 16px);width:auto;max-width:100%}.cifre,.sotto{display:none!important}.testata{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}h1{font-size:20px}.logo{width:32px;height:32px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){.gira .icona{animation:none}}
 /* ingresso: la porta EYETEK */
 .ingresso{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 40%,#1b2a38,#05090d);perspective:1400px;transition:opacity .6s ease}
 .ingresso.via{opacity:0;pointer-events:none}
@@ -268,6 +277,7 @@ textarea{min-height:84px;resize:vertical}
   <div class="griglia" id="contenuto" hidden>
     <main>
       <section id="v-ufficio" hidden>
+        <div class="gira" id="gira"><span class="icona" aria-hidden="true">📱</span><p><b>Gira il telefono</b> in orizzontale per vedere tutto l'ufficio.</p><button class="btn chiaro" type="button" id="giraOra">↻ Gira</button><button class="x" type="button" id="giraNo" aria-label="Chiudi">×</button></div>
         <div class="stanza">
         <svg id="scena" viewBox="0 0 1200 560" role="img" aria-label="L'ufficio: tocca un oggetto per aprire la sezione">
           <defs>
@@ -435,7 +445,7 @@ textarea{min-height:84px;resize:vertical}
           </g>
         </svg>
         </div>
-        <p class="avviso" style="margin-top:8px">Tocca un oggetto per entrare: il telefono per le chiamate, la lavagna per le idee, la libreria per le guide, la macchina del caffè per una pausa. Sul telefono scorri la scena di lato.</p>
+        <p class="avviso" style="margin-top:8px">Tocca un oggetto per entrare: il telefono per le chiamate, la lavagna per le idee, la libreria per le guide, la macchina del caffè per una pausa. Sul telefono giralo in orizzontale per vedere tutto, oppure scorri la scena di lato.</p>
         <nav class="stanze" id="stanze" aria-label="Stanze"></nav>
       </section>
       <section id="v-chiamate" hidden>
@@ -801,6 +811,16 @@ $("caffeV").addEventListener("click",e=>{if(e.target.id==="caffeV")chiudiCaffe()
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("caffeV").hidden)chiudiCaffe()});
 document.addEventListener("click",e=>{const a=e.target.closest("[data-caffe]");if(a){e.preventDefault();caffe()}});
 
+// ——— telefono in verticale: invito a girarlo (su Android il tasto lo gira da solo) ———
+try{if(localStorage.getItem("ufficio_gira_no")==="1")$("gira").hidden=true}catch(e){}
+$("giraNo").onclick=()=>{$("gira").hidden=true;try{localStorage.setItem("ufficio_gira_no","1")}catch(e){}};
+$("giraOra").onclick=async()=>{try{await document.documentElement.requestFullscreen({navigationUI:"hide"});await screen.orientation.lock("landscape")}
+  catch(e){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$("gira").querySelector("p").innerHTML="Qui non posso girarlo io: <b>gira tu il telefono</b> (controlla che la rotazione automatica sia attiva)."}};
+const oriz=matchMedia("(orientation: landscape) and (max-height: 520px)");
+function vaiAllaScena(){if(oriz.matches&&(location.hash.slice(1)||"ufficio")==="ufficio"){const st=document.querySelector(".stanza");if(st&&st.offsetParent)setTimeout(()=>st.scrollIntoView({block:"center",behavior:"smooth"}),250)}}
+oriz.addEventListener("change",vaiAllaScena);
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&screen.orientation&&screen.orientation.unlock)try{screen.orientation.unlock()}catch(e){}});
+
 // ——— ingresso: la porta EYETEK, una volta per visita ———
 function porta(){const ing=$("ingresso");if(!ing)return;
   let gia=false;try{gia=sessionStorage.getItem("ufficio_entrato")==="1"}catch(e){}
@@ -901,7 +921,7 @@ async function entra(){
   if(error){$("stato").textContent="L'ufficio non è ancora pronto (manca lo script ufficio.sql) o la connessione non va.";return}
   if(!ok){$("stato").textContent="";$("negato").hidden=false;$("contenuto").hidden=true;return}
   $("negato").hidden=true;$("contenuto").hidden=false;dentro=true;
-  porta();if(await carica()){saluta(membri[String(session.user.email||"").toLowerCase()]||"")}}
+  porta();if(await carica()){vaiAllaScena();saluta(membri[String(session.user.email||"").toLowerCase()]||"")}}
 $("formAccesso").onsubmit=async e=>{e.preventDefault();$("errAccesso").hidden=true;const b=e.target.querySelector("[type=submit]");b.disabled=true;
   const {error}=await sb.auth.signInWithPassword({email:$("aEmail").value.trim(),password:$("aPw").value});b.disabled=false;
   if(error){$("errAccesso").textContent="Email o password sbagliate.";$("errAccesso").hidden=false;return}entra()};
