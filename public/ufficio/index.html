@@ -133,18 +133,28 @@ textarea{min-height:84px;resize:vertical}
 /* lavagna */
 .lavagna{position:relative;height:640px;border-radius:18px;background:repeating-linear-gradient(0deg,transparent 0 39px,rgba(255,255,255,.035) 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,rgba(255,255,255,.035) 39px 40px),#22303c;border:10px solid #8a6a4a;box-shadow:inset 0 0 40px rgba(0,0,0,.35),0 10px 24px rgba(17,27,37,.18);overflow:hidden}
 .lavagna .titolo-l{position:absolute;left:16px;bottom:10px;color:rgba(255,255,255,.35);font:600 13px system-ui;letter-spacing:.04em}
-.postit{position:absolute;width:190px;min-height:120px;padding:12px 12px 26px;border-radius:3px 3px 14px 3px;color:#2b2414;font-size:14px;line-height:1.35;box-shadow:0 8px 14px rgba(0,0,0,.28);cursor:grab;touch-action:none;white-space:pre-wrap;overflow-wrap:anywhere;user-select:none}
-.postit:active{cursor:grabbing}
+.postit{position:absolute;width:132px;height:112px;padding:12px 10px 22px;border-radius:3px 3px 14px 3px;color:#2b2414;font-size:12.5px;line-height:1.3;box-shadow:0 6px 10px rgba(0,0,0,.28);cursor:pointer;transition:transform .15s;touch-action:none;white-space:pre-wrap;overflow-wrap:anywhere;user-select:none}
+.postit:not(.grande):hover{transform:scale(1.05) rotate(-1deg)}
+.postit .testo{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.postit.grande{position:relative;width:min(100%,420px);height:auto;min-height:280px;padding:26px 22px 58px;font-size:18px;line-height:1.45;cursor:default;transform:rotate(-1deg);box-shadow:0 30px 60px rgba(0,0,0,.45);animation:pgzoom .25s cubic-bezier(.2,.8,.2,1);user-select:text}
+.postit.grande .testo{display:block;-webkit-line-clamp:none;overflow:visible;max-height:60vh;overflow-y:auto}
+.postit.grande small{left:22px;bottom:16px;font-size:12.5px}
+.postit.grande .az{right:14px;bottom:10px;gap:6px}.postit.grande .az button{font-size:18px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.4)}
+.postit.grande textarea{min-height:180px;font-size:17px}
+.postit.grande .chiudi-pg{position:absolute;top:8px;right:10px;border:0;background:none;font-size:22px;cursor:pointer;color:rgba(43,36,20,.7)}
+.pg-v{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(5,9,13,.6);backdrop-filter:blur(3px)}
+@keyframes pgzoom{from{opacity:0;transform:scale(.6) rotate(-6deg)}}
+@media(prefers-reduced-motion:reduce){.postit.grande{animation:none}.postit{transition:none}}
 .postit::before{content:"";position:absolute;top:-6px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a7a,#b8261c);box-shadow:0 2px 3px rgba(0,0,0,.4)}
 .p-giallo{background:#fde68a}.p-verde{background:#bbf7d0}.p-azzurro{background:#bfdbfe}.p-rosa{background:#fbcfe8}.p-arancio{background:#fed7aa}
-.postit small{position:absolute;left:12px;bottom:6px;font-size:11px;color:rgba(43,36,20,.6)}
+.postit small{position:absolute;left:10px;right:8px;bottom:5px;font-size:10.5px;color:rgba(43,36,20,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .postit .az{position:absolute;right:6px;bottom:4px;display:flex;gap:2px}
 .postit .az button{border:0;background:transparent;font-size:13px;cursor:pointer;padding:2px 4px;color:rgba(43,36,20,.75)}
 .postit textarea{width:100%;min-height:84px;background:rgba(255,255,255,.55);border:0;border-radius:6px;font-size:14px;padding:6px;color:#2b2414}
 .colori{display:flex;gap:6px}
 .colori button{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer}
 .colori button[aria-pressed=true]{border-color:var(--ink)}
-@media(max-width:700px){.lavagna{height:auto;min-height:300px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;padding:20px 14px 36px;border-width:8px}.postit{position:relative!important;left:auto!important;top:auto!important;width:auto;touch-action:auto;padding-bottom:34px}.postit small{position:static;display:block;margin-top:10px}}
+@media(max-width:700px){.lavagna{height:auto;min-height:300px;display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:14px;padding:20px 12px 36px;border-width:8px}.postit:not(.grande){position:relative!important;left:auto!important;top:auto!important;width:auto;height:104px;touch-action:auto}}
 /* calendario */
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .cal .giornata{background:var(--carta);border:1px solid var(--riga);border-radius:14px;min-height:118px;padding:8px;display:grid;gap:6px;align-content:start}
@@ -233,6 +243,7 @@ textarea{min-height:84px;resize:vertical}
 <body>
 
 
+<div class="pg-v" id="pgV" hidden role="dialog" aria-modal="true" aria-label="Post-it"><div class="postit grande" id="pg"></div></div>
 <div class="caffe-v" id="caffeV" hidden role="dialog" aria-modal="true" aria-labelledby="caffeTesto">
   <div class="tazzina"><div class="fumetto" aria-hidden="true">☕</div>
     <span class="tipo" id="caffeTipo">Massima</span>
@@ -509,7 +520,7 @@ textarea{min-height:84px;resize:vertical}
         </div>
       </section>
       <section id="v-lavagna" hidden>
-        <div class="barra"><button class="btn" type="button" id="nuovoPostit">+ Post-it</button><div class="colori" id="coloriPostit" role="group" aria-label="Colore del nuovo post-it"></div><span class="avviso">Dal computer li sposti trascinandoli. Tocca ✏️ per cambiare il testo.</span></div>
+        <div class="barra"><button class="btn" type="button" id="nuovoPostit">+ Post-it</button><div class="colori" id="coloriPostit" role="group" aria-label="Colore del nuovo post-it"></div><span class="avviso">Tocca un post-it per aprirlo. Dal computer li sposti trascinandoli.</span></div>
         <p class="errore" id="errLavagna" hidden></p>
         <div class="lavagna" id="lavagna"><span class="titolo-l">LAVAGNA DELL'UFFICIO</span></div>
       </section>
@@ -701,24 +712,38 @@ function disegnaLavagna(){
   for(const n of postit.slice().sort((a,b)=>String(a.creato).localeCompare(String(b.creato)))){
     const d=document.createElement("div");d.className="postit p-"+(COLORI[n.colore]?n.colore:"giallo");d.dataset.id=n.id;
     d.style.left=Math.min(Math.max(Number(n.x)||0,0),100)+"%";d.style.top=Math.min(Math.max(Number(n.y)||0,0),100)+"%";
-    if(modifica===n.id){d.innerHTML=`<textarea maxlength="500" aria-label="Testo del post-it">${esc(n.testo)}</textarea><div class="az"><button type="button" data-salvapost="${esc(n.id)}" title="Salva">💾</button><button type="button" data-annullapost="1" title="Annulla">↩️</button></div>`;d.style.cursor="default"}
-    else d.innerHTML=`${esc(n.testo)}<small>${esc(chi(n.autore))} · ${esc(dataIt(n.creato))}</small><div class="az"><button type="button" data-modpost="${esc(n.id)}" title="Cambia testo">✏️</button><button type="button" data-colpost="${esc(n.id)}" title="Cambia colore">🎨</button><button type="button" data-elipost="${esc(n.id)}" title="Togli">✕</button></div>`;
+    d.tabIndex=0;d.setAttribute("role","button");d.setAttribute("aria-label","Apri il post-it");
+    d.innerHTML=`<div class="testo">${esc(n.testo)}</div><small>${esc(chi(n.autore))}</small>`;
     l.appendChild(d)}
-  const ta=l.querySelector("textarea");if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}}
+  disegnaGrande()}
+// post-it pgAperto in grande
+let pgAperto=null,pgDa=null;
+function apriPostit(id){if(!pgAperto)pgDa=document.activeElement;pgAperto=id;disegnaGrande()}
+function chiudiPostit(){pgAperto=null;modifica=null;$("pgV").hidden=true;if(pgDa&&pgDa.focus)pgDa.focus({preventScroll:true})}
+function disegnaGrande(){const v=$("pgV"),g=$("pg");const n=pgAperto&&postit.find(x=>x.id===pgAperto);if(!n){if(!v.hidden){v.hidden=true;pgAperto=null}return}
+  g.className="postit grande p-"+(COLORI[n.colore]?n.colore:"giallo");
+  if(modifica===n.id)g.innerHTML=`<textarea maxlength="500" aria-label="Testo del post-it">${esc(n.testo)}</textarea><small>${esc(chi(n.autore))} · ${esc(dataIt(n.creato))}</small><div class="az"><button type="button" data-salvapost="${esc(n.id)}" title="Salva">💾</button><button type="button" data-annullapost="1" title="Annulla">↩️</button></div>`;
+  else g.innerHTML=`<button type="button" class="chiudi-pg" data-chiudipg="1" aria-label="Chiudi">×</button><div class="testo">${esc(n.testo)}</div><small>${esc(chi(n.autore))} · ${esc(dataIt(n.creato))}</small><div class="az"><button type="button" data-modpost="${esc(n.id)}" title="Cambia testo">✏️</button><button type="button" data-colpost="${esc(n.id)}" title="Cambia colore">🎨</button><button type="button" data-elipost="${esc(n.id)}" title="Togli">🗑️</button></div>`;
+  v.hidden=false;const ta=g.querySelector("textarea");if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}else{const c=g.querySelector(".chiudi-pg");if(c)c.focus({preventScroll:true})}}
+let appenaMosso=false;
+$("lavagna").addEventListener("click",e=>{const d=e.target.closest(".postit");if(!d||appenaMosso)return;apriPostit(d.dataset.id)});
+$("lavagna").addEventListener("keydown",e=>{const d=e.target.closest(".postit");if(d&&(e.key==="Enter"||e.key===" ")){e.preventDefault();apriPostit(d.dataset.id)}});
+$("pgV").addEventListener("click",e=>{if(e.target.id==="pgV")chiudiPostit()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("pgV").hidden)chiudiPostit()});
 async function caricaLavagna(){const {data,error}=await sb.from("ufficio_lavagna").select("*").limit(300);
   if(error){lavagnaOk=false;postit=[]}else{lavagnaOk=true;postit=data||[]}disegnaLavagna();disegnaUfficio()}
 async function scriviLav(op){const {error}=await op;if(error){$("errLavagna").textContent="Non salvato: riprova.";$("errLavagna").hidden=false;return false}await caricaLavagna();return true}
 $("nuovoPostit").onclick=async()=>{const t="Nuova idea";const x=4+Math.random()*60,y=4+Math.random()*55;
   const {data,error}=await sb.from("ufficio_lavagna").insert({testo:t,colore:coloreNuovo,x:Math.round(x*10)/10,y:Math.round(y*10)/10}).select("id").single();
-  if(error){$("errLavagna").textContent=lavagnaOk?"Non salvato: riprova.":"La lavagna non è ancora attiva.";$("errLavagna").hidden=false;return}modifica=data.id;await caricaLavagna()};
+  if(error){$("errLavagna").textContent=lavagnaOk?"Non salvato: riprova.":"La lavagna non è ancora attiva.";$("errLavagna").hidden=false;return}modifica=data.id;pgAperto=data.id;pgDa=$("nuovoPostit");await caricaLavagna()};
 // trascinare un post-it (dal computer o col dito sulla lavagna grande)
 let trasc=null;
 $("lavagna").addEventListener("pointerdown",e=>{const d=e.target.closest(".postit");if(!d||e.target.closest("button,textarea")||matchMedia("(max-width:700px)").matches)return;
-  const l=$("lavagna").getBoundingClientRect(),r=d.getBoundingClientRect();trasc={d,id:d.dataset.id,dx:e.clientX-r.left,dy:e.clientY-r.top,l,mosso:false};d.setPointerCapture(e.pointerId);d.style.zIndex=5});
-$("lavagna").addEventListener("pointermove",e=>{if(!trasc)return;const {d,l,dx,dy}=trasc;trasc.mosso=true;
+  const l=$("lavagna").getBoundingClientRect(),r=d.getBoundingClientRect();trasc={d,id:d.dataset.id,dx:e.clientX-r.left,dy:e.clientY-r.top,x0:e.clientX,y0:e.clientY,l,mosso:false};d.setPointerCapture(e.pointerId);d.style.zIndex=5});
+$("lavagna").addEventListener("pointermove",e=>{if(!trasc)return;const {d,l,dx,dy}=trasc;if(!trasc.mosso){if(Math.hypot(e.clientX-trasc.x0,e.clientY-trasc.y0)<5)return;trasc.mosso=true}
   const x=Math.min(Math.max(e.clientX-l.left-dx,0),l.width-d.offsetWidth-20),y=Math.min(Math.max(e.clientY-l.top-dy,0),l.height-d.offsetHeight-20);
   d.style.left=(x/l.width*100)+"%";d.style.top=(y/l.height*100)+"%"});
-$("lavagna").addEventListener("pointerup",async()=>{if(!trasc)return;const t=trasc;trasc=null;t.d.style.zIndex="";if(!t.mosso)return;
+$("lavagna").addEventListener("pointerup",async()=>{if(!trasc)return;const t=trasc;trasc=null;t.d.style.zIndex="";if(!t.mosso)return;appenaMosso=true;setTimeout(()=>{appenaMosso=false},0);
   const x=Math.round(parseFloat(t.d.style.left)*10)/10,y=Math.round(parseFloat(t.d.style.top)*10)/10;await scriviLav(sb.from("ufficio_lavagna").update({x,y}).eq("id",t.id))});
 
 // ——— calendario: le prossime due settimane ———
@@ -870,11 +895,12 @@ $("formDiario").onsubmit=async e=>{e.preventDefault();
 $("formTodo").onsubmit=async e=>{e.preventDefault();
   try{await scrivi(sb.from(TAB.todo).insert({testo:$("tTesto").value.trim(),chi:$("tChi").value,entro:$("tEntro").value||null}));$("tTesto").value="";$("tEntro").value=""}catch(x){errore(x)}};
 
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-colore],[data-modpost],[data-annullapost],[data-salvapost],[data-colpost],[data-elipost],[data-sielipost]");
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-chiudipg],[data-colore],[data-modpost],[data-annullapost],[data-salvapost],[data-colpost],[data-elipost],[data-sielipost]");
   if(b){const s=b.dataset;
+    if(s.chiudipg){chiudiPostit();return}
     if(s.colore){coloreNuovo=s.colore;document.querySelectorAll("[data-colore]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.colore===coloreNuovo));return}
-    if(s.modpost){modifica=s.modpost;disegnaLavagna();return}
-    if(s.annullapost){modifica=null;disegnaLavagna();return}
+    if(s.modpost){modifica=s.modpost;disegnaGrande();return}
+    if(s.annullapost){modifica=null;disegnaGrande();return}
     if(s.salvapost){const t=b.closest(".postit").querySelector("textarea").value.trim();if(!t)return;modifica=null;await scriviLav(sb.from("ufficio_lavagna").update({testo:t}).eq("id",s.salvapost));return}
     if(s.colpost){const n=postit.find(x=>x.id===s.colpost);const k=Object.keys(COLORI);const nuovo=k[(k.indexOf(n&&n.colore)+1)%k.length];await scriviLav(sb.from("ufficio_lavagna").update({colore:nuovo}).eq("id",s.colpost));return}
     if(s.elipost){b.parentElement.innerHTML=`<button type="button" data-sielipost="${esc(s.elipost)}" title="Conferma">Togli?</button><button type="button" data-annullapost="1">No</button>`;return}
