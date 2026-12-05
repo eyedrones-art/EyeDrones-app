@@ -99,6 +99,11 @@ h1,h2,h3{font-family:var(--titoli);margin:0;line-height:1.1;text-wrap:balance}
 .stagione{margin-top:14px;display:flex;gap:10px;align-items:center;background:var(--foglia-chiara);border-radius:16px;padding:12px 14px;font-size:14px}
 .stagione b{font-family:var(--gessetto);font-weight:400;font-size:22px;color:var(--foglia)}
 
+.con-frecce{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.frecce{display:flex;gap:6px;flex:none}
+.frecce button{width:36px;height:36px;border-radius:50%;border:1px solid var(--bordo);background:var(--bianco);color:var(--foglia);font-size:22px;font-weight:800;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:var(--ombra)}
+.frecce button:disabled{opacity:.35;cursor:default}
+#categorie{flex-wrap:wrap;overflow:visible}
 .produttori{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,72%);gap:12px;overflow-x:auto;padding-block:12px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
 @media (min-width:640px){.produttori{grid-auto-columns:calc(33.33% - 8px)}}
 .prod{scroll-snap-align:start;border:0;text-align:left;background:var(--bianco);border-radius:18px;overflow:hidden;box-shadow:var(--ombra);padding:0;display:flex;flex-direction:column}
@@ -789,7 +794,7 @@ details.problema summary{cursor:pointer;font-weight:700;font-size:14px;color:var
     <div id="boxInstallaCompro"></div>
     <div class="stagione" id="stagione"></div>
     <section class="sez" id="sezPreferiti" hidden><h2>❤️ I tuoi produttori <small>da chi compri sempre</small></h2><div class="preferiti" id="preferiti"></div></section>
-    <section class="sez"><h2><span id="titProd">Produttori vicino a te</span></h2><p class="aiuto-tocca">👆 Tocca un produttore per entrare nella sua bottega</p>
+    <section class="sez"><h2 class="con-frecce"><span id="titProd">Produttori vicino a te</span><span class="frecce" id="frecceProd" hidden><button type="button" data-scorri="-1" aria-label="Produttori precedenti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-scorri="1" aria-label="Altri produttori"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></h2><p class="aiuto-tocca">👆 Tocca un produttore per entrare nella sua bottega<span id="scorriProd" hidden> · scorri per vederli tutti ›</span></p>
       <div class="produttori" id="produttori"></div>
       <div class="invito"><div style="flex:1;min-width:0"><b>Sei un produttore?</b><p>Metti i tuoi prodotti con la foto una volta sola, poi ogni mattina tocchi quelli che hai al banco. Gli ordini dei clienti arrivano a te.</p></div><button data-iscrivi="1">Iscriviti</button></div></section>
     <section class="sez" id="sezBanco"><h2>Al banco oggi <small id="conta"></small></h2>
@@ -2220,6 +2225,11 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-cassa]");i
   const i=$("cerca");i.value=parola;testo=parola;mostrati=24;cat="Tutto";try{mostraCategorie()}catch(x){};mostraGriglia();try{etichettaCerca()}catch(x){}
   const g=$("griglia");if(g)window.scrollTo({top:g.getBoundingClientRect().top+scrollY-120,behavior:"smooth"});
   if(!g||!g.querySelector(".art"))toast("Oggi nessuno ha "+c.dataset.cassa.toLowerCase()+" al banco: prova «Dall'Italia»")});
+// produttori: le frecce dicono che ce ne sono altri di lato (e ci portano)
+function frecceProd(){const l=$("produttori"),f=$("frecceProd"),h=$("scorriProd");if(!l||!f)return;const tanti=l.scrollWidth>l.clientWidth+4;f.hidden=!tanti;if(h)h.hidden=!tanti;
+  if(tanti){const [sx,dx]=f.querySelectorAll("button");sx.disabled=l.scrollLeft<4;dx.disabled=l.scrollLeft+l.clientWidth>=l.scrollWidth-4}}
+if($("produttori")){$("produttori").addEventListener("scroll",frecceProd,{passive:true});new MutationObserver(()=>requestAnimationFrame(frecceProd)).observe($("produttori"),{childList:true});addEventListener("resize",frecceProd)}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-scorri]");if(!t)return;const l=$("produttori"),c=l&&l.querySelector(".prod");if(!l)return;l.scrollBy({left:(+t.dataset.scorri)*((c?c.getBoundingClientRect().width:240)+12),behavior:"smooth"})});
 $("ordina").addEventListener("change",e=>{ordine=e.target.value;mostrati=24;mostraGriglia();
   // si vede subito che l'ordine è cambiato: la griglia lampeggia e, se è sotto, ci si arriva
   const g=$("griglia");if(!g)return;const r=g.getBoundingClientRect();if(r.top>innerHeight*.55||r.bottom<80)scrollBy({top:r.top-150,behavior:"smooth"});if(g.animate)g.animate([{opacity:.25},{opacity:1}],{duration:450,easing:"ease-out"})});
