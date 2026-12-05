@@ -682,6 +682,8 @@ form.nuovo .aiuto{font-weight:500;color:var(--tenue);font-size:12px}
 .miei-ordini{display:grid;gap:8px;margin-top:12px}
 .filtri{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .filtri .cat{flex:1;min-width:0}
+#filtri{flex-wrap:wrap;overflow:visible}
+@media(max-width:640px){.filtri #filtri{flex-basis:100%}.filtri .ordina{padding-top:2px}}
 .ordina{font-size:13px;color:var(--tenue);display:flex;gap:6px;align-items:center;white-space:nowrap}
 .ordina select{border:1px solid var(--bordo);border-radius:10px;padding:6px 8px;font:inherit;background:var(--bianco);color:var(--inchiostro)}
 .cerca-prod{width:100%;border:1px solid var(--bordo);border-radius:12px;padding:10px 12px;font:inherit;background:var(--bianco);color:var(--inchiostro);margin-top:8px}
@@ -793,7 +795,7 @@ details.problema summary{cursor:pointer;font-weight:700;font-size:14px;color:var
     <section class="sez" id="sezBanco"><h2>Al banco oggi <small id="conta"></small></h2>
       <div class="cat" id="categorie" role="group" aria-label="Categorie"></div>
       <div class="filtri"><div class="cat" id="filtri" role="group" aria-label="Filtri" style="padding-top:2px"></div>
-        <label class="ordina">Ordina <select id="ordina" aria-label="Ordina i prodotti"><option value="nuovi">più nuovi</option><option value="prezzo">prezzo più basso</option><option value="nome">nome</option></select></label></div>
+        <label class="ordina">Ordina <select id="ordina" aria-label="Ordina i prodotti"><option value="nuovi">più nuovi</option><option value="prezzo">prezzo più basso</option><option value="nome">dalla A alla Z</option></select></label></div>
       <p class="nota nota-peso" id="notaPeso" hidden>⚖️ = prodotto fresco venduto a peso: la quantità finale può variare di poco quando il produttore lo prepara. Il totale esatto ti arriva prima di pagare.</p><div class="griglia" id="griglia"><div class="attesa">Carico il banco…</div></div>
       <div id="altri" style="text-align:center"></div></section>
     <section class="sez" id="sezNovita"><form class="novita-box" id="formNovita"><div class="t"><b>🍅 Ricette e cosa c'è di stagione</b><span>Due email al mese: i prodotti di stagione, cosa hanno al banco i produttori della tua zona e una ricetta semplice. Ti togli quando vuoi.</span></div>
@@ -2218,7 +2220,9 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-cassa]");i
   const i=$("cerca");i.value=parola;testo=parola;mostrati=24;cat="Tutto";try{mostraCategorie()}catch(x){};mostraGriglia();try{etichettaCerca()}catch(x){}
   const g=$("griglia");if(g)window.scrollTo({top:g.getBoundingClientRect().top+scrollY-120,behavior:"smooth"});
   if(!g||!g.querySelector(".art"))toast("Oggi nessuno ha "+c.dataset.cassa.toLowerCase()+" al banco: prova «Dall'Italia»")});
-$("ordina").addEventListener("change",e=>{ordine=e.target.value;mostrati=24;mostraGriglia()});
+$("ordina").addEventListener("change",e=>{ordine=e.target.value;mostrati=24;mostraGriglia();
+  // si vede subito che l'ordine è cambiato: la griglia lampeggia e, se è sotto, ci si arriva
+  const g=$("griglia");if(!g)return;const r=g.getBoundingClientRect();if(r.top>innerHeight*.55||r.bottom<80)scrollBy({top:r.top-150,behavior:"smooth"});if(g.animate)g.animate([{opacity:.25},{opacity:1}],{duration:450,easing:"ease-out"})});
 mostraFiltri();
 $("provincia").innerHTML=Object.entries(PROVINCE).sort((x,y)=>x[1].localeCompare(y[1],"it")).map(([s,n])=>`<option value="${s}" ${s===prov?"selected":""}>${esc(n)}</option>`).join("");
 $("provincia").addEventListener("change",e=>{prov=e.target.value;salva("provincia",prov);cat="Tutto";aggiornaCompro()});
