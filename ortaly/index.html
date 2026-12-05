@@ -99,6 +99,11 @@ h1,h2,h3{font-family:var(--titoli);margin:0;line-height:1.1;text-wrap:balance}
 .stagione{margin-top:14px;display:flex;gap:10px;align-items:center;background:var(--foglia-chiara);border-radius:16px;padding:12px 14px;font-size:14px}
 .stagione b{font-family:var(--gessetto);font-weight:400;font-size:22px;color:var(--foglia)}
 
+.con-frecce{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.frecce{display:flex;gap:6px;flex:none}
+.frecce button{width:36px;height:36px;border-radius:50%;border:1px solid var(--bordo);background:var(--bianco);color:var(--foglia);font-size:22px;font-weight:800;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:var(--ombra)}
+.frecce button:disabled{opacity:.35;cursor:default}
+#categorie{flex-wrap:wrap;overflow:visible}
 .produttori{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,72%);gap:12px;overflow-x:auto;padding-block:12px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
 @media (min-width:640px){.produttori{grid-auto-columns:calc(33.33% - 8px)}}
 .prod{scroll-snap-align:start;border:0;text-align:left;background:var(--bianco);border-radius:18px;overflow:hidden;box-shadow:var(--ombra);padding:0;display:flex;flex-direction:column}
@@ -170,6 +175,36 @@ h1,h2,h3{font-family:var(--titoli);margin:0;line-height:1.1;text-wrap:balance}
 .scelta input{accent-color:var(--foglia);width:18px;height:18px;margin:0}
 .scelta:has(input:checked){border-color:var(--foglia);background:var(--foglia-chiara)}
 .scelta small{color:var(--tenue);display:block}
+/* spesa su misura: la copertura della casa nel cestino e il profilo */
+.casa-box{background:var(--foglia-chiara);border-radius:18px;padding:14px;margin-top:12px;display:grid;gap:8px}
+.cb-testa{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15.5px}
+.cb-testa .link{flex:0 0 auto;font-size:13.5px;padding:0;border:0;background:none;color:var(--foglia);font-weight:700;text-decoration:underline;cursor:pointer}
+.cb-bar{height:10px;background:var(--bianco);border-radius:6px;overflow:hidden}
+.cb-bar i{display:block;height:100%;background:var(--foglia);border-radius:6px}
+.cb-sotto{margin:0;font-size:13.5px;color:var(--tenue)}.cb-sotto b{color:var(--inchiostro)}
+.cb-giorni{display:flex;flex-wrap:wrap;gap:4px}
+.cb-giorni span{flex:1 0 34px;text-align:center;font-size:12px;font-weight:700;border-radius:8px;padding:4px 0;background:var(--p2);color:#a3303a}
+.cb-giorni span.ok{background:var(--bianco);color:var(--foglia)}
+.cb-avviso{margin:0;font-size:13px;color:#a3303a}
+.cb-consigli{background:var(--p3);border:1px solid #f6dfae;border-radius:14px;padding:10px 12px;display:grid;gap:8px;font-size:13.5px}
+.cb-cons{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cb-cons span{min-width:0}.cb-cons small{display:block;color:var(--tenue);font-size:12px}
+.cb-cons .piu{flex:0 0 auto}
+.cb-btn{border:1.5px solid var(--foglia);background:var(--bianco);color:var(--foglia);border-radius:12px;padding:10px;font-weight:800;font-size:14.5px;width:100%}
+.cb-nota{margin:0;font-size:11.5px;color:var(--tenue)}
+.cs-sez{margin-top:16px;display:grid;gap:8px}.cs-sez h3{font-size:15.5px}
+.cs-riga{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bianco);border:1px solid var(--bordo);border-radius:12px;padding:8px 10px}
+.cs-riga small{display:block;color:var(--tenue);font-size:12px;font-weight:400}
+.cs-riga .qta button:disabled{opacity:.35}
+.cs-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cs-chip{border:1.5px solid var(--bordo);background:var(--bianco);color:var(--inchiostro);border-radius:999px;padding:7px 12px;font-weight:700;font-size:13.5px}
+.cs-chip[aria-pressed=true]{background:var(--foglia);border-color:var(--foglia);color:var(--bianco)}
+.cs-altro{display:grid;gap:4px;font-size:13.5px;font-weight:700}
+.cs-altro input{border:1.5px solid var(--bordo);border-radius:10px;padding:9px 10px;font:inherit;font-weight:400}
+.cr-lista{display:grid;gap:8px;margin-top:12px}
+.cr-ric{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;background:var(--bianco);border:1px solid var(--bordo);border-radius:14px;padding:11px 12px;font:inherit;color:var(--inchiostro)}
+.cr-ric small{grid-column:1;color:var(--tenue);font-size:12.5px}
+.cr-ric span{grid-column:2;grid-row:1/3;align-self:center;color:var(--foglia);font-weight:800;font-size:13.5px}
 .riepilogo{margin-top:16px;border-top:2px solid var(--bordo)}.riepilogo .riga b{font-variant-numeric:tabular-nums}
 .totale{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;font-weight:700}
 .totale b{font:400 34px var(--gessetto);color:var(--foglia)}
@@ -652,6 +687,8 @@ form.nuovo .aiuto{font-weight:500;color:var(--tenue);font-size:12px}
 .miei-ordini{display:grid;gap:8px;margin-top:12px}
 .filtri{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .filtri .cat{flex:1;min-width:0}
+#filtri{flex-wrap:wrap;overflow:visible}
+@media(max-width:640px){.filtri #filtri{flex-basis:100%}.filtri .ordina{padding-top:2px}}
 .ordina{font-size:13px;color:var(--tenue);display:flex;gap:6px;align-items:center;white-space:nowrap}
 .ordina select{border:1px solid var(--bordo);border-radius:10px;padding:6px 8px;font:inherit;background:var(--bianco);color:var(--inchiostro)}
 .cerca-prod{width:100%;border:1px solid var(--bordo);border-radius:12px;padding:10px 12px;font:inherit;background:var(--bianco);color:var(--inchiostro);margin-top:8px}
@@ -757,13 +794,13 @@ details.problema summary{cursor:pointer;font-weight:700;font-size:14px;color:var
     <div id="boxInstallaCompro"></div>
     <div class="stagione" id="stagione"></div>
     <section class="sez" id="sezPreferiti" hidden><h2>❤️ I tuoi produttori <small>da chi compri sempre</small></h2><div class="preferiti" id="preferiti"></div></section>
-    <section class="sez"><h2><span id="titProd">Produttori vicino a te</span></h2><p class="aiuto-tocca">👆 Tocca un produttore per entrare nella sua bottega</p>
+    <section class="sez"><h2 class="con-frecce"><span id="titProd">Produttori vicino a te</span><span class="frecce" id="frecceProd" hidden><button type="button" data-scorri="-1" aria-label="Produttori precedenti"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-scorri="1" aria-label="Altri produttori"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></h2><p class="aiuto-tocca">👆 Tocca un produttore per entrare nella sua bottega<span id="scorriProd" hidden> · scorri per vederli tutti ›</span></p>
       <div class="produttori" id="produttori"></div>
       <div class="invito"><div style="flex:1;min-width:0"><b>Sei un produttore?</b><p>Metti i tuoi prodotti con la foto una volta sola, poi ogni mattina tocchi quelli che hai al banco. Gli ordini dei clienti arrivano a te.</p></div><button data-iscrivi="1">Iscriviti</button></div></section>
     <section class="sez" id="sezBanco"><h2>Al banco oggi <small id="conta"></small></h2>
       <div class="cat" id="categorie" role="group" aria-label="Categorie"></div>
       <div class="filtri"><div class="cat" id="filtri" role="group" aria-label="Filtri" style="padding-top:2px"></div>
-        <label class="ordina">Ordina <select id="ordina" aria-label="Ordina i prodotti"><option value="nuovi">più nuovi</option><option value="prezzo">prezzo più basso</option><option value="nome">nome</option></select></label></div>
+        <label class="ordina">Ordina <select id="ordina" aria-label="Ordina i prodotti"><option value="nuovi">più nuovi</option><option value="prezzo">prezzo più basso</option><option value="nome">dalla A alla Z</option></select></label></div>
       <p class="nota nota-peso" id="notaPeso" hidden>⚖️ = prodotto fresco venduto a peso: la quantità finale può variare di poco quando il produttore lo prepara. Il totale esatto ti arriva prima di pagare.</p><div class="griglia" id="griglia"><div class="attesa">Carico il banco…</div></div>
       <div id="altri" style="text-align:center"></div></section>
     <section class="sez" id="sezNovita"><form class="novita-box" id="formNovita"><div class="t"><b>🍅 Ricette e cosa c'è di stagione</b><span>Due email al mese: i prodotti di stagione, cosa hanno al banco i produttori della tua zona e una ricetta semplice. Ti togli quando vuoi.</span></div>
@@ -1331,6 +1368,123 @@ function apriProduttoreDentro(id){const b=bot(id);if(!b)return;const suoi=ART.fi
   try{history.replaceState(null,"","#bottega-"+id)}catch(e){}}
 function apriDaIndirizzo(){if(location.hash==="#tabelline"){apriTabelline();return}const m=location.hash.match(/^#bottega-([0-9a-f-]{36})$/);if(m&&bot(m[1])){bottegaEntrata=m[1];const b=bot(m[1]);if(b.provincia!==prov&&!b.spedizione){prov=b.provincia;$("provincia").value=prov;salva("provincia",prov)}scegliZona(b.provincia===prov?"vicino":"italia",true);if(!PREF().includes(m[1])){salvaPref(m[1],true);setTimeout(()=>toast("❤️ "+b.nome+" è tra i tuoi produttori: lo ritrovi in alto"),600)}apriProduttore(m[1])}}
 
+// ── SPESA SU MISURA: quanti siete, cosa non mangiate, fino a quando vi copre la spesa (solo su questo telefono) ──
+const CASA0={adulti:2,bambini:0,pasti:2,giorni:7,ospiti:0,ospPasti:1,no:[],obiettivo:"",altro:""};
+let casa=leggi("casa",null),casaBozza=null;
+const ESCLUSIONI=[["glutine","🌾 Senza glutine"],["veg","🥕 Vegetariani"],["lattosio","🥛 Senza lattosio"]];
+const OBIETTIVI=[["","Nessuno"],["leggero","🥗 Più leggero"],["proteine","💪 Più proteine"],["veloce","⏱ Cucino poco"]];
+const RE_CARNE=/carn|salsicc|pollo|manzo|maial|vitell|conigl|agnell|hamburg|salam|prosciut|salum|speck|lardo|pancett|bresaol|cotechin|tacchin|acciug|tonno|pesce|trota|brodo di carne/;
+const RE_GLUTINE=/pasta|\bpane|farin|grissin|focacc|biscott|torta|cracker|farro|orzo|segale|cous|pangrattat|gnocch|taralli|crostat|piadin|tagliatell|raviol|agnolott|lasagn/;
+const RE_LATTOSIO=/latte|formagg|burro|panna|ricott|mozzar|yogurt|\btoma\b|caciott|pecorin|parmig|grana|fontin|stracchin|robiola|mascarpon|tomin/;
+const RE_SOSTANZA=/riso|pasta|farro|orzo|cous|gnocch|polent|fagiol|ceci|lenticch|cicerch|farin|\bpane|focacc|piadin|\buov|formagg|\btoma\b|ricott|mozzar|caciott|pecorin|parmig|grana|fontin|stracchin|robiola|tomin|salam|prosciut|salum|speck|bresaol|carn|salsicc|pollo|manzo|maial|vitell|conigl|agnell|tacchin|patat/;
+// quanti grammi fanno un piatto per una persona
+const PORZIONE=[[/riso|pasta|farro|orzo|cous|polent/,80],[/gnocch/,200],[/fagiol|ceci|lenticch|cicerch|lupin/,70],[/farin/,100],[/\bpane|focacc|grissin|piadin/,100],[/\buov/,120],[/formagg|\btoma\b|ricott|mozzar|caciott|pecorin|parmig|grana|fontin|stracchin|robiola|tomin/,80],[/salam|prosciut|salum|speck|bresaol|lardo|pancett|cotechin/,60],[RE_CARNE,150],[/yogurt|latte/,200],[/patat/,250]];
+const casaPersone=c=>c.adulti+c.bambini*.6;
+const casaEscluso=(c,testo)=>{const t=semplice(testo);
+  if(c.no.includes("veg")&&RE_CARNE.test(t))return "vegetariani";
+  if(c.no.includes("glutine")&&RE_GLUTINE.test(t)&&!/senza glutine/.test(t))return "senza glutine";
+  if(c.no.includes("lattosio")&&RE_LATTOSIO.test(t)&&!/senza lattosio/.test(t))return "senza lattosio";
+  const w=String(c.altro||"").split(/[,;]+/).map(x=>semplice(x).trim()).filter(x=>x.length>=3).find(x=>t.includes(x.slice(0,Math.max(3,x.length-2))));
+  return w?"non mangiate "+w:""};
+// i grammi di una riga del cestino (stima)
+function grammiDi(a,q){if(vend(a)==="peso")return q*a.passo_g;if(vend(a)==="pezzo")return q*gMedio(a);
+  const u=semplice(a.unita).trim();
+  if(aPeso(u))return q*(/^(kg|chil)/.test(u)?1000:/^(hg|ett)/.test(u)?100:1);
+  const m=u.match(/(\d+(?:[.,]\d+)?)\s*(kg|g|gr|grammi|l|lt|litr\w*|ml|cl)\b/);
+  if(m){const v=parseFloat(m[1].replace(",","."));return q*v*({kg:1000,l:1000,lt:1000,ml:1,cl:10}[m[2]]||(/^litr/.test(m[2])?1000:1))}
+  const n=u.match(/^(\d+)\s*\D/),pt=pesoTipico(a.nome);
+  if(n)return q*parseInt(n[1],10)*(pt||100);
+  if(pt)return q*pt;
+  return q*({Verdura:500,Frutta:500,Formaggi:300}[a.categoria]||0)}
+// quanti piatti (per una persona) vale una riga: { piatti, frutta (g), sostanza (piatti sostanziosi) }
+function piattiDi(a,q){const t=semplice(a.nome),g=grammiDi(a,q);
+  if(/Miele e conserve|Vino e olio/.test(a.categoria)&&!RE_SOSTANZA.test(t))return {piatti:0,frutta:0,sostanza:0};
+  if(a.categoria==="Frutta")return {piatti:0,frutta:g,sostanza:0};
+  const p=PORZIONE.find(([re])=>re.test(t));
+  if(p)return {piatti:g/p[1],frutta:0,sostanza:RE_SOSTANZA.test(t)?g/p[1]:0};
+  if(a.categoria==="Verdura")return {piatti:g/300,frutta:0,sostanza:0};
+  if(/Uova|Formaggi|Carne|Pane/.test(a.categoria))return {piatti:g/120,frutta:0,sostanza:g/120};
+  return {piatti:0,frutta:0,sostanza:0}}
+const GIORNI_BREVI=["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
+const giornoTra=n=>{const d=new Date(Date.now()+n*864e5);return d};
+// la copertura del cestino per la casa
+function copertura(c){let piatti=0,frutta=0,sostanza=0;const esclusi=[];
+  for(const [id,q] of Object.entries(carrello)){const a=ART.find(x=>x.id===id);if(!a)continue;
+    const no=casaEscluso(c,a.nome);if(no){esclusi.push([a.nome,no]);continue}
+    const p=piattiDi(a,q);piatti+=p.piatti;frutta+=p.frutta;sostanza+=p.sostanza}
+  const pe=casaPersone(c),totPasti=c.giorni*c.pasti,osp=c.ospiti*c.ospPasti;
+  const pasti=Math.max(0,Math.min(totPasti,(piatti-osp)/pe)),giorniOk=pasti/c.pasti;
+  return {piatti,frutta,sostanza,esclusi,pe,totPasti,pasti,giorniOk,fruttaGiorni:frutta/(150*pe)}}
+// cosa aggiungere dagli stessi produttori del cestino (nessun giro in più)
+function consigliCasa(c,cop){const bids=new Set(Object.keys(carrello).map(id=>(ART.find(x=>x.id===id)||{}).bottega));
+  const pocaSostanza=cop.piatti>0&&cop.sostanza/cop.piatti<.3;
+  return ART.filter(a=>bids.has(a.bottega)&&a.disponibile!==false&&!carrello[a.id]&&!casaEscluso(c,a.nome))
+    .map(a=>{const q=qMin(a),p=piattiDi(a,q),t=semplice(a.nome);let punti=p.piatti;
+      if(pocaSostanza&&p.sostanza)punti*=2.2;
+      if(c.obiettivo==="leggero"&&(a.categoria==="Verdura"||/\buov|fagiol|ceci|lenticch/.test(t)))punti*=1.6;
+      if(c.obiettivo==="proteine"&&/\buov|formagg|ricott|carn|pollo|fagiol|ceci|lenticch|tacchin/.test(t))punti*=1.8;
+      return {a,q,pasti:p.piatti/cop.pe,punti}}).filter(x=>x.pasti>=.5).sort((x,y)=>y.punti-x.punti).slice(0,2)}
+function casaBoxHtml(){
+  if(!casa)return `<div class="casa-box"><div class="cb-testa"><b>🏠 Spesa su misura</b></div><p class="cb-sotto">Dicci quanti siete e cosa non mangiate: ti diciamo fino a quando ti copre questa spesa e cosa cucinare.</p><button type="button" class="cb-btn" data-casa="1">Dicci quanti siete ›</button></div>`;
+  const c=casa,cop=copertura(c),pct=Math.round(cop.pasti/cop.totPasti*100),pieno=cop.pasti>=cop.totPasti-.25;
+  const gOk=Math.floor(cop.giorniOk+.15),fino=gOk>=1?giornoTra(gOk-1).toLocaleDateString("it-IT",{weekday:"long"}):"";
+  const chips=Array.from({length:Math.min(c.giorni,14)},(_,i)=>`<span class="${i<gOk?"ok":""}">${GIORNI_BREVI[giornoTra(i).getDay()]}</span>`).join("");
+  const mancano=Math.max(0,Math.ceil(c.giorni-cop.giorniOk-.15)),cons=pieno?[]:consigliCasa(c,cop);
+  const testa=pieno?`✅ Siete coperti fino alla prossima spesa`:gOk>=1?`🟡 Siete coperti fino a ${fino}`:`🧺 Ancora pochi pasti nel cestino`;
+  const chi=`${c.adulti} ${c.adulti===1?"adulto":"adulti"}${c.bambini?` e ${c.bambini} ${c.bambini===1?"bambino":"bambini"}`:""}${c.ospiti?` · ospiti: +${c.ospiti} a ${c.ospPasti} ${c.ospPasti===1?"pasto":"pasti"}`:""}`;
+  return `<div class="casa-box"><div class="cb-testa"><b>${testa}</b><button type="button" class="link" data-casa="1">Modifica</button></div>
+  <div class="cb-bar" role="img" aria-label="${Math.round(cop.pasti)} pasti su ${cop.totPasti}"><i style="width:${Math.min(100,pct)}%"></i></div>
+  <p class="cb-sotto">Circa <b>${Math.round(cop.pasti)} pasti su ${cop.totPasti}</b> · ${chi} · spesa ogni ${c.giorni} giorni</p>
+  <div class="cb-giorni">${chips}</div>
+  ${cop.frutta?`<p class="cb-sotto">🍎 Frutta per circa ${Math.max(1,Math.round(cop.fruttaGiorni))} ${Math.round(cop.fruttaGiorni)<=1?"giorno":"giorni"}</p>`:""}
+  ${cop.piatti>0&&cop.sostanza/cop.piatti<.3&&!pieno?`<p class="cb-sotto">🍝 Per pasti completi serve anche qualcosa di sostanzioso: riso, legumi, uova, formaggi… o quello che hai già in dispensa.</p>`:""}
+  ${cop.esclusi.length?`<p class="cb-avviso">⚠️ Non contati: ${cop.esclusi.map(([n,w])=>`${esc(n)} (${esc(w)})`).join(", ")}</p>`:""}
+  ${cons.length?`<div class="cb-consigli"><b>💡 Per coprire ${mancano>1?`altri ${mancano} giorni`:"anche l'ultimo giorno"}, dagli stessi produttori</b>${cons.map(x=>`<div class="cb-cons"><span>${esc(x.a.nome)}<small>${esc(bot(x.a.bottega)?.nome||"")} · ${vend(x.a)==="confezione"&&!aPeso(x.a.unita)?x.q+" × "+esc(x.a.unita):qtaTestoA(x.q,x.a)} · +${Math.max(1,Math.round(x.pasti))} ${Math.round(x.pasti)<=1?"pasto":"pasti"}</small></span><button type="button" class="piu" data-piu="${esc(x.a.id)}">Aggiungi</button></div>`).join("")}</div>`:""}
+  ${pieno?`<p class="cb-sotto">👍 Per voi basta così: il resto si butterebbe.</p>`:""}
+  <button type="button" class="cb-btn" data-casaric="1">🍳 Cosa cucinare con questa spesa</button>
+  <p class="cb-nota">Stima indicativa, fatta sui pesi dei prodotti.</p></div>`}
+// il profilo della casa
+function apriCasa(){const c=casaBozza;
+  const passo=(k,etich,min,max,sotto)=>`<div class="cs-riga"><span><b>${etich}</b>${sotto?`<small>${sotto}</small>`:""}</span><span class="qta"><button type="button" data-casameno="${k}" aria-label="Meno" ${c[k]<=min?"disabled":""}>−</button><span>${c[k]}</span><button type="button" data-casapiu="${k}" data-max="${max}" aria-label="Più" ${c[k]>=max?"disabled":""}>+</button></span></div>`;
+  const scelta=(k,opz)=>`<div class="cs-chips">${opz.map(([v,t])=>`<button type="button" class="cs-chip" data-casaval="${k}" data-v="${v}" aria-pressed="${String(c[k])===String(v)}">${t}</button>`).join("")}</div>`;
+  apriSheet(`<div class="corpo"><h2>🏠 La tua casa</h2><p class="storia">Lo chiediamo una volta: serve a dirti fino a quando ti copre la spesa e a proporti ricette adatte. Resta solo su questo telefono.</p>
+  <div class="cs-sez"><h3>Quanti siete?</h3>${passo("adulti","Adulti",1,12)}${passo("bambini","Bambini",0,10,"contano un po' meno")}</div>
+  <div class="cs-sez"><h3>Ospiti per questa spesa</h3>${passo("ospiti","Persone in più",0,20)}${c.ospiti?passo("ospPasti","Per quanti pasti",1,6):""}</div>
+  <div class="cs-sez"><h3>Quanti pasti mangiate a casa?</h3>${scelta("pasti",[[1,"Solo la cena"],[2,"Pranzo e cena"]])}</div>
+  <div class="cs-sez"><h3>Ogni quanto fai la spesa?</h3>${scelta("giorni",[[3,"3 giorni"],[4,"4 giorni"],[7,"Una settimana"],[14,"Due settimane"]])}</div>
+  <div class="cs-sez"><h3>Cosa non mangiate</h3><div class="cs-chips">${ESCLUSIONI.map(([v,t])=>`<button type="button" class="cs-chip" data-casano="${v}" aria-pressed="${c.no.includes(v)}">${t}</button>`).join("")}</div>
+    <label class="cs-altro" for="csAltro"><span>Altro <span class="aiuto">(separato da virgole)</span></span><input id="csAltro" maxlength="120" placeholder="Es. peperoni, funghi" value="${esc(c.altro||"")}"></label></div>
+  <div class="cs-sez"><h3>Un obiettivo?</h3>${scelta("obiettivo",OBIETTIVI)}${c.obiettivo==="leggero"?`<p class="nota" style="margin:6px 0 0">Ti proponiamo ricette più leggere e porzioni giuste. Non è un consiglio medico: per una dieta rivolgiti a un nutrizionista.</p>`:""}</div>
+  <p class="nota">Per le allergie controlla sempre l'etichetta del produttore.</p>
+  <button class="grande" type="button" data-casasalva="1">Salva</button></div>`,"casa")}
+// le ricette con quello che c'è nel cestino, adatte alla casa
+function apriCasaRicette(){const c=casa||CASA0;const nomi=Object.keys(carrello).map(id=>ART.find(x=>x.id===id)).filter(Boolean).filter(a=>!casaEscluso(c,a.nome));
+  const rad=a=>{const w=semplice(a.nome).split(/\s+/)[0];return w.slice(0,Math.max(4,w.length-2))},ha=(t,a)=>new RegExp("(^|[^a-z])"+rad(a).replace(/[^a-z]/g,"")).test(t);
+  const lista=[];for(const [nome,R] of Object.entries(RICETTE_PRODOTTO))for(const r of R){const t=semplice(r.n+" "+r.i);
+    if(casaEscluso(c,t))continue;const usa=nomi.filter(a=>ha(t,a)||ha(semplice(nome),a));if(!usa.length)continue;
+    const min=parseInt(r.t,10)||30;let punti=usa.length*10;
+    if(c.obiettivo==="leggero")punti-=/burro|panna|fritt|pancett|zucchero|biscott|torta/.test(t)?8:0;
+    if(c.obiettivo==="veloce")punti+=min<=25?6:-3;
+    if(c.obiettivo==="proteine")punti+=/\buov|carn|formagg|fagiol|ceci|lenticch|ricott|pollo/.test(t)?6:0;
+    lista.push({nome,r,usa,punti,min})}
+  lista.sort((x,y)=>y.punti-x.punti||x.min-y.min);const vis=[],viste=new Set();for(const x of lista){if(viste.has(x.r.n))continue;viste.add(x.r.n);vis.push(x);if(vis.length>=6)break}
+  const pers=Math.max(1,Math.round(casaPersone(c)));
+  apriSheet(`<div class="corpo"><h2>🍳 Cosa cucinare con questa spesa</h2><p class="storia">${casa?`Per ${pers} ${pers===1?"persona":"persone"}${c.no.length||c.altro?", senza quello che non mangiate":""}${c.obiettivo==="leggero"?", prima le più leggere":c.obiettivo==="veloce"?", prima le più veloci":c.obiettivo==="proteine"?", prima quelle con più proteine":""}.`:"Ricette con i prodotti nel tuo cestino."}</p>
+  ${vis.length?`<div class="cr-lista">${vis.map(x=>`<button type="button" class="cr-ric" data-ricette="${esc(x.nome)}"><b>${esc(x.r.n)}</b><small>⏱ ${esc(x.r.t)} · con ${x.usa.map(a=>esc(a.nome.toLowerCase())).join(", ")}</small><span>Apri ›</span></button>`).join("")}</div>`
+  :`<p class="vuoto" style="padding:14px 0">Per questi prodotti non abbiamo ancora ricette. Prova con verdura e frutta di stagione.</p>`}
+  <p class="nota">Le dosi si adattano alle persone dentro ogni ricetta. Per le allergie controlla sempre l'etichetta del produttore.</p>
+  <button class="grande" type="button" data-casacestino="1">Torna al cestino</button></div>`,"casaric")}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-casa],[data-casapiu],[data-casameno],[data-casaval],[data-casano],[data-casasalva],[data-casaric],[data-casacestino]");if(!t)return;
+  const ricorda=()=>{const i=$("csAltro");if(i&&casaBozza)casaBozza.altro=i.value.trim()};
+  const riapri=()=>{const s=$("sheet").querySelector(".sheet"),sc=s?s.scrollTop:0;apriCasa();const n=$("sheet").querySelector(".sheet");if(n)n.scrollTop=sc};
+  if(t.dataset.casa){casaBozza={...CASA0,...(casa||{}),no:[...((casa||{}).no||[])]};apriCasa();return}
+  if(t.dataset.casapiu){ricorda();const k=t.dataset.casapiu;casaBozza[k]=Math.min(+t.dataset.max,casaBozza[k]+1);riapri();return}
+  if(t.dataset.casameno){ricorda();const k=t.dataset.casameno;casaBozza[k]=Math.max(k==="adulti"||k==="ospPasti"?1:0,casaBozza[k]-1);riapri();return}
+  if(t.dataset.casaval){ricorda();const k=t.dataset.casaval,v=t.dataset.v;casaBozza[k]=k==="obiettivo"?v:+v;riapri();return}
+  if(t.dataset.casano){ricorda();const v=t.dataset.casano,l=casaBozza.no;casaBozza.no=l.includes(v)?l.filter(x=>x!==v):[...l,v];riapri();return}
+  if(t.dataset.casasalva){ricorda();casa=casaBozza;casaBozza=null;salva("casa",casa);ricPersone=Math.max(1,casa.adulti+casa.bambini);salva("persone",ricPersone);apriCarrello();return}
+  if(t.dataset.casaric){apriCasaRicette();return}
+  if(t.dataset.casacestino){apriCarrello();return}});
 function gruppiCarrello(){const g={};for(const id of Object.keys(carrello)){const a=ART.find(x=>x.id===id);if(a)(g[a.bottega]=g[a.bottega]||[]).push(a)}return g}
 function apriCarrello(){
   const g=gruppiCarrello();
@@ -1346,7 +1500,7 @@ function apriCarrello(){
     ${metodiDi(b,scelte[bid])?metodiHtml(b,bid):b.pagamento==="entrambi"?`<div class="scelte" role="radiogroup" aria-label="Come paghi ${esc(b.nome)}">${[["consegna","💶 Pago alla consegna o al ritiro"],["online","💳 Pago online (dopo che il produttore accetta)"]].map(([k,t])=>`<label class="scelta"><input type="radio" name="p-${esc(bid)}" value="${k}" data-pagscelta="${esc(bid)}" ${(pagScelte[bid]||"consegna")===k?"checked":""}><span><b>${t}</b></span></label>`).join("")}</div>`
       :b.pagamento==="online"?`<p class="nota">💳 Questo produttore accetta solo il pagamento online: quando accetta l'ordine ti mandiamo il link per pagare.</p>`:`<p class="nota">💶 Paghi al produttore alla consegna o al ritiro.</p>`}</div>`}).join("");
   const n=Object.keys(g).length;
-  apriSheet(`<div class="corpo"><h2>Il tuo cestino</h2><p class="storia">${n>1?`Mandi ${n} ordini, uno per produttore: ognuno prepara e consegna i suoi prodotti.`:"Il produttore prepara il tuo ordine e ti scrive nella chat dell'ordine per giorno e ora."}</p>${html}
+  apriSheet(`<div class="corpo"><h2>Il tuo cestino</h2><p class="storia">${n>1?`Mandi ${n} ordini, uno per produttore: ognuno prepara e consegna i suoi prodotti.`:"Il produttore prepara il tuo ordine e ti scrive nella chat dell'ordine per giorno e ora."}</p>${casaBoxHtml()}${html}
   ${(()=>{const peso=Object.keys(carrello).some(id=>{const a=ART.find(x=>x.id===id);return a&&variabile(a)});return `<div class="riepilogo"><div class="riga"><span>La tua spesa</span><b>${euro(Math.round(spesa*100)/100)}</b></div>${voci.map(([nome,modo,sp])=>`<div class="riga"><span>${modo==="spedizione"?"Spedizione":"Consegna a casa"}${n>1?` <small style="color:var(--tenue)">· ${esc(nome)}</small>`:""}</span><b>${sp?euro(sp):"inclusa"}</b></div>`).join("")}</div><div class="totale"><span>${peso?"Totale indicativo":"Totale"}</span><b>${euro(Math.round(tot*100)/100)}</b></div>${peso?`<p class="nota" style="margin-top:4px">⚖️ Alcuni prodotti sono a peso: il produttore li pesa e ti arriva il totale esatto prima di pagare. Può cambiare di poco, in più o in meno; se sale più del 15% ti chiediamo l'ok.</p>`:""}`})()}
   <form class="nuovo" id="formOrdine">
     <label for="oNome">Nome e cognome<input id="oNome" required minlength="2" maxlength="60" autocomplete="name" value="${esc(cliente.nome||"")}"></label>
@@ -1394,6 +1548,7 @@ async function mandaOrdini(e){e.preventDefault();const btn=$("oInvia"),err=$("oE
     fetch("/.netlify/functions/ortaly-avviso",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:data.id}),keepalive:true}).catch(()=>{});
   }
   salva("carrello",carrello);mostraGriglia();
+  if(fatti.length&&casa&&casa.ospiti){casa={...casa,ospiti:0};salva("casa",casa)}
   let avvisi=false;
   if(permesso&&fatti.length&&await permesso==="granted"){try{const sub=await telefonoIscritto();for(const {o} of fatti)await collegaOrdine(sub,o.segreto);avvisi=true}catch(x){console.error(x)}}
   if(!fatti.length){btn.disabled=false;btn.textContent="Riprova";err.textContent=errori.join(" · ");err.hidden=false;return}
@@ -2070,7 +2225,14 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-cassa]");i
   const i=$("cerca");i.value=parola;testo=parola;mostrati=24;cat="Tutto";try{mostraCategorie()}catch(x){};mostraGriglia();try{etichettaCerca()}catch(x){}
   const g=$("griglia");if(g)window.scrollTo({top:g.getBoundingClientRect().top+scrollY-120,behavior:"smooth"});
   if(!g||!g.querySelector(".art"))toast("Oggi nessuno ha "+c.dataset.cassa.toLowerCase()+" al banco: prova «Dall'Italia»")});
-$("ordina").addEventListener("change",e=>{ordine=e.target.value;mostrati=24;mostraGriglia()});
+// produttori: le frecce dicono che ce ne sono altri di lato (e ci portano)
+function frecceProd(){const l=$("produttori"),f=$("frecceProd"),h=$("scorriProd");if(!l||!f)return;const tanti=l.scrollWidth>l.clientWidth+4;f.hidden=!tanti;if(h)h.hidden=!tanti;
+  if(tanti){const [sx,dx]=f.querySelectorAll("button");sx.disabled=l.scrollLeft<4;dx.disabled=l.scrollLeft+l.clientWidth>=l.scrollWidth-4}}
+if($("produttori")){$("produttori").addEventListener("scroll",frecceProd,{passive:true});new MutationObserver(()=>requestAnimationFrame(frecceProd)).observe($("produttori"),{childList:true});addEventListener("resize",frecceProd)}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-scorri]");if(!t)return;const l=$("produttori"),c=l&&l.querySelector(".prod");if(!l)return;l.scrollBy({left:(+t.dataset.scorri)*((c?c.getBoundingClientRect().width:240)+12),behavior:"smooth"})});
+$("ordina").addEventListener("change",e=>{ordine=e.target.value;mostrati=24;mostraGriglia();
+  // si vede subito che l'ordine è cambiato: la griglia lampeggia e, se è sotto, ci si arriva
+  const g=$("griglia");if(!g)return;const r=g.getBoundingClientRect();if(r.top>innerHeight*.55||r.bottom<80)scrollBy({top:r.top-150,behavior:"smooth"});if(g.animate)g.animate([{opacity:.25},{opacity:1}],{duration:450,easing:"ease-out"})});
 mostraFiltri();
 $("provincia").innerHTML=Object.entries(PROVINCE).sort((x,y)=>x[1].localeCompare(y[1],"it")).map(([s,n])=>`<option value="${s}" ${s===prov?"selected":""}>${esc(n)}</option>`).join("");
 $("provincia").addEventListener("change",e=>{prov=e.target.value;salva("provincia",prov);cat="Tutto";aggiornaCompro()});
