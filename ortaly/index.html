@@ -1445,6 +1445,8 @@ function pianoHtml(b){
     <span class="prova">Primi 3 mesi: 0 €</span>
     <ul><li>Nessuna percentuale sulle tue vendite</li><li>Prodotti e clienti senza limiti</li><li>Disdici quando vuoi, anche durante i 3 mesi</li><li>Ti avvisiamo 7 giorni prima della fine dei 3 mesi</li></ul></div>`;
   const fine=new Date(b.prova_fino+"T12:00:00"),giorni=Math.ceil((fine-new Date())/864e5),data=fine.toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"});
+  // omaggio: abbonamento attivo con prova_fino lontanissima (lo imposta chi gestisce Ortaly)
+  if(b.abbonamento==="attivo"&&String(b.prova_fino||"")>="2090-01-01")return `<div class="piano"><div class="ptesta"><b>Il tuo abbonamento</b><span class="prova">Omaggio</span></div><span>Senza costi, per sempre. Grazie per i tuoi consigli e per far conoscere Ortaly!</span></div>`;
   if(b.abbonamento==="attivo")return `<div class="piano"><div class="ptesta"><b>Il tuo abbonamento</b><span class="prova">Attivo</span></div><span>19 € al mese. Grazie di vendere con Ortaly!</span></div>`;
   if(b.abbonamento==="prova"&&giorni>=0)return `<div class="piano"><div class="ptesta"><b>Il tuo abbonamento</b><span class="prova">In prova</span></div>
     <span>Periodo di prova fino al <b>${data}</b> (${giorni===0?"ultimo giorno":giorni===1?"ancora 1 giorno":"ancora "+giorni+" giorni"}). Dopo: <b>19 € al mese</b>, solo se lo confermi tu.</span></div>`;
