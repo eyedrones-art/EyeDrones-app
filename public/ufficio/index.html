@@ -320,7 +320,7 @@ body.in-ufficio .testata{display:none}body.in-ufficio main{padding-top:max(14px,
       <button class="btn" type="submit">Entra</button><p class="errore" id="errAccesso" hidden></p>
       <p class="avviso">Non hai ancora un account? Crealo in <a href="/" style="color:var(--ed)">app.eyedrones.it</a> con la tua email, poi chiedi a chi gestisce l'ufficio di aggiungerti.</p></form>
   </div>
-  <div class="accesso" id="negato" hidden><div class="scheda"><h3>Accesso non consentito</h3><p class="avviso">Questa pagina è riservata. Se dovresti vederla, chiedi a chi gestisce l'ufficio di aggiungere la tua email.</p><button class="btn chiaro" type="button" id="esci">Esci ed entra con un altro account</button></div></div>
+  <div class="accesso" id="negato" hidden><div class="scheda"><h3>Accesso non consentito</h3><p class="avviso">Questa pagina è riservata. Se dovresti vederla, chiedi a chi gestisce l'ufficio di aggiungere la tua email.</p><p class="avviso" id="chiNegato" hidden></p><button class="btn chiaro" type="button" id="esci">Esci ed entra con un altro account</button></div></div>
 
   <div class="griglia" id="contenuto" hidden>
     <main>
@@ -985,7 +985,7 @@ async function entra(){
   $("accesso").hidden=true;
   const {data:ok,error}=await sb.rpc("ufficio_sono_membro");
   if(error){$("stato").textContent="L'ufficio non è ancora pronto (manca lo script ufficio.sql) o la connessione non va.";return}
-  if(!ok){$("stato").textContent="";$("negato").hidden=false;$("contenuto").hidden=true;return}
+  if(!ok){$("stato").textContent="";const em=String(session.user.email||"");$("chiNegato").textContent=em?"Sei entrato come "+em+". Se di solito entri con un'altra email, esci e rientra con quella.":"";$("chiNegato").hidden=!em;$("negato").hidden=false;$("contenuto").hidden=true;return}
   $("negato").hidden=true;$("contenuto").hidden=false;dentro=true;
   porta();if(await carica()){nomeIngresso=membri[String(session.user.email||"").toLowerCase()]||"";vaiAllaScena();saluta(nomeIngresso)}}
 $("formAccesso").onsubmit=async e=>{e.preventDefault();$("errAccesso").hidden=true;const b=e.target.querySelector("[type=submit]");b.disabled=true;

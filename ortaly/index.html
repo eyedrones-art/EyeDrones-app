@@ -1103,11 +1103,16 @@ const qMin=a=>vend(a)==="peso"?Math.max(1,Math.ceil((a.minimo_g||a.passo_g)/a.pa
 const gMedio=a=>((a.pezzo_min_g||0)+(a.pezzo_max_g||0))/2;
 const prezzoQ=(a,q)=>vend(a)==="peso"?a.prezzo*q*a.passo_g/1000:vend(a)==="pezzo"?a.prezzo*q*gMedio(a)/1000:a.prezzo*q;
 const kgT=g=>(+(g/1000).toFixed(1)).toString().replace(".",",");
+// peso tipico di un pezzo (in grammi), dal nome del prodotto: serve a dire «1 kg ≈ 5 pezzi» quando il produttore non l'ha scritto
+const PESI_TIPICI=[[/melanzan/,300],[/melon/,1500],[/melagran|melograno/,300],[/anguri|cocomer/,6000],[/zucchin/,200],[/zucc/,2000],[/\bmel[aei]\b|\bmele\b|\bmeletta/,180],[/\bper[ae]\b/,180],[/arance|arancia/,200],[/mandarin|clementin/,80],[/limon/,120],[/kiwi/,90],[/pesc[ah]|nettarin/,150],[/albicocc/,50],[/prugn|susin/,40],[/banan/,150],[/\bfich/,50],[/cach|kak/,200],[/avocad/,200],[/mang[oh]/,350],[/ananas/,1200],[/pomodorin|ciliegin|datterin/,15],[/pomodor/,120],[/peperon/,200],[/cetriol/,250],[/carot/,80],[/patat/,150],[/cipoll/,120],[/finocch/,300],[/carciof/,150],[/cavolfior/,1000],[/broccol/,400],[/cavol|verz|cappucc/,1200],[/lattug|insalat|cespo|scarol|indivia/,300],[/radicch/,200],[/porr/,200],[/sedan/,500],[/\bfragol/,20],[/ciliegi/,8],[/castagn|marron/,10],[/\bnoc[ie]\b/,12],[/\buov/,60]];
+const pesoTipico=nome=>{const t=semplice(nome);for(const [re,g] of PESI_TIPICI)if(re.test(t))return g;return 0};
+const gPezzo=a=>!a?0:vend(a)==="pezzo"?gMedio(a):a.pezzo_min_g&&a.pezzo_max_g?(a.pezzo_min_g+a.pezzo_max_g)/2:pesoTipico(a.nome);
+const quantiPezzi=(g,a)=>{const p=gPezzo(a);if(!p)return "";const n=g/p;return n<0.6?"":n<1.5?"1 pz":`${Math.round(n)} pz`};
 const euroT=n=>euro(Math.round(n*10)/10);
 // prezzo da mostrare sul banco (già pronto per l'HTML)
 const prezzoTesto=a=>vend(a)==="peso"?`${euro(a.prezzo)}/kg`:vend(a)==="pezzo"?`~${euroT(a.prezzo*a.pezzo_min_g/1000)}–${euroT(a.prezzo*a.pezzo_max_g/1000)} al pezzo`:`${euro(a.prezzo)}/${esc(a.unita)}`;
-const dettaglioVendita=a=>vend(a)==="peso"?`a peso · da ${fmtG(a.minimo_g)}, a passi di ${fmtG(a.passo_g)}`:vend(a)==="pezzo"?`${euro(a.prezzo)}/kg · un pezzo pesa circa ${kgT(a.pezzo_min_g)}–${kgT(a.pezzo_max_g)} kg`:aPeso(a.unita)?"a peso":"";
-const qtaTestoA=(q,a)=>vend(a)==="peso"?fmtG(q*a.passo_g):vend(a)==="pezzo"?q+(q===1?" pezzo":" pezzi"):qtaTesto(q,a&&a.unita);
+const dettaglioVendita=a=>vend(a)==="peso"?`a peso · da ${fmtG(a.minimo_g)}, a passi di ${fmtG(a.passo_g)}${gPezzo(a)&&quantiPezzi(1000,a)?` · 1 kg ≈ ${quantiPezzi(1000,a).replace(" pz","")} ${quantiPezzi(1000,a)==="1 pz"?"pezzo":"pezzi"}`:""}`:vend(a)==="pezzo"?`${euro(a.prezzo)}/kg · un pezzo pesa circa ${kgT(a.pezzo_min_g)}–${kgT(a.pezzo_max_g)} kg`:aPeso(a.unita)?"a peso":"";
+const qtaTestoA=(q,a)=>vend(a)==="peso"?fmtG(q*a.passo_g)+(quantiPezzi(q*a.passo_g,a)?" ≈ "+quantiPezzi(q*a.passo_g,a):""):vend(a)==="pezzo"?q+(q===1?" pezzo":" pezzi")+" ≈ "+kgT(q*gMedio(a))+" kg":qtaTesto(q,a&&a.unita);
 // una riga d'ordine (anche vecchia, senza «vendita»): testo e importo, con il peso vero se il produttore ha pesato
 const rigaImporto=r=>Number(r.importo_vero!=null?r.importo_vero:r.importo!=null?r.importo:r.prezzo*r.qta);
 const rigaTesto=r=>r.vendita==="peso"?`${fmtG(r.g)} di ${esc(r.nome)} <span style="color:var(--tenue)">(${euro(r.prezzo)}/kg)</span>${r.g_vero?` · <b>pesati ${fmtG(r.g_vero)}</b>`:""}`
@@ -1634,7 +1639,8 @@ function mostraVendo(){
           <label class="scelta"><input type="radio" name="nVend" value="pezzo"><span><b>🍉 A pezzo, peso indicativo</b><small>Angurie, meloni, zucche, forme: prezzo al kg, il peso vero lo scrivi tu</small></span></label></div>
         <div id="vConf"><label for="nUnita">Venduto a<input id="nUnita" maxlength="30" list="unita" placeholder="mazzo"><datalist id="unita"><option>pezzo</option><option>mazzo</option><option>confezione</option><option>vasetto 500 g</option><option>bottiglia 0,75 l</option><option>cassetta 5 kg</option><option>6 uova</option></datalist></label></div>
         <div id="vPeso" class="due" hidden><label for="nMin">Quantità minima<select id="nMin"><option value="100">100 g</option><option value="200">200 g</option><option value="250">250 g</option><option value="500" selected>500 g</option><option value="1000">1 kg</option><option value="2000">2 kg</option></select></label>
-          <label for="nPasso">Il cliente aggiunge a passi di<select id="nPasso"><option value="50">50 g</option><option value="100">100 g</option><option value="250" selected>250 g</option><option value="500">500 g</option><option value="1000">1 kg</option></select></label></div>
+          <label for="nPasso">Il cliente aggiunge a passi di<select id="nPasso"><option value="50">50 g</option><option value="100">100 g</option><option value="250" selected>250 g</option><option value="500">500 g</option><option value="1000">1 kg</option></select></label>
+          <label for="nPzCirca" style="grid-column:1/-1">Un pezzo pesa circa (g) <span class="aiuto">(facoltativo: così il cliente vede «1 kg ≈ 5 pezzi»)</span><input id="nPzCirca" inputmode="numeric" placeholder="es. 200"></label></div>
         <div id="vPezzo" class="due" hidden><label for="nPzMin">Un pezzo pesa da (kg)<input id="nPzMin" inputmode="decimal" placeholder="8"></label>
           <label for="nPzMax">a (kg)<input id="nPzMax" inputmode="decimal" placeholder="10"></label></div>
         <p class="nota" id="vNota" style="margin:2px 0 0" hidden>⚖️ Il cliente vede un totale indicativo. Quando prepari l'ordine pesi e scrivi il peso vero: il totale si aggiorna da solo prima che paghi. Se sale più del 15% gli chiediamo l'ok.</p>
@@ -1654,9 +1660,10 @@ function mostraVendo(){
     fotoProd=inMod?fotoDi(inMod).map(url=>({url})):[];mostraFotoProd();
     const vendScelta=()=>{const v=(document.querySelector("input[name=nVend]:checked")||{}).value||"confezione";$("vConf").hidden=v!=="confezione";$("vPeso").hidden=v!=="peso";$("vPezzo").hidden=v!=="pezzo";$("vNota").hidden=v==="confezione";$("lPrezzo").textContent=v==="confezione"?"Prezzo (€)":"Prezzo al kg (€)";$("nUnita").required=v==="confezione"};
     document.querySelectorAll("input[name=nVend]").forEach(r=>r.addEventListener("change",vendScelta));
+    const suggerisciPeso=()=>{const g=pesoTipico($("nNome").value);$("nPzCirca").placeholder=g?`es. ${g} (di solito)`:"es. 200"};$("nNome").addEventListener("input",suggerisciPeso);suggerisciPeso();
     // modifica: riempio il modulo con i dati del prodotto (la foto resta quella di prima se non ne scegli un'altra)
     if(inMod){$("nNome").value=inMod.nome||"";$("nCat").value=inMod.categoria||CAT[0];$("nUnita").value=vend(inMod)==="confezione"?inMod.unita||"":"";$("nPrezzo").value=String(inMod.prezzo).replace(".",",");$("nNota").value=inMod.nota||"";
-      {const v=vend(inMod),r=document.querySelector(`input[name=nVend][value=${v}]`);if(r)r.checked=true;if(v==="peso"){$("nMin").value=String(inMod.minimo_g);$("nPasso").value=String(inMod.passo_g)}if(v==="pezzo"){$("nPzMin").value=kgT(inMod.pezzo_min_g);$("nPzMax").value=kgT(inMod.pezzo_max_g)}}
+      {const v=vend(inMod),r=document.querySelector(`input[name=nVend][value=${v}]`);if(r)r.checked=true;if(v==="peso"){$("nMin").value=String(inMod.minimo_g);$("nPasso").value=String(inMod.passo_g);$("nPzCirca").value=inMod.pezzo_min_g&&inMod.pezzo_max_g?String(Math.round((inMod.pezzo_min_g+inMod.pezzo_max_g)/2)):""}if(v==="pezzo"){$("nPzMin").value=kgT(inMod.pezzo_min_g);$("nPzMax").value=kgT(inMod.pezzo_max_g)}}
 
       vendScelta();
       setTimeout(()=>{$("formProdotto").scrollIntoView({behavior:"smooth",block:"start"});$("nNome").focus({preventScroll:true})},60)}
@@ -1706,7 +1713,7 @@ async function salvaProdotto(e){e.preventDefault();const err=$("nErr"),btn=e.tar
   const prezzo=Number($("nPrezzo").value.replace(",","."));if(!(prezzo>0&&prezzo<10000)){err.textContent="Scrivi un prezzo, per esempio 3,20";err.hidden=false;return}
   const vendita=(document.querySelector("input[name=nVend]:checked")||{}).value||"confezione",prima=modifico?mieiProd.find(x=>x.id===modifico):null;
   const v={bottega:mia.id,nome:$("nNome").value.trim(),categoria:$("nCat").value,unita:vendita==="peso"?"kg":vendita==="pezzo"?"pezzo":($("nUnita").value.trim()||"pezzo"),prezzo:Math.round(prezzo*100)/100,nota:$("nNota").value.trim()||null};
-  if(vendita==="peso"){const mi=Number($("nMin").value),pa=Number($("nPasso").value);if(mi<pa){err.textContent="La quantità minima deve essere almeno quanto il passo";err.hidden=false;return}Object.assign(v,{vendita,minimo_g:mi,passo_g:pa,pezzo_min_g:null,pezzo_max_g:null})}
+  if(vendita==="peso"){const mi=Number($("nMin").value),pa=Number($("nPasso").value);if(mi<pa){err.textContent="La quantità minima deve essere almeno quanto il passo";err.hidden=false;return}const pc=Math.round(Number(String($("nPzCirca").value).replace(",",".")));Object.assign(v,{vendita,minimo_g:mi,passo_g:pa,pezzo_min_g:pc>=5&&pc<=100000?pc:null,pezzo_max_g:pc>=5&&pc<=100000?pc:null})}
   else if(vendita==="pezzo"){const a1=Math.round(Number($("nPzMin").value.replace(",","."))*1000),a2=Math.round(Number($("nPzMax").value.replace(",","."))*1000);if(!(a1>=10&&a2>=a1&&a2<=100000)){err.textContent="Scrivi quanto pesa un pezzo, da… a… in kg (es. da 8 a 10)";err.hidden=false;return}Object.assign(v,{vendita,pezzo_min_g:a1,pezzo_max_g:a2,minimo_g:null,passo_g:null})}
   else if(prima&&prima.vendita&&prima.vendita!=="confezione")Object.assign(v,{vendita:"confezione",minimo_g:null,passo_g:null,pezzo_min_g:null,pezzo_max_g:null});
   btn.disabled=true;btn.textContent="Salvo…";
